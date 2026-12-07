@@ -55,7 +55,7 @@ reachable:
 | the startup sequence as one run | ProgramEntry | each step verified separately (section 10) |
 | re-tests of decided conditions; the tally-slot overflow | UpdateVerticalCamera, ProcessPlayerContacts, UpdateLevelState | dead / believed unreachable (section 10) |
 | the StartSbBlock call with sound on | ActivateResourceSlot (cs:0478) | the cases run with sound off; StartSbBlock is verified on its own and runs natively at every music change |
-| timer-driven exit; unused code | ShowCreditsTimed, unused_66D3 | no caller |
+| timer-driven exit; unused code | ShowCreditsTimed, TestHitboxOverlapInset | no caller |
 
 ## 3. Original-content feature matrix
 
@@ -72,12 +72,12 @@ reachable:
 | Level exit sequence (iris, walk, tally) | LevelTransitionStart, ItemTallyPath | level.c | level suite + composed bonus exit | VERIFIED |
 | Checkpoint restart, death bounce | RespawnPath, RestartFromCheckpoint, PlayDeathBounce | level.c | level suite + composed restarts | VERIFIED |
 | Game over (incl. bonus level, demo) | LifeLostPath, GameOverPath, RunGameOverScreen | level.c, screens.c | composed frame -> game over -> front end | VERIFIED |
-| Beginner end: CASTLE picture | LevelRestart (level 8/9, byte_B198 = 0) | game.c | composed exit of level 7 -> CASTLE -> front end | VERIFIED |
+| Beginner end: CASTLE picture | LevelRestart (level 8/9, ExpertMode = 0) | game.c | composed exit of level 7 -> CASTLE -> front end | VERIFIED |
 | Ending (THEEND, intro picture by year) | EndSignal FFh (level 0Eh out of map), ShowEndingPicture, ShowIntroPicture | level.c, credits.c | composed ending -> front end | VERIFIED |
 | Secret tiles, cave passages, proximity triggers | ApplySecretTilePatches, TriggerCellChangeGroup, TryCaveTrigger, UpdateProximityTriggers | render.c, effects.c, level.c | effects/level suites (cave scrolling from distant views with the shipped records, the level 5 setup) | VERIFIED |
-| BONUS letters, key items, transform timer, checkpoints, weapons 0..3, alt mode | ProcessPlayerContacts tables, sub_67D7 | effects.c, player.c | effects/player suites | VERIFIED |
+| BONUS letters, key items, transform timer, checkpoints, weapons 0..3, alt mode | ProcessPlayerContacts tables, ApplyCollectionRewards | effects.c, player.c | effects/player suites | VERIFIED |
 | Bosses (levels 2, 8), level 5 sequence, level 9 script and finale | UpdateBossFight, UpdateLevel5Sequence, RunLevel9Script, EmitLevel9Sparkles | objects.c | objects suite: real level data (boss positions and energies 64h/32h), all phases, the shipped level 9 script, the finale chain sparks -> contact -> LevelEndMode FFh | VERIFIED |
-| Pause (P), give up (F2), sound toggle (F3), credits (Ctrl+Alt+W), intro picture (Ctrl+Alt+E) | WaitFrameSyncFlag, UpdatePlayer, KeyboardIsr, TryShowCredits, TryShowIntroKeyed | player.c, system.c, credits.c | player/system/credits suites (scripted P press/release) | VERIFIED |
+| Pause (P), give up (F2), sound toggle (F3), credits (Ctrl+Alt+W), intro picture (Ctrl+Alt+E) | WaitWhilePaused, UpdatePlayer, KeyboardIsr, TryShowCredits, TryShowIntroKeyed | player.c, system.c, credits.c | player/system/credits suites (scripted P press/release) | VERIFIED |
 | Lives > 99 self-modifying IRET | IncrementPlayerLives | effects.c | player suite | VERIFIED |
 | Command-line switches /F /M /A /E /X /L /D /B /V | ProgramEntry loc_0016..loc_007E | game.c parse_options | 18 command-tail cases | VERIFIED |
 | Music (12 TRK modules) and effects (SAMPLE.SQZ) on Sound Blaster | SbIrqHandler, TrackerTick, MixChannel, StartSoundEffect | sound.c, interrupts.c | sound/interrupts suites; host smoke test (50.1 blocks/s) | VERIFIED |
@@ -103,7 +103,8 @@ has no caller (dead, translated and tested anyway).
 
 ## 6. Assets
 
-All 61 supplied files are accounted for (build/audit/content.md section 4): the startup
+All supplied files are accounted for (build/audit/content.md section 4). The game ships 53 data
+files: 40 SQZ, 12 TRK and PRE2.EXE (docs/specification/assets.md section 10). They are the startup
 files, 16 level and 6 backdrop files, 18 resource-slot files (12 music modules, 6
 pictures), sprites, samples, CASTLE, THEEND, LEVELH/LEVELI, and the build inputs. No
 referenced asset is missing; no game content lives only in an alternative path. Palettes,
@@ -137,7 +138,7 @@ the VGA out from register state on a CRT timeline.
   compare it with the oracle's ES after every case.
 - PLAYER_UNSUPPORTED in ordinary play: the hurt state in alt mode calls the text 'LE'
   read past AltStateHandlers (code word 454Ch, a bare `ret`): now the no-op it is.
-- The pause key hung the native game (no service point in WaitFrameSyncFlag).
+- The pause key hung the native game (no service point in WaitWhilePaused).
 - BuildDecorList compared one pair past its list (a stale word after a previous level
   could be swapped in and its target patched): found by a composed bonus-exit case.
 - UpdatePlayerCollision's side-tile column scan counted its cells with the frame height,
@@ -191,16 +192,16 @@ re-enact the live session exactly (an original property of the demo log).
 | Case | Status | Missing evidence / reason |
 |---|---|---|
 | ProgramEntry as one composed run (startup to the first LevelRestart) | PARTIALLY_VERIFIED | every step is verified in its suite (startup, credits, screens, system) and the whole sequence runs natively in every smoke test; a composed differential run would need the oracle's real hardware probes (SB detection, CPU class) to match the C's platform configuration |
-| Timer-driven exits: the game-over loop (word_27F0 >= 276h), the front end's attract timer, ShowCreditsTimed | PARTIALLY_VERIFIED | the bounded tests do not run the timer interrupt; the key exits and the demo start (word_27F0 preset) are verified, the timer increment itself is verified in the interrupts suite; natively the smoke test reaches the attract mode by the timer |
+| Timer-driven exits: the game-over loop (SlowTickCount >= 276h), the front end's attract timer, ShowCreditsTimed | PARTIALLY_VERIFIED | the bounded tests do not run the timer interrupt; the key exits and the demo start (SlowTickCount preset) are verified, the timer increment itself is verified in the interrupts suite; natively the smoke test reaches the attract mode by the timer |
 | Live game-over screen with the Ctrl+Alt+E intro gate open | PARTIALLY_VERIFIED | its loop ends only on the timer or a held fire key, which would also hold the intro picture's release wait; the gate is verified in demo mode and with the gate closed |
-| UpdateLevelState 4EEB (no free tally slot) | UNRESOLVED (believed unreachable) | needs 20 concurrent tally flights; the exit sequence clears the slots first, one flight starts per 8 ticks and lasts about 27 frames |
+| UpdateLevelState 4EEB (no free tally slot) | UNREACHABLE (proven) | at most 4 of the 20 slots are ever in use (docs/specification/items-and-scoring.md) |
 | CheckVgaAdapter / ProbeVideoMemory failure path (no VGA: message and halt) | INTENTIONALLY_UNSUPPORTED | the native machine has a VGA; the path ends in an endless loop, not a return |
 | UpdateGameOverSprites bubble sort with two equal Y values | quirk preserved, untestable | the original's swap test (next >= current) restarts forever on equal keys; the C keeps the same loop; the shipped game-over sprites do not hit it (the screen runs in every game over) |
 | UpdateVerticalCamera 570A, ProcessPlayerContacts 832A | DEAD | re-tests of a condition already decided (the branch before always jumps) |
 | World-map nodes 1, 3, 5, 6, 7, 8 as full scroll-in runs | PARTIALLY_VERIFIED | the node table lookup is the same code path as the verified nodes 0, 2, 4, 9 |
 | Error tails (DOS read/open errors, fatal halts, DSP time-outs, "not enough memory") | INTENTIONALLY_UNSUPPORTED | the native services do not fail; the original paths stop with a message; the C stops loudly at the same boundary |
 | EMS/XMS, AdLib output, PC speaker output, joystick | INTENTIONALLY_UNSUPPORTED | alternative hardware (section 8); no unique content |
-| WarpLevelTable[6] = 0, byte_27E9 (keypad 5) consumer, the code hash cheat pre-image | UNRESOLVED (data facts) | no producer/consumer found in code or shipped data; behaviour is translated either way |
+| WarpLevelTable[6] = 0, InputLook (keypad 5) consumer, the code hash cheat pre-image | RESOLVED | WarpLevelTable[6] marks a two-part stage and is never a warp target; InputLook drives the look-around animation and camera pan; the cheat is two rejected DEAD/ADDE C0DE F00D histories and then code 00NN (docs/specification/unresolved.md, "Resolved during the closure") |
 
 ## 11. Differential test totals
 

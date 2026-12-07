@@ -44,7 +44,7 @@ static void service(void)
 {
     script_service();
     if (!selected && !strcmp(pre2_phase,"ShowWorldMapScrollIn()")) {
-        SET_DB(DS_CurrentLevel,target<10?target:0); SET_DB(DS_byte_B198,1); selected=1;
+        SET_DB(DS_CurrentLevel,target<10?target:0); SET_DB(DS_ExpertMode,1); selected=1;
     }
     if (pre2_frames_run && !first_game) first_game=rt_now();
     if (target>=10 && selected==1 && first_game && rt_now()-first_game>2000000000ull) {

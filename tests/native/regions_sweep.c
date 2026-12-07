@@ -172,8 +172,8 @@ static void constructed_arrivals(const uint8_t *data,unsigned state)
         const Pre2CaveRegion *c=&caves[i];if(c->level!=target) continue;
         memcpy(pre2_mem,saved_memory,sizeof saved_memory);pre2_vga=saved_vga;
         SET_DB(DS_CurrentLevel,target);SET_DB(DS_MapRows,rows[target]);
-        SET_DW(DS_CameraLeftLimit,data[state+0x306]|data[state+0x307]<<8);
-        SET_DW(DS_LevelPropHeader,data[state+0x300]|data[state+0x301]<<8);
+        SET_DW(DS_CameraRightLimitCol,data[state+0x306]|data[state+0x307]<<8);
+        SET_DW(DS_CameraBandTopRow,data[state+0x300]|data[state+0x301]<<8);
         SET_DB(DS_LevelFlags,target==5?data[state+0x308]&1:data[state+0x308]);
         SET_DB(DS_ScrollFollowGate,c->gate);
         SET_DW(DS_CameraCol,c->camera&255);SET_DW(DS_CameraRow,c->camera>>8);SET_DB(DS_FineScroll,0);
@@ -211,7 +211,7 @@ static void constructed_arrivals(const uint8_t *data,unsigned state)
             }
             FrameGameView probe={0};probe.level=(uint8_t)target;probe.assets=frame.game.assets;
             probe.room=c->gate;probe.level_flags=DB(DS_LevelFlags);probe.view_w=320;probe.view_h=176;
-            probe.camera_x=(int)x;probe.camera_y=(int)y;probe.camera_limit_column=DW(DS_CameraLeftLimit);
+            probe.camera_x=(int)x;probe.camera_y=(int)y;probe.camera_limit_column=DW(DS_CameraRightLimitCol);
             Pre2AuthoredRegion selected=pre2_region_for_view(&probe);
             if(selected.proven_extent) assert(aperture.x0>=selected.bounds.x0 && aperture.x1<=selected.bounds.x1 &&
                                               aperture.y0>=selected.bounds.y0 && aperture.y1<=selected.bounds.y1);
@@ -290,7 +290,7 @@ static void data_sweep(void)
 static void service(void)
 {
     script_service();
-    if (!selected && !strcmp(pre2_phase,"ShowWorldMapScrollIn()")) { SET_DB(DS_CurrentLevel,target<10?target:0); SET_DB(DS_byte_B198,1); selected=1; }
+    if (!selected && !strcmp(pre2_phase,"ShowWorldMapScrollIn()")) { SET_DB(DS_CurrentLevel,target<10?target:0); SET_DB(DS_ExpertMode,1); selected=1; }
     if (pre2_frames_run && !first_game) first_game=rt_now();
     if (target>=10 && selected==1 && first_game && rt_now()-first_game>2000000000ull) { SET_DB(DS_WarpLevelTable,target); SET_DB(DS_LevelEndMode,2); selected=2; }
     if (!target && first_game && selected==1 && rt_now()-first_game>2000000000ull) { SET_DB(DS_RespawnState,1); SET_DB(DS_Energy,0); selected=2; }

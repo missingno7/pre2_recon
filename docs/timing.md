@@ -13,16 +13,19 @@ PIT input clock 1193182 Hz. All rates below follow from the divisors the program
 - While a DOS call is active (DosCallActive, ds:2877 != 0) SampleTimerIsr reprograms the PIT
   to 4000h and takes the tick path on every interrupt; it restores 8Eh afterwards.
 - A gameplay frame ends in PresentFrame (FlipDisplayPage + WaitSoundTicks). WaitSoundTicks
-  busy-waits until |TimerTickCount - word_27EE| >= 3, then stores TimerTickCount in
-  word_27EE; byte_6BE7 = 1 when the advance was exactly 3 (the frame kept up), 0 when the
+  busy-waits until |TimerTickCount - LastFrameTick| >= 3, then stores TimerTickCount in
+  LastFrameTick; FrameKeptPace = 1 when the advance was exactly 3 (the frame kept up), 0 when the
   frame was late. So the simulation runs at one frame per 3 ticks: **24.28 frames/s** with
   the Sound Blaster (or no sound), **21.88 frames/s** in the AdLib sample configuration.
   A late frame is not caught up: the next frame starts from the current tick.
 - Sound Blaster output: 8403 Hz (time constant 89h), 168-byte DMA blocks, one SbIrqHandler
   per block = 50.02 Hz. The tracker tick (TrackerTick) runs in that handler, so music tempo
   is tied to the 50 Hz block rate, independent of the frame rate.
-- word_27F0 is incremented in the BIOS tick body (18.2 Hz) and used by screens that wait
-  for a duration (credits, game over).
+- SlowTickCount is incremented in the BIOS tick body (18.2 Hz). It times the waits of the
+  credits, the game over screen and the menu idle (attract) timer. It is the program's only
+  wall-clock value read during gameplay: the idle animation selects on `SlowTickCount & 1FFh`,
+  and through it the delay of the ceiling push-out (CeilingTileHeadBump). The full clock-domain
+  specification, with every consumer, is docs/specification/timing.md.
 
 ## Native consequence
 

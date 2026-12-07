@@ -118,14 +118,14 @@ void ShowCreditsTimed(void)
     uint16_t es_saved = pre2_es;                 /* all registers are preserved */
     SetLevelVideoMode();
     ShowCreditsScreen();
-    SET_DW(DS_word_27F0, 0);
+    SET_DW(DS_SlowTickCount, 0);
     for (;;) {
         PollInputState();
-        if (DB(DS_byte_27E8) != 0) break;
-        if (DW(DS_word_27F0) >= 0x0168u) break;
+        if (DB(DS_InputFire) != 0) break;
+        if (DW(DS_SlowTickCount) >= 0x0168u) break;
         platform_poll();
     }
-    SET_DW(DS_word_27F0, 0x0870);
+    SET_DW(DS_SlowTickCount, 0x0870);
     pre2_es = es_saved;
 }
 
@@ -133,7 +133,7 @@ void ShowCreditsTimed(void)
 
 int TryShowCredits(void)
 {
-    uint8_t gate = (uint8_t)(DB(DS_byte_2811) & DB(DS_byte_282C) & DB(DS_byte_2805));
+    uint8_t gate = (uint8_t)(DB(DS_KeyDownCtrl) & DB(DS_KeyDownAlt) & DB(DS_KeyDownW));
     if (gate == 0) return 1;
     for (unsigned sc = 1; sc < 0x7F; sc++) {         /* scancodes 01h..7Eh */
         if (sc == 0x11 || sc == 0x1D || sc == 0x38) continue;   /* W, Ctrl, Alt */
@@ -167,7 +167,7 @@ static void CopyPlane(uint16_t src_seg, uint8_t mask)
 int ShowIntroBody(void)
 {
     uint16_t es_saved = pre2_es;                 /* push es ... pop es around the whole body */
-    SET_DW(DS_NextFreeSegment, DW(DS_word_0039));
+    SET_DW(DS_NextFreeSegment, DW(DS_SceneHeapBase));
     uint16_t seg = 0;
     LoadSqzFile(0x2A0Cu, &seg);                        /* first load is overwritten (see notes) */
     SET_DW(DS_NextFreeSegment, seg);
@@ -209,7 +209,7 @@ int ShowIntroPicture(void)
 
 int TryShowIntroKeyed(void)
 {
-    uint8_t gate = (uint8_t)(DB(DS_byte_2811) & DB(DS_byte_282C) & DB(DS_byte_2806));
+    uint8_t gate = (uint8_t)(DB(DS_KeyDownCtrl) & DB(DS_KeyDownAlt) & DB(DS_KeyDownE));
     if (gate == 0) return 1;
     uint8_t acc = 0;
     for (unsigned sc = 1; sc < 0x7F; sc++) {         /* scancodes 01h..7Eh */

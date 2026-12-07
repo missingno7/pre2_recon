@@ -3,8 +3,8 @@
  * Covered: the per-frame contact pass (ProcessPlayerContacts, with its item and effect
  * handlers as labelled blocks of that function), the debris and effect pools, follower
  * hits, the ambient draw list, the cell-change groups and timers, the hitbox test, sprite
- * animation steps, the backdrop and picture pointers and the SQZ-table helpers sub_93F6,
- * sub_93B2, sub_94DC and the password code. The front-end screens with their own frame loops,
+ * animation steps, the backdrop and picture pointers and the SQZ-table helpers ComputeBossPose,
+ * PlaceBossParts, FindBossJointOffset and the password code. The front-end screens with their own frame loops,
  * the picture and backdrop copies (screens.c) and the routines of the other regions are not here.
  *
  * Shared tails are kept as the ASM has them: TickCellChangeTimer jumps into the apply body
@@ -13,7 +13,7 @@
  * are an explicit array (one pushed cell per applied record).
  *
  * Quirks preserved (see the comments at each site): SpawnEffectBurst with CX = 0 fills every
- * free record (DEC wraps), the sub_94DC table search has no bound (a missing key never
+ * free record (DEC wraps), the FindBossJointOffset table search has no bound (a missing key never
  * returns), SkipScriptToMarker (objects.c) has no bound, DestroyObjectWithDebris reads the table
  * count with a 16-bit DS index, and ApplyCellChangeRecord writes the level map at cell offset
  * row*256+col.
@@ -317,7 +317,7 @@ void UpdateFollowerSlots(void)
 /* Builds the ambient draw list at 52E8h (18-byte records, FFFFh frame = end) from the 70
  * effect sources at 8F1Dh (7 bytes: +0 X, +2 Y, +4 frame or FFFFh free, +6 sway). A source
  * inside the camera window (column offset 0..16h, row offset 0..2Bh) is copied, at most 20.
- * The sway byte steps on even SnowFrameTick values; Y advances by the sway. Unused records
+ * The sway byte steps on even SpritePassCounter values; Y advances by the sway. Unused records
  * up to 20 get FFFFh terminators, except when the 20th record was filled (then no terminator). */
 void BuildEffectDrawList(void)
 {
@@ -339,7 +339,7 @@ void BuildEffectDrawList(void)
             pre2_pool_note_use(PRE2_POOL_PROJECTION, out++);
             SET_DW(di, x);
             uint16_t sway = 0;
-            if (!(DB(DS_SnowFrameTick) & 1)) {
+            if (!(DB(DS_SpritePassCounter) & 1)) {
                 uint16_t a = (uint16_t)(int16_t)(int8_t)DB((uint16_t)(si + 6));
                 a = (uint16_t)(a + 1); SET_DB((uint16_t)(si + 6), (uint8_t)a); sway = a;
                 if ((int8_t)(uint8_t)a >= 4) { sway = (uint16_t)(-a + 1); SET_DB((uint16_t)(si + 6), (uint8_t)sway); }
@@ -367,7 +367,7 @@ void BuildEffectDrawList(void)
 
         SET_DW(di, DW(si));
         uint16_t sway = 0;
-        if (!(DB(DS_SnowFrameTick) & 1)) {
+        if (!(DB(DS_SpritePassCounter) & 1)) {
             uint16_t a = (uint16_t)(int16_t)(int8_t)DB((uint16_t)(si + 6));   /* cbw; inc ax */
             a = (uint16_t)(a + 1);
             SET_DB((uint16_t)(si + 6), (uint8_t)a);
@@ -419,7 +419,7 @@ void SpawnFourDebrisParticles(void)
  * row*256 + column. Sets CF = 1 (the caller treats the record as applied). */
 static void cell_change_apply(uint16_t di)
 {
-    SET_DW(DS_word_2A76, (uint16_t)(DW(DS_word_2A76) + 1));
+    SET_DW(DS_SecretCellsRevealed, (uint16_t)(DW(DS_SecretCellsRevealed) + 1));
     uint16_t cell = DW((uint16_t)(di + 3));
     SET_DW((uint16_t)(di + 3), 0xFFFF);
     uint8_t tile = DB((uint16_t)(di + 1));
@@ -484,7 +484,7 @@ static int cell_change_tail_b43(uint16_t di, uint16_t si, uint16_t ax, uint16_t 
 /* TickCellChangeTimer: advances the cell-change record at DI (+1 tile, +2 timer byte, +3
  * cell word) and reports whether its change is due (CF). SI is the caller's follower slot.
  * Armed records (bit 80h) count down and burst sparks; unarmed records advance at most once
- * per 6 SnowFrameTick steps (LastEffectTick). */
+ * per 6 SpritePassCounter steps (LastEffectTick). */
 int TickCellChangeTimer(uint16_t di, uint16_t si)
 {
     uint16_t cell = DW((uint16_t)(di + 3));
@@ -505,7 +505,7 @@ int TickCellChangeTimer(uint16_t di, uint16_t si)
         return 1;
     }
 
-    uint16_t ticks = DW(DS_SnowFrameTick);
+    uint16_t ticks = DW(DS_SpritePassCounter);
     uint16_t diff = (uint16_t)(ticks - DW(DS_LastEffectTick));
     if ((int16_t)diff < 0) diff = (uint16_t)-diff;
     if (diff < 6) return 0;
@@ -559,7 +559,7 @@ int TriggerCellChangeGroup(uint16_t si)
 
         /* cluster: applied flags at 0A2A8h (80 bytes), worklist of pushed cells */
         SET_ES(DATA_SEG);                 /* mov ax, ds / mov es, ax: ES = DATA stays to the return (UpdateFollowerSlots does not restore it) */
-        for (int j = 0; j < 0x50; j++) SET_DB((uint16_t)(DS_byte_A2A8 + j), 0);
+        for (int j = 0; j < 0x50; j++) SET_DB((uint16_t)(DS_CellChangeMarks + j), 0);
         uint16_t stack[0x51];
         int depth = 0;
         uint16_t pivot = dx;
@@ -574,8 +574,8 @@ int TriggerCellChangeGroup(uint16_t si)
                 uint8_t r = (uint8_t)((cell >> 8) - (pivot >> 8));
                 if (r & 0x80) r = (uint8_t)-r;
                 if (r > 1) continue;
-                if (DB((uint16_t)(DS_byte_A2A8 + j)) != 0) continue;
-                SET_DB((uint16_t)(DS_byte_A2A8 + j), (uint8_t)(DB((uint16_t)(DS_byte_A2A8 + j)) + 1));
+                if (DB((uint16_t)(DS_CellChangeMarks + j)) != 0) continue;
+                SET_DB((uint16_t)(DS_CellChangeMarks + j), (uint8_t)(DB((uint16_t)(DS_CellChangeMarks + j)) + 1));
                 stack[depth++] = cell;
                 ApplyCellChangeRecord(sj);
             }
@@ -610,12 +610,12 @@ loc_82A8:
     if (DB((uint16_t)(bx + 4)) & 0x10) goto loc_83CE;
     if (DB((uint16_t)(di + 0x0E)) == 0xFF) goto loc_83CE;
     if (!TestHitboxOverlap(si, di)) goto loc_83CE;
-    if (DW(DS_word_6BE2) != 0) {
+    if (DW(DS_EnemyTransformTimer) != 0) {
         DestroyObjectWithDebris(di, bx, si);
         goto loc_83CE;
     }
     if (DB(DS_LandingFlag) == 0) goto loc_838A;
-    if ((int8_t)DB(DS_byte_4F2B) < 0) goto loc_838A;
+    if ((int8_t)DB(DS_PlayerVelYHigh) < 0) goto loc_838A;
     if (DB(DS_PlayerAirFlags) == 0) goto loc_8348;
     if ((int16_t)DW(DS_PlayerVelY) <= 0x20) goto loc_8343;
 
@@ -660,7 +660,7 @@ loc_8348:
         }
     }
     ax = 0xFFC0;
-    if (DB(DS_byte_27EA) != 0) ax = 0xFF20;
+    if (DB(DS_InputUp) != 0) ax = 0xFF20;
 loc_837A:
     SET_DW(DS_PlayerVelY, ax);
     SET_DB(DS_FallCounter, 0);
@@ -822,22 +822,22 @@ loc_870A:
     goto loc_860B;
 
 loc_876C:
-    if (DB(DS_byte_6C04) != 1) {
+    if (DB(DS_LightsOffFlag) != 1) {
         audio_source(AUDIO_SRC_RECORD, si, DW(si), DW((uint16_t)(si + 2)));
         StartSoundEffect(1);
         SET_DB(DS_FadeInActive, 0);
         SET_DB(DS_FadeOutActive, 1);
         SET_DB(DS_PaletteFadeStep, 0);
-        SET_DB(DS_byte_6C04, 1);
+        SET_DB(DS_LightsOffFlag, 1);
     }
     goto loc_853F;
 
 loc_8790:
-    if (DB(DS_byte_6C04) != 0) {
+    if (DB(DS_LightsOffFlag) != 0) {
         SET_DB(DS_FadeOutActive, 0);
         SET_DB(DS_FadeInActive, 1);
         SET_DB(DS_PaletteFadeStep, 0);
-        SET_DB(DS_byte_6C04, 0);
+        SET_DB(DS_LightsOffFlag, 0);
     }
     goto loc_853F;
 
@@ -939,7 +939,7 @@ loc_854F:
     audio_source(AUDIO_SRC_RECORD, si, DW(si), DW((uint16_t)(si + 2)));
     StartSoundEffect(8);
     ax = (uint16_t)(ax - 0x2D);
-    SET_DB(DS_byte_6CA8, DB(DS_byte_6CA8) | (uint8_t)(1u << (uint8_t)ax));
+    SET_DB(DS_SpecialItemMask, DB(DS_SpecialItemMask) | (uint8_t)(1u << (uint8_t)ax));
     if ((uint8_t)ax == 1) {
         uint16_t d = 0x8F1D;
         for (int n = 0; n < 0x46; n++, d = (uint16_t)(d + 7)) {
@@ -977,7 +977,7 @@ loc_85B6:
     SET_DW(DS_ItemTotal, (uint16_t)(DW(DS_ItemTotal) + 1));
     ax = (uint16_t)(DB((uint16_t)(bx - 0x5C8B)) + 0x4A);      /* [bx-5C8Bh] = A375h */
     bx = DW((uint16_t)(si + 9));
-    if (bx != 0xFFFF) SET_DW(DS_word_2A7A, (uint16_t)(DW(DS_word_2A7A) + 1));
+    if (bx != 0xFFFF) SET_DW(DS_LevelItemsCollected, (uint16_t)(DW(DS_LevelItemsCollected) + 1));
     goto loc_860B;
 
 loc_85DA:
@@ -985,11 +985,11 @@ loc_85DA:
     StartSoundEffect(8);
     bx = DW((uint16_t)(si + 9));
     if (bx != 0xFFFF) SET_DW((uint16_t)(bx + 4), 0xFFFF);
-    SET_DB(DS_byte_6BC9, (uint8_t)(DB(DS_byte_6BC9) + 1));
-    if (DB(DS_byte_6BC9) < 6) goto loc_860E;
+    SET_DB(DS_EnergyPieces, (uint8_t)(DB(DS_EnergyPieces) + 1));
+    if (DB(DS_EnergyPieces) < 6) goto loc_860E;
     if (DB(DS_Energy) == 3) goto loc_860E;
     SET_DB(DS_Energy, (uint8_t)(DB(DS_Energy) + 1));
-    SET_DB(DS_byte_6BC9, 0);
+    SET_DB(DS_EnergyPieces, 0);
     ax = 0xE2;
     goto loc_860B;
 
@@ -1013,39 +1013,39 @@ loc_860E:
 }
 
 /* SpawnPlayerBurst (cs:867E, the body that the contact handlers share): the player's
- * charge burst, 6 * Energy + byte_6BC9 particles from (PlayerX, PlayerY - 30h). Does
+ * charge burst, 6 * Energy + EnergyPieces particles from (PlayerX, PlayerY - 30h). Does
  * nothing when the total's low byte is zero. */
 void SpawnPlayerBurst(void)
 {
     SET_DW(DS_EffectOriginX, DW(DS_PlayerX));
     SET_DW(DS_EffectOriginY, (uint16_t)(DW(DS_PlayerY) - 0x30));
     uint16_t cx = (uint16_t)(6 * DB(DS_Energy));
-    uint8_t cl = (uint8_t)((uint8_t)cx + DB(DS_byte_6BC9));
+    uint8_t cl = (uint8_t)((uint8_t)cx + DB(DS_EnergyPieces));
     cx = (uint16_t)((cx & 0xFF00) | cl);
     if (cl == 0) return;
     uint16_t dx = 0xFF80;
     SET_DB(DS_Energy, 0);
-    SET_DB(DS_byte_6BC9, 0);
+    SET_DB(DS_EnergyPieces, 0);
     SET_DW(DS_EffectFrame, 0x2046);
     SpawnEffectBurst(0x30, &dx, cx);
 }
 
-/* ---- sub_94DC, sub_93F6, sub_93B2 (SQZ-table helpers at cs:93B2..94DB) ------------------ */
+/* ---- FindBossJointOffset, ComputeBossPose, PlaceBossParts (SQZ-table helpers at cs:93B2..94DB) ------------------ */
 
-/* sub_94DC: searches the 6-byte records at A6EDh for (DX, AX); returns the record's third
+/* FindBossJointOffset: searches the 6-byte records at A6EDh for (DX, AX); returns the record's third
  * word. No bound: a key that is not in the table never returns. */
-uint16_t sub_94DC(uint16_t dx, uint16_t ax)
+uint16_t FindBossJointOffset(uint16_t dx, uint16_t ax)
 {
     uint16_t bx = 0xA6ED;
     while (!(DW(bx) == dx && DW((uint16_t)(bx + 2)) == ax)) bx = (uint16_t)(bx + 6);
     return DW((uint16_t)(bx + 4));
 }
 
-/* cbw of the low byte of R, negated when byte_A3FA is set (the X path). */
+/* cbw of the low byte of R, negated when BossMirrored is set (the X path). */
 static uint16_t lo_signed(uint16_t r, int negate)
 {
     uint16_t v = (uint16_t)(int16_t)(int8_t)(uint8_t)r;
-    if (negate && DB(DS_byte_A3FA) != 0) v = (uint16_t)-v;
+    if (negate && DB(DS_BossMirrored) != 0) v = (uint16_t)-v;
     return v;
 }
 
@@ -1055,71 +1055,71 @@ static uint16_t hi_signed(uint16_t r)
     return (uint16_t)(int16_t)(int8_t)(uint8_t)(r >> 8);
 }
 
-/* sub_93F6: reads five words at DS:SI (advancing SI by 10), derives the eight-word frame
- * placement table at A407h..A41Fh from four sub_94DC lookups and stores the sign-flipped
+/* ComputeBossPose: reads five words at DS:SI (advancing SI by 10), derives the eight-word frame
+ * placement table at A407h..A41Fh from four FindBossJointOffset lookups and stores the sign-flipped
  * variant (A3FAh) and the bit-6 adjustment (A3F9h). Out: SI after the five words. */
-uint16_t sub_93F6(uint16_t si)
+uint16_t ComputeBossPose(uint16_t si)
 {
     uint16_t w0 = DW(si); si = (uint16_t)(si + 2);
-    SET_DW(DS_word_A407, w0);
+    SET_DW(DS_BossPart0Frame, w0);
     uint16_t dx = w0;
     uint16_t w1 = DW(si); si = (uint16_t)(si + 2);
-    SET_DW(DS_word_A40D, w1);
-    uint16_t r = sub_94DC(dx, w1);
-    SET_DW(DS_word_A409, (uint16_t)(lo_signed(r, 1) + DW(DS_word_A403)));
-    SET_DW(DS_word_A40B, (uint16_t)(hi_signed(r) + DW(DS_word_A405)));
+    SET_DW(DS_BossPart1Frame, w1);
+    uint16_t r = FindBossJointOffset(dx, w1);
+    SET_DW(DS_BossPart1X, (uint16_t)(lo_signed(r, 1) + DW(DS_BossPart0X)));
+    SET_DW(DS_BossPart1Y, (uint16_t)(hi_signed(r) + DW(DS_BossPart0Y)));
 
-    dx = DW(DS_word_A40D);
+    dx = DW(DS_BossPart1Frame);
     uint16_t w2 = DW(si); si = (uint16_t)(si + 2);
-    SET_DW(DS_word_A413, w2);
-    r = sub_94DC(dx, w2);
-    SET_DW(DS_word_A40F, (uint16_t)(lo_signed(r, 1) + DW(DS_word_A409)));
-    SET_DW(DS_word_A411, (uint16_t)(hi_signed(r) + DW(DS_word_A40B)));
+    SET_DW(DS_BossPart2Frame, w2);
+    r = FindBossJointOffset(dx, w2);
+    SET_DW(DS_BossPart2X, (uint16_t)(lo_signed(r, 1) + DW(DS_BossPart1X)));
+    SET_DW(DS_BossPart2Y, (uint16_t)(hi_signed(r) + DW(DS_BossPart1Y)));
 
-    dx = DW(DS_word_A40D);
+    dx = DW(DS_BossPart1Frame);
     uint16_t w3 = DW(si); si = (uint16_t)(si + 2);
-    SET_DW(DS_word_A419, w3);
-    r = sub_94DC(dx, w3);
-    SET_DW(DS_word_A415, (uint16_t)(lo_signed(r, 1) + DW(DS_word_A409)));
-    SET_DW(DS_word_A417, (uint16_t)(hi_signed(r) + DW(DS_word_A40B)));
+    SET_DW(DS_BossPart3Frame, w3);
+    r = FindBossJointOffset(dx, w3);
+    SET_DW(DS_BossPart3X, (uint16_t)(lo_signed(r, 1) + DW(DS_BossPart1X)));
+    SET_DW(DS_BossPart3Y, (uint16_t)(hi_signed(r) + DW(DS_BossPart1Y)));
 
-    dx = DW(DS_word_A40D);
+    dx = DW(DS_BossPart1Frame);
     uint16_t w4 = DW(si); si = (uint16_t)(si + 2);
-    SET_DW(DS_word_A41F, w4);
-    r = sub_94DC(dx, w4);
-    SET_DW(DS_word_A41B, (uint16_t)(lo_signed(r, 1) + DW(DS_word_A409)));
-    SET_DW(DS_word_A41D, (uint16_t)(hi_signed(r) + DW(DS_word_A40B)));
+    SET_DW(DS_BossPart4Frame, w4);
+    r = FindBossJointOffset(dx, w4);
+    SET_DW(DS_BossPart4X, (uint16_t)(lo_signed(r, 1) + DW(DS_BossPart1X)));
+    SET_DW(DS_BossPart4Y, (uint16_t)(hi_signed(r) + DW(DS_BossPart1Y)));
 
-    if (DB(DS_byte_A3F9) & 0x40) {
-        SET_DW(DS_word_A40B, (uint16_t)(DW(DS_word_A40B) + 2));
-        SET_DW(DS_word_A411, (uint16_t)(DW(DS_word_A411) + 1));
-        SET_DW(DS_word_A41D, (uint16_t)(DW(DS_word_A41D) + 1));
-        SET_DW(DS_word_A417, (uint16_t)(DW(DS_word_A417) + 1));
+    if (DB(DS_BossOpByte) & 0x40) {
+        SET_DW(DS_BossPart1Y, (uint16_t)(DW(DS_BossPart1Y) + 2));
+        SET_DW(DS_BossPart2Y, (uint16_t)(DW(DS_BossPart2Y) + 1));
+        SET_DW(DS_BossPart4Y, (uint16_t)(DW(DS_BossPart4Y) + 1));
+        SET_DW(DS_BossPart3Y, (uint16_t)(DW(DS_BossPart3Y) + 1));
     }
-    if (DB(DS_byte_A3FA) != 0) {
-        SET_DW(DS_word_A408, DW(DS_word_A408) ^ 0x80);
-        SET_DW(DS_word_A40E, DW(DS_word_A40E) ^ 0x80);
-        SET_DW(DS_word_A414, DW(DS_word_A414) ^ 0x80);
-        SET_DW(DS_word_A41A, DW(DS_word_A41A) ^ 0x80);
-        SET_DW(DS_word_A420, DW(DS_word_A420) ^ 0x80);
+    if (DB(DS_BossMirrored) != 0) {
+        SET_DW(DS_BossPart0FrameHi, DW(DS_BossPart0FrameHi) ^ 0x80);
+        SET_DW(DS_BossPart1FrameHi, DW(DS_BossPart1FrameHi) ^ 0x80);
+        SET_DW(DS_BossPart2FrameHi, DW(DS_BossPart2FrameHi) ^ 0x80);
+        SET_DW(DS_BossPart3FrameHi, DW(DS_BossPart3FrameHi) ^ 0x80);
+        SET_DW(DS_BossPart4FrameHi, DW(DS_BossPart4FrameHi) ^ 0x80);
     }
     return si;
 }
 
-/* sub_93B2: sub_93F6 on the words at SI, then five 18-byte entries written at ES:5648h
+/* PlaceBossParts: ComputeBossPose on the words at SI, then five 18-byte entries written at ES:5648h
  * (ES = DS = DATA), each copying three words from the pointer of the table entry at SI+10.
  * The pointer words A415h, A41Bh and A40Fh record their destination in A423h, A421h, A425h.
  * Out: SI after the table (SI + 12), DI = 5648h + 5 * 18h through *di_out. */
-uint16_t sub_93B2(uint16_t si, uint16_t *di_out)
+uint16_t PlaceBossParts(uint16_t si, uint16_t *di_out)
 {
     SET_ES(DATA_SEG);                           /* the caller's ES is replaced by DATA */
-    si = sub_93F6(si);
+    si = ComputeBossPose(si);
     uint16_t di = 0x5648;
     for (int n = 0; n < 5; n++) {
         uint16_t bx = DW(si);
-        if (bx == 0xA415) SET_DW(DS_word_A423, di);
-        if (bx == 0xA41B) SET_DW(DS_word_A421, di);
-        if (bx == 0xA40F) SET_DW(DS_word_A425, di);
+        if (bx == 0xA415) SET_DW(DS_BossGuardPartSlot, di);
+        if (bx == 0xA41B) SET_DW(DS_BossStrikePartSlot, di);
+        if (bx == 0xA40F) SET_DW(DS_BossWeakPartSlot, di);
         si = (uint16_t)(si + 2);
         SET_DW(di, DW(bx)); di = (uint16_t)(di + 2);
         SET_DW(di, DW((uint16_t)(bx + 2))); di = (uint16_t)(di + 2);
@@ -1212,18 +1212,18 @@ EXPORT int c_SpawnEffectBurst(Regs *r)
 
 EXPORT int c_TestHitboxOverlap(Regs *r) { set_cf(r, TestHitboxOverlap(r->si, r->di)); return 0; }
 
-EXPORT int c_sub_93F6(Regs *r) { r->si = sub_93F6(r->si); r->ds = DATA_SEG; r->es = DATA_SEG; return 0; }
+EXPORT int c_ComputeBossPose(Regs *r) { r->si = ComputeBossPose(r->si); r->ds = DATA_SEG; r->es = DATA_SEG; return 0; }
 
-EXPORT int c_sub_93B2(Regs *r)
+EXPORT int c_PlaceBossParts(Regs *r)
 {
     uint16_t di = 0;
-    r->si = sub_93B2(r->si, &di);
+    r->si = PlaceBossParts(r->si, &di);
     r->di = di;
     r->ds = DATA_SEG;
     r->es = DATA_SEG;
     return 0;
 }
 
-EXPORT int c_sub_94DC(Regs *r) { r->ax = sub_94DC(r->dx, r->ax); return 0; }
+EXPORT int c_FindBossJointOffset(Regs *r) { r->ax = FindBossJointOffset(r->dx, r->ax); return 0; }
 EXPORT int c_SpawnFourDebrisParticles(Regs *r) { SpawnFourDebrisParticles(); r->ds = DATA_SEG; return 0; }
 EXPORT int c_ComputePasswordCode(Regs *r) { r->ax = ComputePasswordCode(r->ax); r->ds = DATA_SEG; return 0; }

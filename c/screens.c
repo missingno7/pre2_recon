@@ -93,12 +93,12 @@ static int page_in_seg(uint16_t slot, uint16_t *ax)
 {
     uint8_t flags = DB((uint16_t)(DS_ResourceFlags + slot));
     if (((flags >> 1) & 3) != 0) { *ax = 0; return PageInResource(slot); }
-    SET_DB(DS_byte_0B16, flags & 0x08);
+    SET_DB(DS_ResourcePinnedFlag, flags & 0x08);
     uint16_t saved = DW(DS_NextFreeSegment), seg = 0;
     int st = LoadSqzFile(ResourceNameAt(slot), &seg);
     if (st) return st;
     *ax = seg;
-    if (DB(DS_byte_0B16) == 0) {                         /* copy 105Bh paragraphs to ModuleSegment */
+    if (DB(DS_ResourcePinnedFlag) == 0) {                         /* copy 105Bh paragraphs to ModuleSegment */
         uint16_t dst = DW(DS_ModuleSegment), src = seg;
         for (uint16_t n = RS_TOP_PARAS; n != 0; n--) {
             for (uint16_t k = 0; k < 8; k++) wr16(dst, (uint16_t)(2 * k), rd16(src, (uint16_t)(2 * k)));
@@ -159,7 +159,7 @@ static void loc_9613(void)
                 scene_emit(SCENE_SCREEN_WORLD_COLUMN, 2, (int)dx, (int)al);
             }
         }
-        if (DB(DS_byte_27E8) != 0) break;                 /* loc_96C1 */
+        if (DB(DS_InputFire) != 0) break;                 /* loc_96C1 */
         if (DW(DS_MapScrollX) >= 0x280) { loc_96AE(); return; }
     }
     loc_96C1();
@@ -171,7 +171,7 @@ static void loc_96AE(void)
     for (uint16_t cx = 0x46; cx != 0; cx--) {
         WaitNextVerticalRetrace();
         PollInputState();
-        if (DB(DS_byte_27E8) != 0) break;
+        if (DB(DS_InputFire) != 0) break;
     }
     loc_96C1();
 }
@@ -197,11 +197,11 @@ void ShowWorldMapScrollIn(void)
     uint16_t yy = (uint16_t)(DW((uint16_t)(LEVEL_TABLE_X + 2 + bx)) - 0x20);
     uint16_t di = (uint16_t)((uint8_t)yy * 0x50 + dx);   /* mov ah,50h; mul ah: row * 80 */
 
-    uint16_t size = DW(DS_word_7522);
+    uint16_t size = DW(DS_MapMarkerFrameSize);
     uint8_t w8 = (uint8_t)((uint8_t)size >> 3);          /* width in bytes */
     uint8_t rows = (uint8_t)(size >> 8);
-    uint16_t si = DW(DS_word_62DA);
-    uint16_t mseg = DW(DS_word_667A);
+    uint16_t si = DW(DS_MapMarkerFrameOffset);
+    uint16_t mseg = DW(DS_MapMarkerFrameSegment);
     uint16_t bp = (uint16_t)(0x50 - w8);
     uint16_t n = (uint16_t)(w8 * rows);                  /* bytes per marker plane */
     uint8_t dh = rows;
@@ -287,10 +287,10 @@ int RunCallbackMapScreen(uint16_t callback)
     }
 
     SET_ES(map);                                         /* mov es, NextFreeSegment */
-    /* eight pixel-shifted tables of the font (word_003D segment) into the map buffer: each
+    /* eight pixel-shifted tables of the font (FontSheetSegment segment) into the map buffer: each
      * of 0x560 words is byte-swapped, shifted right by the phase, and stored with the bits
      * shifted out (one byte); 30h zero words follow each table */
-    uint16_t src = DW(DS_word_003D);
+    uint16_t src = DW(DS_FontSheetSegment);
     uint16_t di = 0;
     for (uint8_t dh = 0; dh < 8; dh++) {
         uint16_t sp = 0x1FE0;
@@ -440,7 +440,7 @@ void UpdateModeSelectFrame(void)
     DrawFontString(DB(DS_ExpertFlag) == 0 ? 0xB185 : 0xB18E, 0x1FFF);
     uint8_t bl = DB(DS_LastScanCode);
     if (bl & 0x80) return;
-    if ((DB(DS_byte_282D) | DB(DS_byte_2810)) != 0) {
+    if ((DB(DS_KeyDownSpace) | DB(DS_KeyDownEnter)) != 0) {
         SET_DB(DS_ScreenExitRequested, (uint8_t)(DB(DS_ScreenExitRequested) + 1));
         return;
     }
@@ -474,7 +474,7 @@ void UpdateCodeEntryFrame(void)
     if (st == 2) { loc_9AC4(); return; }
     uint8_t bl = DB(DS_LastScanCode);
     if (bl & 0x80) return;
-    if ((DB(DS_byte_282D) | DB(DS_byte_2810)) != 0) { loc_9AC4(); return; }
+    if ((DB(DS_KeyDownSpace) | DB(DS_KeyDownEnter)) != 0) { loc_9AC4(); return; }
     SET_DB(DS_LastScanCode, 0);
     uint8_t al = DB((uint16_t)(SCAN_TABLE + bl));
     if (al == 0x2D) return;                                  /* '-': ignored key */
@@ -633,7 +633,7 @@ static void loc_9C62(void);
 void RunGameOverScreen(void)
 {
     SET_ES(DATA_SEG);                                    /* ES = DATA also on the gameplay early return */
-    if (DB(DS_byte_2879) != 0) return;                   /* gameplay: nothing to show */
+    if (DB(DS_DemoPlayback) != 0) return;                   /* gameplay: nothing to show */
     SET_DW(DS_CameraCol, 0);
     SET_DW(DS_CameraRow, 0);
     SET_DW(DS_ShakeRows, 0);
@@ -717,7 +717,7 @@ void RunGameOverScreen(void)
     p = (uint16_t)(p + 0x12);
     SET_DB((uint16_t)(p + 8), 0xAA);
     SET_DW((uint16_t)(p + 0x0C), 0xB054);
-    SET_DW(DS_word_27F0, 0);
+    SET_DW(DS_SlowTickCount, 0);
     loc_9C62();
 }
 
@@ -731,8 +731,8 @@ static void loc_9C62(void)
         PresentFrame();
         PollInputState();
         WaitNextVerticalRetrace();
-        if (DW(DS_word_27F0) >= 0x276) break;
-        if (DB(DS_byte_27E8) != 0) break;
+        if (DW(DS_SlowTickCount) >= 0x276) break;
+        if (DB(DS_InputFire) != 0) break;
     }
     FadeOutPaletteToBlack();
 }
@@ -760,10 +760,10 @@ void CopyBackdropStrip(void)
 void UpdateGameOverSprites(void)
 {
     if (DB(DS_FineScroll) < 0xB9) SET_DB(DS_FineScroll, (uint8_t)(DB(DS_FineScroll) + 1));
-    if ((DB(DS_SnowFrameTick) & 3) == 0) {
-        uint16_t ax = (uint16_t)((DW(DS_word_5088) & 0x1FFF) + 1);
+    if ((DB(DS_SpritePassCounter) & 3) == 0) {
+        uint16_t ax = (uint16_t)((DW(DS_GameOverAnimFrame) & 0x1FFF) + 1);
         if (ax >= 0x6E) ax = 0x68;
-        SET_DW(DS_word_5088, ax);
+        SET_DW(DS_GameOverAnimFrame, ax);
     }
     uint16_t si = 0x4F1C;
     for (int k = 0; k < 8; k++, si = (uint16_t)(si + 0x12)) {
@@ -1066,17 +1066,17 @@ static int enter_code_tail(void);
 int RunFrontEnd(void)
 {
     for (;;) {                                           /* restart point of the ENTER path */
-        SET_DB(DS_byte_2879, 0);
-        SET_DW(DS_word_287A, 0);
-        SET_DB(DS_byte_287C, 0);
-        SET_DB(DS_byte_287D, 0);
+        SET_DB(DS_DemoPlayback, 0);
+        SET_DW(DS_InputLogCursor, 0);
+        SET_DB(DS_DemoInputValue, 0);
+        SET_DB(DS_DemoRepeatCount, 0);
         uint16_t seg = 0;
         int st = page_in_seg(8, &seg);
         if (st) return st;
         SET_DW(DS_LevelSegment, seg);
         ShowMode13PictureFadeIn(0xA0, 0);
-        SET_DW(DS_word_27F0, 0);
-        SET_DW(DS_word_27F2, 0);
+        SET_DW(DS_SlowTickCount, 0);
+        SET_DW(DS_SlowTickCountHigh, 0);
         st = front_end_loop(0);
         if (st != FE_RESTART) return st;
     }
@@ -1096,7 +1096,7 @@ static int enter_code_tail(void)
 static int front_end_loop(int stop_before_intro)
 {
     for (;;) {                                           /* loc_8E7B */
-        if (DB(DS_byte_27F6) != 0) {                     /* MODE request */
+        if (DB(DS_KeyDown1) != 0) {                     /* MODE request */
             SET_DB(DS_CurrentLevel, 0);
             SetLevelVideoMode();
             int st = RunCallbackMapScreen(CS_UpdateModeSelectFrame);
@@ -1105,7 +1105,7 @@ static int front_end_loop(int stop_before_intro)
             loc_8EFD();
             return SCR_OK;
         }
-        if (DB(DS_byte_27F7) != 0) {                     /* ENTER CODE request */
+        if (DB(DS_KeyDown2) != 0) {                     /* ENTER CODE request */
             SET_DB(DS_CurrentLevel, 0);
             SetLevelVideoMode();
             SET_DB(DS_CurrentLevel, 0xFF);
@@ -1113,7 +1113,7 @@ static int front_end_loop(int stop_before_intro)
             if (st) return st;
             return enter_code_tail();
         }
-        if ((DB(DS_byte_282D) | DB(DS_byte_2810)) != 0) {  /* a key starts the MODE screen */
+        if ((DB(DS_KeyDownSpace) | DB(DS_KeyDownEnter)) != 0) {  /* a key starts the MODE screen */
             SET_DB(DS_CurrentLevel, 0);
             SetLevelVideoMode();
             int st = RunCallbackMapScreen(CS_UpdateModeSelectFrame);
@@ -1122,7 +1122,7 @@ static int front_end_loop(int stop_before_intro)
             loc_8EFD();
             return SCR_OK;
         }
-        if (DW(DS_word_27F0) >= 0x10E) break;            /* the level starts */
+        if (DW(DS_SlowTickCount) >= 0x10E) break;            /* the level starts */
         platform_poll();
     }
     /* level start head: fade, picture 0Ch, planar picture */
@@ -1140,25 +1140,25 @@ static int front_end_loop(int stop_before_intro)
 }
 
 /* Level start after the intro (the instructions before loc_8F29): fade, the level picked on
- * the screen (083Eh, 083Dh) and byte_2879 = 1 for the demo log. */
+ * the screen (083Eh, 083Dh) and DemoPlayback = 1 for the demo log. */
 static void level_start_tail(void)
 {
     FadeOutPaletteToBlack();
-    SET_DB(DS_byte_2879, 1);
-    SET_DB(DS_CurrentLevel, DB(DS_byte_083E));
-    SET_DB(DS_byte_B198, DB(DS_byte_083D));
+    SET_DB(DS_DemoPlayback, 1);
+    SET_DB(DS_CurrentLevel, DB(DS_DemoStartLevel));
+    SET_DB(DS_ExpertMode, DB(DS_DemoExpertFlag));
 }
 
 /* Exit tail (loc_8EFD): 55AAh words over 003Fh..083Dh, then the level (083Eh) and the expert
- * flag (083Dh), and the CpuClass >= 3 word_78C4 setting. */
+ * flag (083Dh), and the CpuClass >= 3 VScrollDirtyStepPtr setting. */
 static void loc_8EFD(void)
 {
     SET_ES(DATA_SEG);                                    /* mov es, ax: the stosw fill; ES = DATA to the return */
     for (uint16_t k = 0; k < 0x400; k++) SET_DW((uint16_t)(0x3F + 2 * k), 0x55AA);
-    SET_DB(DS_byte_083E, DB(DS_CurrentLevel));
-    SET_DB(DS_byte_B198, DB(DS_ExpertFlag));
-    SET_DB(DS_byte_083D, DB(DS_ExpertFlag));
-    if (CB(CS_CpuClass) >= 3) SET_DW(DS_word_78C4, 0x78C6);
+    SET_DB(DS_DemoStartLevel, DB(DS_CurrentLevel));
+    SET_DB(DS_ExpertMode, DB(DS_ExpertFlag));
+    SET_DB(DS_DemoExpertFlag, DB(DS_ExpertFlag));
+    if (CB(CS_CpuClass) >= 3) SET_DW(DS_VScrollDirtyStepPtr, 0x78C6);
     FadeOutPaletteToBlack();
 }
 
@@ -1197,11 +1197,11 @@ static void intro_setup(void)
     SET_DW(DS_PlayerFacing, 0);
     SET_DW(DS_PlayerVelX, 0);
     SET_DW(DS_PlayerAnimPtr, 0x7BA7);
-    SET_DW(DS_word_4F2E, 0x30);
-    SET_DW(DS_word_4F30, 0xA9);
-    SET_DW(DS_word_4F37, 0);
-    SET_DW(DS_word_4F34, 0);
-    SET_DW(DS_word_4F3A, 0xAB4B);
+    SET_DW(DS_RenderSlot2X, 0x30);
+    SET_DW(DS_RenderSlot2Y, 0xA9);
+    SET_DW(DS_RenderSlot2Facing, 0);
+    SET_DW(DS_RenderSlot2Owner, 0);
+    SET_DW(DS_RenderSlot2Script, 0xAB4B);
     SET_DB(DS_PlayerAltModeFlag, 0);
 }
 
@@ -1225,12 +1225,12 @@ static uint16_t walk_in_frame(uint16_t bp)
     StepSpriteAnimation(0x4F2E);
     RestoreBackdropToDrawPage();                        /* leaves DS = A000h (see RestoreBackdrop) */
     DrawSpriteObjects();
-    vga_read(DS_byte_6BE7);                              /* PresentFrame's cmp ds:byte_6BE7 under DS = A000h */
+    vga_read(DS_FrameKeptPace);                              /* PresentFrame's cmp ds:FrameKeptPace under DS = A000h */
     PresentFrame();
     uint16_t ax = 5;
     SET_DW(DS_PlayerX, (uint16_t)(DW(DS_PlayerX) + ax));
     if ((bp & 3) == 0) ax = 4;
-    SET_DW(DS_word_4F2E, (uint16_t)(DW(DS_word_4F2E) + ax));
+    SET_DW(DS_RenderSlot2X, (uint16_t)(DW(DS_RenderSlot2X) + ax));
     return bp;
 }
 
@@ -1247,8 +1247,8 @@ static void intro_group_setup(void)
 {
     SET_ES(DATA_SEG);                                   /* push ds / pop ds-to-es: DS = DATA here */
     /* rep movsw: 63 words forward from 4F2Eh to 4F30h (overlapping, so the 9-word group repeats) */
-    SET_DW(DS_word_4F37, 0xFFFF);
-    SET_DW(DS_word_4F3C, 0);
+    SET_DW(DS_RenderSlot2Facing, 0xFFFF);
+    SET_DW(DS_RenderSlot2State, 0);
     SET_DW(DS_PlayerFacing, 0xFFFF);
     for (uint16_t k = 0; k < 0x3F; k++) {
         uint16_t src = (uint16_t)(0x4F2E + 2 * k);
@@ -1280,7 +1280,7 @@ static void loc_9002(void)
         }
         RestoreBackdropToDrawPage();
         DrawSpriteObjects();
-        vga_read(DS_byte_6BE7);                          /* the DS = A000h read, as in loc_8F96 */
+        vga_read(DS_FrameKeptPace);                          /* the DS = A000h read, as in loc_8F96 */
         PresentFrame();
         SET_DW(DS_PlayerX, (uint16_t)(DW(DS_PlayerX) - 7));
     } while ((int16_t)DW(DS_PlayerX) >= 0);

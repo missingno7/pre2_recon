@@ -16,7 +16,7 @@ static unsigned word(const uint8_t *p) { return p[0]|p[1]<<8; }
 static void setup(const uint8_t *data)
 {
     memset(pre2_mem,0,0x100000);SET_DW(DS_LevelSegment,0x4000);SET_DW(DS_NextFreeSegment,0x5000);
-    SET_DB(DS_CurrentLevel,13);SET_DW(DS_CameraCol,220);SET_DW(DS_CameraRow,0);SET_DB(DS_SnowFrameTick,0);
+    SET_DB(DS_CurrentLevel,13);SET_DW(DS_CameraCol,220);SET_DW(DS_CameraRow,0);SET_DB(DS_SpritePassCounter,0);
     for (unsigned a=0;a<38*256;a++) wr8(0x4000,(uint16_t)a,data[a]);
     for (unsigned a=0;a<150;a++) SET_DB(0x83f3+a,data[0x8000+0x595+a]);
     SavePristineTriggerRows();

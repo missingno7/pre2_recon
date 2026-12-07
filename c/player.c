@@ -20,7 +20,7 @@
  *   - UpdatePlayer: `and byte PlayerAirFlags, 1` keeps bit 0 only (alt mode); the StateFrameCounter
  *     and StrokeCounter and the timers saturate (add 1, sbb 0 / sub 1, adc 0), they do not wrap.
  *   - UpdatePlayer X commit: PlayerX is written only when X' is in 8..0FF7h (signed) and X'
- *     is left of (CameraLeftLimit+20)*16 (signed).
+ *     is left of (CameraRightLimitCol+20)*16 (signed).
  *   - UpdatePlayerStateCharge: the SetPlayerAnim call uses AL = low byte of |PlayerVelX| (the
  *     compare left AX holding the speed), not the dispatch AL 4.
  *   - UpdatePlayerStateAttack, the render path without a match and the FallCounter path: the
@@ -36,7 +36,7 @@
  *   - ProjectileKindHandlers entries 2 and 3 are data words (0022h, 003Ah): boundary.
  *   - UpdateBurstParticles: the countdown byte +11h is never decremented here (kept frozen).
  *   - UpdatePlayerStateIdle: the anim table index is the dispatch BX (2*state, +40h in alt mode).
- *   - CeilingTileHeadBump: the position record pointer word_6BB1 is used as a DS pointer.
+ *   - CeilingTileHeadBump: the position record pointer CeilingPushPtr is used as a DS pointer.
  *   - Output of ApplyWindDrift floors VelX at 0FFA0h (-96) and never clamps the top.
  *   - IncrementPlayerLives writes 0CFh (IRET) to cs:26FAh when the count is above 63h.
  */
@@ -70,7 +70,7 @@ static void inc8_sat(uint16_t off) { uint8_t v = DB(off); SET_DB(off, v == 0xFF 
 static void dec16_sat(uint16_t off) { uint16_t v = DW(off); SET_DW(off, v == 0 ? 0 : (uint16_t)(v - 1)); }
 static void inc16_sat(uint16_t off) { uint16_t v = DW(off); SET_DW(off, v == 0xFFFF ? 0xFFFF : (uint16_t)(v + 1)); }
 
-static void WaitFrameSyncFlag(void);
+static void WaitWhilePaused(void);
 
 /* Forward declarations for the state and tile handlers. */
 static void MaybeEmitPlayerTrail(void);
@@ -83,7 +83,7 @@ static void ApplyPlayerGravity(uint16_t bp);
 static void ApplyAirMotionAnim(void);
 static void SetPlayerAirborne(void);
 static void BlockPlayerHorizontal(void);
-static void RecordWallImpact(void);
+static void SpawnFireflyAtPlayer(void);
 static void SideTileBlockStop(uint16_t di);
 static void ApplyProjectileHeavy(uint16_t si);
 static void ApplyProjectileLight(uint16_t si);
@@ -91,9 +91,9 @@ static void TriggerPlayerRespawn(void);
 static uint16_t SlopeHeightOffset(uint16_t ax);
 static void GroundTileLand(uint16_t di);
 static void GroundTileReleaseLand(uint16_t di);
-static void GroundTileLandSlope1(uint16_t di);
-static void GroundTileLandSlope2(uint16_t di);
-static void GroundTileLandSlope3(uint16_t di);
+static void GroundTileLandTraction1(uint16_t di);
+static void GroundTileLandTraction2(uint16_t di);
+static void GroundTileLandTraction3(uint16_t di);
 static void CeilingTileNone(uint16_t di);
 static void UpdatePlayerStateIdle(uint8_t al, uint16_t bx, uint16_t cx);
 static void UpdatePlayerStateAttack(uint8_t al, uint16_t bx, uint16_t cx, uint16_t si);
@@ -118,13 +118,13 @@ static void JumpBody(uint8_t al, uint16_t bx, uint16_t cx);
 static void IdleAnimFromDispatch(uint16_t bx);
 static void ContinueAttackAnim(uint16_t bx, uint16_t cx, uint16_t si);
 static void BurstPhysics(uint16_t si);
-static int  unused_66D3(uint16_t si, uint16_t di);
-static uint16_t unused_6760(uint16_t si);
+static int  TestHitboxOverlapInset(uint16_t si, uint16_t di);
+static uint16_t GetFacingFrontX(uint16_t si);
 
 /* SI at the state dispatch: UpdatePlayer loads it with PlayerX (4F1Ch) before the input wait, and
  * PollInputState preserves SI and CX, so the attack tail sees 4F1Ch on every path. */
 #define PLAYER_SI_AT_DISPATCH  DS_PlayerX
-#define PROJECTILE_SLOTS_BASE  DS_word_4F2E
+#define PROJECTILE_SLOTS_BASE  DS_RenderSlot2X
 #define PROJECTILE_SLOT_SIZE   0x12u
 #define PARTICLE_BASE          0x50A8u
 #define PARTICLE_END           0x52E8u
@@ -155,9 +155,9 @@ static int invoke(uint16_t target, uint8_t al, uint16_t bx, uint16_t di, uint16_
     case CS_TriggerPlayerRespawn:         TriggerPlayerRespawn(); return PLAYER_OK;
     case CS_GroundTileSnapOrFall:         GroundTileSnapOrFall(di); return PLAYER_OK;
     case CS_GroundTileLand:               GroundTileLand(di); return PLAYER_OK;
-    case CS_GroundTileLandSlope1:         GroundTileLandSlope1(di); return PLAYER_OK;
-    case CS_GroundTileLandSlope2:         GroundTileLandSlope2(di); return PLAYER_OK;
-    case CS_GroundTileLandSlope3:         GroundTileLandSlope3(di); return PLAYER_OK;
+    case CS_GroundTileLandTraction1:         GroundTileLandTraction1(di); return PLAYER_OK;
+    case CS_GroundTileLandTraction2:         GroundTileLandTraction2(di); return PLAYER_OK;
+    case CS_GroundTileLandTraction3:         GroundTileLandTraction3(di); return PLAYER_OK;
     case CS_GroundTileReleaseLand:        GroundTileReleaseLand(di); return PLAYER_OK;
     case CS_CeilingTileNone:              CeilingTileNone(di); return PLAYER_OK;
     case CS_CeilingTileHeadBump:          CeilingTileHeadBump(di); return PLAYER_OK;
@@ -174,7 +174,7 @@ static int invoke(uint16_t target, uint8_t al, uint16_t bx, uint16_t di, uint16_
  * |VelX>>4| to MomentumCounter when the step is at most 1. */
 static void AltMomentumBlock(void)
 {
-    if (DB(DS_byte_27EA) != 0) {
+    if (DB(DS_InputUp) != 0) {
         if (DB(DS_AltMomentumStep) != 6) SET_DB(DS_AltMomentumStep, U16(DB(DS_AltMomentumStep) + 1));
         else if (S16(DW(DS_PlayerVelY)) > 0x10) SET_DB(DS_PlayerAirFlags, DB(DS_PlayerAirFlags) | 2);
         if (DB(DS_MomentumCounter) != 0) {
@@ -183,7 +183,7 @@ static void AltMomentumBlock(void)
             return;
         }
     }
-    if (DB(DS_byte_27EB) == 0) { dec8_sat(DS_MomentumCounter); return; }
+    if (DB(DS_InputDown) == 0) { dec8_sat(DS_MomentumCounter); return; }
     if (DB(DS_AltMomentumStep) != 0) SET_DB(DS_AltMomentumStep, U16(DB(DS_AltMomentumStep) - 1));
     SET_DB(DS_PlayerAirFlags, DB(DS_PlayerAirFlags) | 2);
     if (DB(DS_AltMomentumStep) > 1) return;
@@ -202,34 +202,34 @@ static void AltMomentumBlock(void)
 static int UpdatePlayerBody(uint16_t cx_in)
 {
     SET_DW(DS_PlayerSprite, 0xFFFF);
-    if (DB(DS_RespawnState) == 0 && DB(DS_RespawnRequestFlag) != 0) {
+    if (DB(DS_RespawnState) == 0 && DB(DS_KeyDownF1) != 0) {
         TriggerPlayerRespawn();
         SET_DB(DS_RespawnState, U16(DB(DS_RespawnState) - 1));
         return PLAYER_OK;                                  /* jmp loc_5A8C */
     }
-    if (DB(DS_byte_2830) != 0) {                           /* loc_587C: F2 down: EndSignal 1 (give up) */
+    if (DB(DS_KeyDownF2) != 0) {                           /* loc_587C: F2 down: EndSignal 1 (give up) */
         SET_DB(DS_EndSignal, 1);
-        /* loc_5888 then spins while byte_2830 is zero: only if F2 was released between the two
+        /* loc_5888 then spins while KeyDownF2 is zero: only if F2 was released between the two
          * tests, which needs a keyboard interrupt there; none is delivered between them (no
          * service point), so the spin always falls through, as on the original in practice */
         return PLAYER_OK;
     }
     if (!TryShowCredits()) DrawStatusBarBackground();     /* call; jb loc_589A: CF = 1 skips it */
-    WaitFrameSyncFlag();
+    WaitWhilePaused();
     PollInputState();                                      /* preserves CX and SI */
 
-    uint8_t dl = U16(DB(DS_byte_27ED) | DB(DS_byte_27EC));
+    uint8_t dl = U16(DB(DS_InputLeft) | DB(DS_InputRight));
     SET_DB(DS_HorizontalInputHeld, dl);
-    dl = U16(DB(DS_byte_27EA) | DB(DS_byte_27EB));
+    dl = U16(DB(DS_InputUp) | DB(DS_InputDown));
     SET_DB(DS_VerticalInputHeld, dl);
 
-    if (DB(DS_byte_27EC) != 0) {
-        if (DB(DS_byte_27ED) == 0 && DW(DS_PlayerFacing) != 1) {
+    if (DB(DS_InputRight) != 0) {
+        if (DB(DS_InputLeft) == 0 && DW(DS_PlayerFacing) != 1) {
             SET_DW(DS_PlayerFacing, 1);
             SET_DW(DS_StateFrameCounter, 0);
         }
     } else {
-        if (DB(DS_byte_27ED) != 0 && DW(DS_PlayerFacing) != 0xFFFF) {
+        if (DB(DS_InputLeft) != 0 && DW(DS_PlayerFacing) != 0xFFFF) {
             SET_DW(DS_PlayerFacing, 0xFFFF);
             SET_DW(DS_StateFrameCounter, 0);
         }
@@ -237,16 +237,16 @@ static int UpdatePlayerBody(uint16_t cx_in)
 
     /* state index: 27EC<<4 | 27ED<<3 | 27EA<<2 | 27EB<<1 | 27E8 (bit 0 of each byte) */
     uint16_t ah = 0;
-    ah = U16((ah << 1) | (DB(DS_byte_27EC) & 1));
-    ah = U16((ah << 1) | (DB(DS_byte_27ED) & 1));
-    ah = U16((ah << 1) | (DB(DS_byte_27EA) & 1));
-    ah = U16((ah << 1) | (DB(DS_byte_27EB) & 1));
-    ah = U16((ah << 1) | (DB(DS_byte_27E8) & 1));
+    ah = U16((ah << 1) | (DB(DS_InputRight) & 1));
+    ah = U16((ah << 1) | (DB(DS_InputLeft) & 1));
+    ah = U16((ah << 1) | (DB(DS_InputUp) & 1));
+    ah = U16((ah << 1) | (DB(DS_InputDown) & 1));
+    ah = U16((ah << 1) | (DB(DS_InputFire) & 1));
     if (DB(DS_AttackRecoveryTimer) != 0) ah = 0;
     uint16_t bx = ah & 0xFF;
     uint8_t al = DB(U16(DS_InputAnimTable + bx));
     uint8_t hurt = DB(DS_PlayerHurtTimer);
-    SET_DB(DS_byte_4F1B, hurt);
+    SET_DB(DS_PlayerOverlayBlink, hurt);
     if (hurt >= 0x16) al = 8;
 
     if (DB(DS_CurrentAnimId) != al) {
@@ -273,7 +273,7 @@ static int UpdatePlayerBody(uint16_t cx_in)
 
     /* X integrate: committed only inside the window (signed compares) */
     uint16_t ax = U16(SAR(DW(DS_PlayerVelX), 4) + DW(DS_PlayerX));
-    uint16_t lim = pre2_view.variant ? (uint16_t)pre2_view.logical_right_px : U16((DW(DS_CameraLeftLimit) + 0x14) << 4);
+    uint16_t lim = pre2_view.variant ? (uint16_t)pre2_view.logical_right_px : U16((DW(DS_CameraRightLimitCol) + 0x14) << 4);
     if (S16(lim) > S16(ax) && S16(ax) >= 8 && S16(ax) < 0x0FF8) SET_DW(DS_PlayerX, ax);
     /* Y integrate, unconditional */
     SET_DW(DS_PlayerY, U16(DW(DS_PlayerY) + SAR(DW(DS_PlayerVelY), 4)));
@@ -283,11 +283,11 @@ static int UpdatePlayerBody(uint16_t cx_in)
     dec8_sat(DS_ChargeLevel);
     dec8_sat(DS_AttackRecoveryTimer);
     dec8_sat(DS_ShakeMagnitude);
-    dec8_sat(DS_byte_6BE8);
+    dec8_sat(DS_UnusedCountdown);
     dec8_sat(DS_RespawnState);
     dec8_sat(DS_LandingBlockTimer);
     dec8_sat(DS_BonusFlashTimer);
-    dec16_sat(DS_word_6BE2);
+    dec16_sat(DS_EnemyTransformTimer);
     return PLAYER_OK;
 }
 
@@ -441,7 +441,7 @@ int UpdatePlayerTileContact(uint16_t bx)
         SET_DB(DS_AirborneFlag, 0xFF);
         return PLAYER_OK;
     }
-    uint16_t di = U16(bx + DS_word_0100);                    /* ground cell */
+    uint16_t di = U16(bx + 0x100);                          /* ground cell: the next map row */
     uint8_t tile = (DB(DS_MapRows) > (uint8_t)(di >> 8)) ? ESB(di) : 0;   /* rows >= MapRows: tile 0 */
     uint8_t type = DB(U16(DS_GroundTypeTable + tile));
     uint16_t tbx = U16(type * 2u);
@@ -508,7 +508,7 @@ int RedrawTileIfVisible(uint16_t ax, uint16_t di)
 }
 
 /* Records a wall impact in the first free of the 20 slots at 6EA9h (free = first word 55AAh). */
-static void RecordWallImpact(void)
+static void SpawnFireflyAtPlayer(void)
 {
     for (uint16_t si = 0x6EA9; si < 0x6F49; si = U16(si + 8)) {
         if (DW(si) != 0x55AA) continue;
@@ -523,7 +523,7 @@ static void RecordWallImpact(void)
 
 void SideTileWallImpactHandler(uint16_t di)
 {
-    if (DB(U16(DS_TileFlagsTable + ESB(di))) & 0x10) RecordWallImpact();
+    if (DB(U16(DS_TileFlagsTable + ESB(di))) & 0x10) SpawnFireflyAtPlayer();
 }
 
 static void BlockPlayerHorizontal(void)
@@ -565,7 +565,7 @@ void TriggerPlayerRespawnCore(void)
  * byte of DrawSpriteObjects (self-modifying in the original). */
 void IncrementPlayerLives(void)
 {
-    uint16_t addr = U16(0x2172 + DS_byte_0666);
+    uint16_t addr = U16(0x2172 + (uint16_t)(DS_Lives - 0x2172));   /* [si+Lives-2172h], SI = 2172h */
     uint8_t v = DB(addr);
     if (v == 0x63) return;
     if (v > 0x63) SET_CB(CS_DrawSpriteObjects, 0xCF);
@@ -667,14 +667,14 @@ static void GroundTileReleaseLand(uint16_t di)
     else LandPlayerOnGround(di);
 }
 
-static void GroundTileLandSlope1(uint16_t di) { LandPlayerOnGround(di); SET_DB(DS_MotionShift, 1); }
-static void GroundTileLandSlope2(uint16_t di) { LandPlayerOnGround(di); SET_DB(DS_MotionShift, 2); }
-static void GroundTileLandSlope3(uint16_t di) { LandPlayerOnGround(di); SET_DB(DS_MotionShift, 3); }
+static void GroundTileLandTraction1(uint16_t di) { LandPlayerOnGround(di); SET_DB(DS_MotionShift, 1); }
+static void GroundTileLandTraction2(uint16_t di) { LandPlayerOnGround(di); SET_DB(DS_MotionShift, 2); }
+static void GroundTileLandTraction3(uint16_t di) { LandPlayerOnGround(di); SET_DB(DS_MotionShift, 3); }
 
 static void CeilingTileNone(uint16_t di) { (void)di; }
 
 /* Ceiling class 1: with PlayerVelY != 0 the player stops and sits one row below the ceiling row.
- * With PlayerVelY == 0 and a frame other than 0Ah / 15h, the wall record at word_6BB1 is nudged
+ * With PlayerVelY == 0 and a frame other than 0Ah / 15h, the wall record at CeilingPushPtr is nudged
  * by 10h to the side that is free of solid class tiles. */
 void CeilingTileHeadBump(uint16_t di)
 {
@@ -686,7 +686,7 @@ void CeilingTileHeadBump(uint16_t di)
     }
     uint8_t al = DB(DS_PlayerFrameWord);
     if (al == 0x0A || al == 0x15) return;
-    uint16_t p = DW(DS_word_6BB1);
+    uint16_t p = DW(DS_CeilingPushPtr);
     uint16_t cell = U16((((SAR(DW(U16(p + 2)), 4)) & 0xFF) << 8) | (SAR(DW(p), 4) & 0xFF));
     SET_ES(LSEG());                  /* mov es, LevelSegment: ES stays LevelSegment past the return (callers' ES) */
     if ((DB(U16(DS_SideTileClassTable + ESB(cell))) & 1) == 0) return;
@@ -699,7 +699,7 @@ void CeilingTileHeadBump(uint16_t di)
 /* ---- dead code in the range (no caller in the source tree) ------------------------------ */
 
 /* Overlap test of two records at SI and DI, CF = 1 when they overlap. Not called. */
-static int unused_66D3(uint16_t si, uint16_t di)
+static int TestHitboxOverlapInset(uint16_t si, uint16_t di)
 {
     uint16_t ax = U16(DW(si) - DW(di));
     if (S16(ax) < 0) ax = U16(-ax);
@@ -734,16 +734,16 @@ static int unused_66D3(uint16_t si, uint16_t di)
 }
 
 /* Returns X + 0Ch, or X - 0Ah when bit 7 of byte +5 is set. Not called. */
-static uint16_t unused_6760(uint16_t si)
+static uint16_t GetFacingFrontX(uint16_t si)
 {
     uint16_t dx = 0x0C;
     if (DB(U16(si + 5)) & 0x80) dx = 0xFFF6;
     return U16(DW(si) + dx);
 }
 
-/* Placeholder (sub_67D7): when BonusLetterMask is 1Fh, spawns the bonus burst at the player and
- * sets BonusFlashTimer; otherwise clears the 38h bits of byte 6CA8h and sets word_6BE2. */
-void sub_67D7(void)
+/* Placeholder (ApplyCollectionRewards): when BonusLetterMask is 1Fh, spawns the bonus burst at the player and
+ * sets BonusFlashTimer; otherwise clears the 38h bits of byte 6CA8h and sets EnemyTransformTimer. */
+void ApplyCollectionRewards(void)
 {
     if (DB(DS_BonusLetterMask) == 0x1F) {
         SET_DW(DS_EffectOriginX, DW(DS_PlayerX));
@@ -752,13 +752,13 @@ void sub_67D7(void)
         uint16_t dx = 0;
         SpawnEffectBurst(0, &dx, 1);
         SET_DB(DS_BonusLetterMask, 0);
-        SET_DB(DS_byte_6BFF, 1);
+        SET_DB(DS_BonusCompleteFlag, 1);
         SET_DB(DS_BonusFlashTimer, 0x2C);
         return;
     }
-    if ((DB(DS_byte_6CA8) & 0x38) == 0x38) {
-        SET_DB(DS_byte_6CA8, DB(DS_byte_6CA8) & 0xC7);
-        SET_DW(DS_word_6BE2, 0x294);
+    if ((DB(DS_SpecialItemMask) & 0x38) == 0x38) {
+        SET_DB(DS_SpecialItemMask, DB(DS_SpecialItemMask) & 0xC7);
+        SET_DW(DS_EnemyTransformTimer, 0x294);
     }
 }
 
@@ -797,12 +797,12 @@ void StepPaletteFade(void)
 /* The pause: byte 280Dh is KeyDownTable[19h], the P key (KeyboardIsr writes it). With P down
  * the game waits for its release, the next press and that release; the keyboard interrupt
  * ends each busy-wait, so every turn is a service point (platform_poll). */
-static void WaitFrameSyncFlag(void)
+static void WaitWhilePaused(void)
 {
-    if (DB(DS_byte_280D) == 0) return;
-    while (DB(DS_byte_280D) != 0) platform_poll();
-    while (DB(DS_byte_280D) == 0) platform_poll();
-    while (DB(DS_byte_280D) != 0) platform_poll();
+    if (DB(DS_KeyDownP) == 0) return;
+    while (DB(DS_KeyDownP) != 0) platform_poll();
+    while (DB(DS_KeyDownP) == 0) platform_poll();
+    while (DB(DS_KeyDownP) != 0) platform_poll();
 }
 
 /* ---- physics helpers ------------------------------------------------------------------- */
@@ -920,10 +920,10 @@ static void ApplyAirMotionAnim(void)
     SET_DW(DS_PlayerFrameWord, U16(((DB(DS_PlayerFacing) & 0x80) << 8) | al));
 }
 
-/* MaybeEmitPlayerTrail: a trail record every fourth frame (SnowFrameTick low bits zero). */
+/* MaybeEmitPlayerTrail: a trail record every fourth frame (SpritePassCounter low bits zero). */
 static void MaybeEmitPlayerTrail(void)
 {
-    if ((DB(DS_SnowFrameTick) & 3) != 0) return;
+    if ((DB(DS_SpritePassCounter) & 3) != 0) return;
     EmitPlayerTrail();
 }
 
@@ -1008,14 +1008,14 @@ static void UpdatePlayerStateIdle(uint8_t al, uint16_t bx, uint16_t cx)
     }
     /* |VelX| == 0 */
     if (DB(DS_PlayerActionTicks) >= 0x1E) {
-        if (DB(DS_byte_27E9) == 0 && (DB(DS_byte_27EC) & DB(DS_byte_27ED)) == 0) {
+        if (DB(DS_InputLook) == 0 && (DB(DS_InputRight) & DB(DS_InputLeft)) == 0) {
             SET_DB(DS_PlayerActionTicks, U16(DB(DS_PlayerActionTicks) - 3));
             bx = SetPlayerAnimLocked(0x10, 0x20);
             AdvancePlayerAnim(bx);
             SET_DB(DS_CurrentAnimId, 0);
             return;
         }
-    } else if ((DB(DS_byte_27EC) & DB(DS_byte_27ED)) == 0 && DB(DS_byte_27E9) == 0) {
+    } else if ((DB(DS_InputRight) & DB(DS_InputLeft)) == 0 && DB(DS_InputLook) == 0) {
         goto table_search;
     }
     /* loc_5D83: look-around (13h) when unpanned */
@@ -1034,7 +1034,7 @@ static void UpdatePlayerStateIdle(uint8_t al, uint16_t bx, uint16_t cx)
     return;
 table_search:
     {
-        uint16_t key = U16(DW(DS_word_27F0) & 0x1FF);
+        uint16_t key = U16(DW(DS_SlowTickCount) & 0x1FF);
         uint16_t si = 0x79E0;
         for (;;) {
             if (key < DW(si)) {                              /* loc_5DED */
@@ -1166,7 +1166,7 @@ static void UpdatePlayerStateRun(uint8_t al, uint16_t bx, uint16_t cx)
 static void attack_render(uint16_t bx, uint16_t cx)
 {
     (void)cx;
-    uint16_t s2 = DW(U16(DS_word_7B04 + bx));
+    uint16_t s2 = DW(U16(DS_WeaponOverlayTable + bx));
     uint16_t ax = DW(DS_PlayerFrameWord);
     uint8_t dh = (uint8_t)(ax >> 8);
     ax = U16((ax & 0x00FF) | (ax & 0x1F00u));
@@ -1204,7 +1204,7 @@ static void UpdatePlayerStateAttack(uint8_t al, uint16_t bx, uint16_t cx, uint16
     ApplyPlayerFriction();
     inc8_sat(DS_PlayerActionTicks);
     bx = U16(5u * DB(DS_PlayerWeaponType));
-    uint8_t pw = DB(U16(DS_byte_7B07 + bx));
+    uint8_t pw = DB(U16(DS_WeaponPower + bx));
     if (DB(DS_ChargeLevel) != 0) pw = (uint8_t)(pw << 2);
     SET_DB(DS_PlayerAttackPower, pw);
     uint8_t lock = (uint8_t)((DB(DS_FrameFlagsRaw) & 0x40) ^ 0x40);
@@ -1213,7 +1213,7 @@ static void UpdatePlayerStateAttack(uint8_t al, uint16_t bx, uint16_t cx, uint16
         attack_render(bx, cx);
         return;
     }
-    SET_DB(DS_AttackRecoveryTimer, DB(U16(DS_byte_7B06 + bx)));
+    SET_DB(DS_AttackRecoveryTimer, DB(U16(DS_WeaponRecoveryTime + bx)));
     uint16_t dx = 5;
     uint8_t wt = DB(DS_PlayerWeaponType);
     if (wt != 0) {
@@ -1233,14 +1233,14 @@ static void UpdatePlayerStateAttack(uint8_t al, uint16_t bx, uint16_t cx, uint16
     }
     if (DB(DS_PlayerOnPlatform) == 0) SET_DW(DS_PlayerVelY, U16(DW(DS_PlayerVelY) + dy));
 
-    uint8_t fl = DB(U16(DS_byte_7B08 + bx));
+    uint8_t fl = DB(U16(DS_WeaponFlags + bx));
     if (fl & 1) {
         uint8_t kind = (uint8_t)((fl >> 1) & 3);
         uint16_t slot;
         if (FindFreeProjectileSlot(&slot) == 0) {
             si = slot;
             SET_DB(U16(si + 8), kind);
-            uint16_t bxp = DW(U16(DS_word_7B04 + bx));
+            uint16_t bxp = DW(U16(DS_WeaponOverlayTable + bx));
             do { bxp = U16(bxp + 2); } while (DW(bxp) != 0x55AA);
             bxp = U16(bxp + 6);
             SET_DW(U16(si + 0x0C), bxp);
@@ -1374,7 +1374,7 @@ static void BurstPhysics(uint16_t si)
         }
     }
     /* frame animation: every second frame, keys 46h..49h cycle */
-    if ((DB(DS_SnowFrameTick) & 1) != 0) return;
+    if ((DB(DS_SpritePassCounter) & 1) != 0) return;
     if (DW(U16(si + 6)) == 0) return;
     uint16_t f = DW(U16(si + 4));
     uint16_t nf = U16(f + 1);
@@ -1445,7 +1445,7 @@ EXPORT int c_RedrawTileIfVisible(Regs *r)
 EXPORT int c_TriggerPlayerRespawnCore(Regs *r) { TriggerPlayerRespawnCore(); r->ds = DATA_SEG; return 0; }
 EXPORT int c_IncrementPlayerLives(Regs *r) { IncrementPlayerLives(); r->ds = DATA_SEG; return 0; }
 EXPORT int c_ApplyPlayerFriction(Regs *r) { ApplyPlayerFriction(); r->ds = DATA_SEG; return 0; }
-EXPORT int c_sub_67D7(Regs *r) { sub_67D7(); r->ds = DATA_SEG; return 0; }
-EXPORT int c_unused_66D3(Regs *r) { set_cf(r, unused_66D3(r->si, r->di)); r->ds = DATA_SEG; return 0; }
-EXPORT int c_unused_6760(Regs *r) { r->ax = unused_6760(r->si); r->ds = DATA_SEG; return 0; }
+EXPORT int c_ApplyCollectionRewards(Regs *r) { ApplyCollectionRewards(); r->ds = DATA_SEG; return 0; }
+EXPORT int c_TestHitboxOverlapInset(Regs *r) { set_cf(r, TestHitboxOverlapInset(r->si, r->di)); r->ds = DATA_SEG; return 0; }
+EXPORT int c_GetFacingFrontX(Regs *r) { r->ax = GetFacingFrontX(r->si); r->ds = DATA_SEG; return 0; }
 EXPORT int c_StepPaletteFade(Regs *r) { StepPaletteFade(); r->ds = DATA_SEG; return 0; }

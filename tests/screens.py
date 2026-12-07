@@ -3,9 +3,9 @@ vs c/screens.c.
 
 Frame loops are never run to their natural end in the oracle (their exits wait on the timer
 or on keys delivered by the keyboard ISR, and no interrupt runs there). Each case bounds its
-loop by state: a preset exit flag (ScreenExitRequested, byte_27E8 through the keyboard flags
-or the recorded input log byte_2879 = 1), a preset timer (TimerTickCount 3 or more ahead of
-word_27EE, so WaitSoundTicks ends after one call), or a stop hook: an instruction address
+loop by state: a preset exit flag (ScreenExitRequested, InputFire through the keyboard flags
+or the recorded input log DemoPlayback = 1), a preset timer (TimerTickCount 3 or more ahead of
+LastFrameTick, so WaitSoundTicks ends after one call), or a stop hook: an instruction address
 (arm_stop) at which the oracle returns, which the C adapter matches by returning at the same
 point. Stops are used at a loop's back edge (one walk-in frame of the intro, whose repeat
 condition is the player record's drawn flag), at the instruction after a call (the level start
@@ -18,8 +18,8 @@ Pictures loaded outside the routine under test come from the oracle's own LoadSq
 as a memory snapshot. The shifted font tables of RunCallbackMapScreen read a fixed random
 block (not a shipped file), and the GAME OVER backdrop is what PageInResource(11) leaves.
 
-Input: keyboard flag bytes (byte_282D, byte_2810), LastScanCode, the input log (byte_2879 = 1
-plays it back, one (value, count) word per entry at DATA:003Fh). Joystick: byte_27E4 = FFh
+Input: keyboard flag bytes (KeyDownSpace, KeyDownEnter), LastScanCode, the input log (DemoPlayback = 1
+plays it back, one (value, count) word per entry at DATA:003Fh). Joystick: JoystickShift = FFh
 (no joystick), so PollInputState samples the flags only.
 """
 import ctypes, random
@@ -37,9 +37,9 @@ CONTROL_TOP = 0xA000            # ConventionalTopSeg for the heap
 MODSEG = 0x7000                 # ModuleSegment (resource copies)
 HEAP = (FREE, 0, (CONTROL_TOP - FREE) * 16)
 VGA_PLANE = 0x10000
-FONT_SEG = 0x5000               # word_003D: source of the shifted font tables (fixed random block)
+FONT_SEG = 0x5000               # FontSheetSegment: source of the shifted font tables (fixed random block)
 FONT_BYTES = 0x2800
-MARK_SEG = 0x9F00               # stage marker sprite (word_667A)
+MARK_SEG = 0x9F00               # stage marker sprite (MapMarkerFrameSegment)
 SCAN_TABLE = 0xB068
 CODE_BOX = 0xB170
 VGA_SEG = 0xA000
@@ -126,8 +126,8 @@ def base(m, cpu=5, option=1, vbyte=5, count=None):
     if count is not None:
         cvar(m, 'FadeEntryCount', count)
     cvar(m, 'FadeEntryIndex', 0)
-    dvar(m, 'byte_27E4', 0xFF)                       # no joystick
-    dvar(m, 'byte_27D9', 1)
+    dvar(m, 'JoystickShift', 0xFF)                       # no joystick
+    dvar(m, 'JoystickInhibit', 1)
     for i in range(18):
         a = m.data('ResourceFlags') + i
         m.wb(a, m.rb(a) & ~0x02)
@@ -135,29 +135,29 @@ def base(m, cpu=5, option=1, vbyte=5, count=None):
     dvar(m, 'BiosSeed', 0x1234, size=2)
 
 def timer(m, last, now):
-    m.ww(m.data('word_27EE'), last)
+    m.ww(m.data('LastFrameTick'), last)
     m.ww(m.code('TimerTickCount'), now, seg=CODE_SEG)
 
 def keys(m, arrow=0, fire=0, confirm=0, scan=0):
-    dvar(m, 'byte_282D', fire)
-    dvar(m, 'byte_2810', confirm)
+    dvar(m, 'KeyDownSpace', fire)
+    dvar(m, 'KeyDownEnter', confirm)
     dvar(m, 'LastScanCode', scan)
 
 def log_words(m, words):
-    """Input log for PollInputState playback (byte_2879 = 1): one word per entry at DATA:003Fh."""
-    dvar(m, 'byte_2879', 1)
-    dvar(m, 'word_287A', 0, size=2)
-    dvar(m, 'byte_287C', 0)
-    dvar(m, 'byte_287D', 0)
+    """Input log for PollInputState playback (DemoPlayback = 1): one word per entry at DATA:003Fh."""
+    dvar(m, 'DemoPlayback', 1)
+    dvar(m, 'InputLogCursor', 0, size=2)
+    dvar(m, 'DemoInputValue', 0)
+    dvar(m, 'DemoRepeatCount', 0)
     for k, w in enumerate(words):
         m.ww(0x3F + 2 * k, w)
 
 def font(m, seed=7):
-    """Font segment NextFreeSegment (glyph records and shifted tables) and word_003D source."""
+    """Font segment NextFreeSegment (glyph records and shifted tables) and FontSheetSegment source."""
     rng = random.Random(seed)
     data = bytes(rng.randrange(256) for _ in range(FONT_BYTES))
     m.write(FONT_SEG, 0, data)
-    dvar(m, 'word_003D', FONT_SEG, size=2)
+    dvar(m, 'FontSheetSegment', FONT_SEG, size=2)
     return data
 
 def scratch_planes(seed):
@@ -309,8 +309,8 @@ def setup_of(*fns):
     return s
 
 BYTE_VARS = {'WavePhase', 'ExpertFlag', 'ScreenExitRequested', 'ScreenFirstFrame', 'CodeEntryState',
-             'TextAdvance', 'LastScanCode', 'byte_282D', 'byte_2810', 'FineScroll', 'CurrentLevel',
-             'SnowFrameTick', 'EndSignal', 'byte_2879', 'PlayerFrameHigh', 'byte_27F6', 'byte_27F7'}
+             'TextAdvance', 'LastScanCode', 'KeyDownSpace', 'KeyDownEnter', 'FineScroll', 'CurrentLevel',
+             'SpritePassCounter', 'EndSignal', 'DemoPlayback', 'PlayerFrameHigh', 'KeyDown1', 'KeyDown2'}
 
 def sv(**kw):
     """Setup helper: sets DATA variables by name (bytes for the BYTE_VARS, words otherwise)."""
@@ -391,8 +391,8 @@ def cases_mode():
             dvar(m, 'MapScrollX', 0x0040, size=2)
             dvar(m, 'MapScrollY', 0x0004, size=2)
             dvar(m, 'WavePhase', 0x0A)
-            dvar(m, 'byte_282D', fire)
-            dvar(m, 'byte_2810', confirm)
+            dvar(m, 'KeyDownSpace', fire)
+            dvar(m, 'KeyDownEnter', confirm)
             dvar(m, 'LastScanCode', scan)
             dvar(m, 'TextAdvance', 4)
         cs.append(C(title, 'UpdateModeSelectFrame', 'c_UpdateModeSelectFrame', setup=s,
@@ -427,8 +427,8 @@ def cases_code_entry():
         dvar(m, 'CodeErrorTimer', timer_, size=2)
         dvar(m, 'ScreenExitRequested', 0)
         dvar(m, 'TextAdvance', 3)
-        dvar(m, 'byte_282D', 0)
-        dvar(m, 'byte_2810', 0)
+        dvar(m, 'KeyDownSpace', 0)
+        dvar(m, 'KeyDownEnter', 0)
         for i, ch in enumerate(b'ABC'):
             m.wb(CODE_BOX + i, ch)
     # every scan code (state 0, first digit, the digit lookup of the table entry)
@@ -443,11 +443,11 @@ def cases_code_entry():
                 regs={'ES': VGA_SEG}, budget=5_000_000))
     cs.append(C('UpdateCodeEntryFrame: cancel with fire key cancels the entry', 'UpdateCodeEntryFrame',
                 'c_UpdateCodeEntryFrame', setup=setup_of(lambda m: base_code(m, count=2, value=0x0123),
-                                                       lambda m: dvar(m, 'byte_282D', 1)),
+                                                       lambda m: dvar(m, 'KeyDownSpace', 1)),
                 regs={'ES': VGA_SEG}, budget=5_000_000))
     cs.append(C('UpdateCodeEntryFrame: confirm key cancels the entry', 'UpdateCodeEntryFrame',
                 'c_UpdateCodeEntryFrame', setup=setup_of(lambda m: base_code(m, count=1),
-                                                       lambda m: dvar(m, 'byte_2810', 1)),
+                                                       lambda m: dvar(m, 'KeyDownEnter', 1)),
                 regs={'ES': VGA_SEG}, budget=5_000_000))
     cs.append(C('UpdateCodeEntryFrame: state 1, timer 8Ah (still waiting)', 'UpdateCodeEntryFrame',
                 'c_UpdateCodeEntryFrame', setup=setup_of(lambda m: base_code(m, state=1, count=0, timer_=0x8A),
@@ -536,8 +536,8 @@ def map_callback_cases():
             font(m, seed=21)
             dvar(m, 'ExpertFlag', expert)
             dvar(m, 'LastScanCode', scan)
-            dvar(m, 'byte_282D', fire)
-            dvar(m, 'byte_2810', confirm)
+            dvar(m, 'KeyDownSpace', fire)
+            dvar(m, 'KeyDownEnter', confirm)
             dvar(m, 'CurrentLevel', 0x0FF)
             dvar(m, 'FrameCallback', 0)
             m.ww(m.data('MapScrollX'), sx)
@@ -562,8 +562,8 @@ def map_callback_cases():
             font(m, seed=22)
             dvar(m, 'ExpertFlag', 0)
             dvar(m, 'LastScanCode', 0)
-            dvar(m, 'byte_282D', 0)
-            dvar(m, 'byte_2810', 0)
+            dvar(m, 'KeyDownSpace', 0)
+            dvar(m, 'KeyDownEnter', 0)
             dvar(m, 'CurrentLevel', 0x0FF)
             dvar(m, 'FrameCallback', 0)
             m.ww(m.data('MapScrollX'), 0x0044)
@@ -575,13 +575,13 @@ def map_callback_cases():
         cs.append(C(title, 'RunCallbackMapScreen', 'c_RunCallbackMapScreen', setup=s,
                     regs={'DX': callback, 'ES': VGA_SEG}, out_regs=(), budget=900_000_000,
                     c_setup=poll_key_c(flag, polls)))
-    frames('RunCallbackMapScreen: MODE screen, 2 frames (fire at the second)', 0x991F, 1, 'byte_282D')
-    frames('RunCallbackMapScreen: ENTER screen, 3 frames (confirm at the third)', 0x9985, 2, 'byte_2810')
+    frames('RunCallbackMapScreen: MODE screen, 2 frames (fire at the second)', 0x991F, 1, 'KeyDownSpace')
+    frames('RunCallbackMapScreen: ENTER screen, 3 frames (confirm at the third)', 0x9985, 2, 'KeyDownEnter')
     frames('RunCallbackMapScreen: MODE screen, 0A0h frames: wave phase in the negative half, upward row copy',
-           0x991F, 0x9F, 'byte_282D')
+           0x991F, 0x9F, 'KeyDownSpace')
     frames('RunCallbackMapScreen: ENTER screen, 0C8h frames, CpuClass 2: phase through the wave minimum',
-           0x9985, 0xC7, 'byte_2810', cpu=2)
-    frames('RunCallbackMapScreen: MODE screen, CpuClass 0, 8 frames (no wave term)', 0x991F, 7, 'byte_282D', cpu=0)
+           0x9985, 0xC7, 'KeyDownEnter', cpu=2)
+    frames('RunCallbackMapScreen: MODE screen, CpuClass 0, 8 frames (no wave term)', 0x991F, 7, 'KeyDownSpace', cpu=0)
     return cs
 
 def game_over_cases():
@@ -589,15 +589,15 @@ def game_over_cases():
     def go(title, byte2879=0, fire=0, confirm=0, tick=3, cpu=5, timer_last=0x0100, frames=None):
         def s(m):
             base(m, cpu=cpu)
-            dvar(m, 'byte_2879', byte2879)
-            dvar(m, 'byte_282D', fire)
-            dvar(m, 'byte_2810', confirm)
+            dvar(m, 'DemoPlayback', byte2879)
+            dvar(m, 'KeyDownSpace', fire)
+            dvar(m, 'KeyDownEnter', confirm)
             dvar(m, 'LastScanCode', 0)
-            dvar(m, 'word_287A', 0, size=2)
+            dvar(m, 'InputLogCursor', 0, size=2)
             timer(m, timer_last, timer_last + tick)
             dac_random(9)(m)
         cs.append(C(title, 'RunGameOverScreen', 'c_RunGameOverScreen', setup=s, budget=200_000_000))
-    go('RunGameOverScreen: gameplay (byte_2879 set): returns at once', byte2879=1)
+    go('RunGameOverScreen: gameplay (DemoPlayback set): returns at once', byte2879=1)
     go('RunGameOverScreen: fire key: one frame and fade', fire=1)
     go('RunGameOverScreen: confirm key, timer advance 3 counts a beat', confirm=1, tick=3)
     return cs
@@ -610,9 +610,9 @@ def scroll_cases():
             font(m, seed=2)
             m.write(MARK_SEG, 0, bytes(random.Random(4).randrange(256) for _ in range(0x100)))
             dvar(m, 'CurrentLevel', level)
-            dvar(m, 'word_62DA', 0x0000, size=2)
-            dvar(m, 'word_667A', MARK_SEG, size=2)
-            dvar(m, 'word_7522', sz, size=2)
+            dvar(m, 'MapMarkerFrameOffset', 0x0000, size=2)
+            dvar(m, 'MapMarkerFrameSegment', MARK_SEG, size=2)
+            dvar(m, 'MapMarkerFrameSize', sz, size=2)
             dvar(m, 'LastScanCode', 0)
             dvar(m, 'EndSignal', 0)
             log_words(m, words)
@@ -663,7 +663,7 @@ def frame_body_cases():
             dvar(m, 'PrevScreenStartOffset', 0x0500, size=2)
             dvar(m, 'ExpertFlag', 1)
             dvar(m, 'CodeEntryState', state)
-            dvar(m, 'byte_282D', 1 if exit_key else 0)
+            dvar(m, 'KeyDownSpace', 1 if exit_key else 0)
             dvar(m, 'NextFreeSegment', FONT_SEG, size=2)
             dvar(m, 'TextAdvance', 4)
             dvar(m, 'LastScanCode', 0)
@@ -772,20 +772,20 @@ def front_end_cases():
         def s(m):
             base(m, cpu=cpu, option=1, vbyte=5, count=0xA0)
             font(m, seed=41)
-            dvar(m, 'byte_27F6', flag27F6)
-            dvar(m, 'byte_27F7', 0)
-            dvar(m, 'byte_282D', fire)
-            dvar(m, 'byte_2810', 0)
+            dvar(m, 'KeyDown1', flag27F6)
+            dvar(m, 'KeyDown2', 0)
+            dvar(m, 'KeyDownSpace', fire)
+            dvar(m, 'KeyDownEnter', 0)
             dvar(m, 'ExpertFlag', exp)
             dvar(m, 'CurrentLevel', 0)
-            dvar(m, 'word_78C4', 0x0000, size=2)
+            dvar(m, 'VScrollDirtyStepPtr', 0x0000, size=2)
             dvar(m, 'LastScanCode', 0)
             dvar(m, 'MapScrollX', 0, size=2)
-            dvar(m, 'word_003D', FONT_SEG, size=2)
+            dvar(m, 'FontSheetSegment', FONT_SEG, size=2)
             dac_random(23)(m)
         cs.append(C(title, 'RunFrontEnd', 'c_RunFrontEnd', setup=s, budget=500_000_000))
     fe('RunFrontEnd: MODE key: picture, one MODE frame, exit tail (CpuClass 5)', fire=1)
-    fe('RunFrontEnd: MODE request byte_27F6 with a key to leave the screen (CpuClass 0)', flag27F6=1, fire=1, cpu=0)
+    fe('RunFrontEnd: MODE request KeyDown1 with a key to leave the screen (CpuClass 0)', flag27F6=1, fire=1, cpu=0)
     return cs
 
 def level_start_cases():
@@ -797,11 +797,11 @@ def level_start_cases():
     def start(m, count=0xA0):
         base(m, cpu=5, option=1, vbyte=5, count=count)
         font(m, seed=43)
-        dvar(m, 'byte_27F6', 0)
-        dvar(m, 'byte_27F7', 0)
-        dvar(m, 'byte_282D', 0)
-        dvar(m, 'byte_2810', 0)
-        dvar(m, 'word_27F0', 0x010E, size=2)
+        dvar(m, 'KeyDown1', 0)
+        dvar(m, 'KeyDown2', 0)
+        dvar(m, 'KeyDownSpace', 0)
+        dvar(m, 'KeyDownEnter', 0)
+        dvar(m, 'SlowTickCount', 0x010E, size=2)
         dvar(m, 'CurrentLevel', 4)
         dac_random(43)(m)
     def head_setup(m):
@@ -813,13 +813,13 @@ def level_start_cases():
     def tail_setup(m):
         base(m, cpu=5, option=1, vbyte=5, count=0xA0)
         dac_random(44)(m)
-        dvar(m, 'byte_083E', 0x0B, size=1)
-        dvar(m, 'byte_083D', 1, size=1)
+        dvar(m, 'DemoStartLevel', 0x0B, size=1)
+        dvar(m, 'DemoExpertFlag', 1, size=1)
         dvar(m, 'CurrentLevel', 2)
-        dvar(m, 'byte_B198', 0)
-        dvar(m, 'byte_2879', 0)
+        dvar(m, 'ExpertMode', 0)
+        dvar(m, 'DemoPlayback', 0)
         arm_stop(m, 'loc_8F29')
-    cs.append(C('RunFrontEnd level start tail after the intro: fade, level 0Bh from 083Eh, byte_2879 set',
+    cs.append(C('RunFrontEnd level start tail after the intro: fade, level 0Bh from 083Eh, DemoPlayback set',
                 head + 0x38, 'c_level_start_tail', setup=tail_setup, budget=50_000_000))
     # The demo start path end to end: the intro scene runs (ES = A000h), then the level and expert
     # flag come from 083Eh and 083Dh (here a level number above 9, as the front end's caller tests).
@@ -831,9 +831,9 @@ def level_start_cases():
             dvar(m, 'DrawPage', 0x2000, size=2)
             timer(m, 0x0200, 0x0203)
             dvar(m, 'LastScanCode', 0)
-            dvar(m, 'byte_083E', level)
-            dvar(m, 'byte_083D', 1)
-            dvar(m, 'byte_B198', 0)
+            dvar(m, 'DemoStartLevel', level)
+            dvar(m, 'DemoExpertFlag', 1)
+            dvar(m, 'ExpertMode', 0)
         return s
     for level in (0x0B, 0x03):
         cs.append(C(f'RunFrontEnd level start end to end (demo path): intro scene, level {level:02X}h from 083Eh',
@@ -856,10 +856,10 @@ def enter_cases():
         def s(m):
             base(m, cpu=5)
             font(m, seed=47)
-            dvar(m, 'byte_27F6', 0)
-            dvar(m, 'byte_27F7', 1)
-            dvar(m, 'byte_282D', fire)
-            dvar(m, 'byte_2810', confirm)
+            dvar(m, 'KeyDown1', 0)
+            dvar(m, 'KeyDown2', 1)
+            dvar(m, 'KeyDownSpace', fire)
+            dvar(m, 'KeyDownEnter', confirm)
             dvar(m, 'LastScanCode', 0)
             dvar(m, 'ExpertFlag', 0)
             dvar(m, 'CurrentLevel', 0)
@@ -878,7 +878,7 @@ def enter_cases():
             dac_random(48)(m)
             dvar(m, 'CurrentLevel', level)
             dvar(m, 'ExpertFlag', expert)
-            dvar(m, 'word_78C4', 0x0000, size=2)
+            dvar(m, 'VScrollDirtyStepPtr', 0x0000, size=2)
         cs.append(C(title, after, 'c_enter_code_tail', setup=s, budget=50_000_000))
     accepted('ENTER CODE accepted, level 7: exit tail (ES = DATA)', 7, 0, 5)
     accepted('ENTER CODE accepted, level 0Bh (>= 0Ah): exit tail, expert', 0x0B, 1, 2)
@@ -899,10 +899,10 @@ def exit_tail_cases():
             dac_random(29)(m)
             dvar(m, 'CurrentLevel', level)
             dvar(m, 'ExpertFlag', expert)
-            dvar(m, 'word_78C4', 0x0000, size=2)
+            dvar(m, 'VScrollDirtyStepPtr', 0x0000, size=2)
         cs.append(C(title, 'loc_8EFD', 'c_loc_8EFD', setup=s, budget=50_000_000))
-    tail('loc_8EFD exit tail: level 5, beginner, CpuClass 5 (word_78C4 set)', 5, 0, 5)
-    tail('loc_8EFD exit tail: level 0Bh (expert), CpuClass 2 (no word_78C4)', 0x0B, 1, 2)
+    tail('loc_8EFD exit tail: level 5, beginner, CpuClass 5 (VScrollDirtyStepPtr set)', 5, 0, 5)
+    tail('loc_8EFD exit tail: level 0Bh (expert), CpuClass 2 (no VScrollDirtyStepPtr)', 0x0B, 1, 2)
     return cs
 
 def intro_cases():
@@ -914,7 +914,7 @@ def intro_cases():
         dvar(m, 'DrawPage', 0x2000, size=2)
         dac_random(33)(m)
         timer(m, 0x0200, 0x0203)
-        dvar(m, 'byte_2879', 0)
+        dvar(m, 'DemoPlayback', 0)
         dvar(m, 'LastScanCode', 0)
     back_edge = lambda m: m.code('loc_8F96') + 0x2E          # jne loc_8F96 of the walk-in
     def walk_once(title, routine, cfunc, regs):
@@ -930,7 +930,7 @@ def intro_cases():
         base(m, cpu=5)
         dvar(m, 'PlayerX', 0x0010, size=2)
         dvar(m, 'PlayerY', 0xA9, size=2)
-        dvar(m, 'word_4F2E', 0x0030, size=2)
+        dvar(m, 'RenderSlot2X', 0x0030, size=2)
         dvar(m, 'PlayerAnimPtr', 0x7BA7, size=2)
         arm_stop(m, 'loc_9002')
     push_ds = _mach().code('loc_8F96') + 0x30               # the instruction after the walk-in loop
@@ -946,8 +946,8 @@ def walk_off_cases():
             dvar(m, 'PlayerX', px, size=2)
             dvar(m, 'PlayerY', 0xA9, size=2)
             dvar(m, 'PlayerAnimPtr', 0x7BA7, size=2)
-            dvar(m, 'word_4F2E', 0x30, size=2)
-            dvar(m, 'word_4F30', 0xA9, size=2)
+            dvar(m, 'RenderSlot2X', 0x30, size=2)
+            dvar(m, 'RenderSlot2Y', 0xA9, size=2)
             dvar(m, 'PlayerFacing', 0, size=2)
             dvar(m, 'DrawPage', 0x2000, size=2)
             dvar(m, 'FineScroll', 0)
@@ -995,8 +995,8 @@ def sprite_update_cases():
             base(m)
             rng = random.Random(seed)
             dvar(m, 'FineScroll', fine)
-            dvar(m, 'SnowFrameTick', tick)
-            dvar(m, 'word_5088', w5088, size=2)
+            dvar(m, 'SpritePassCounter', tick)
+            dvar(m, 'GameOverAnimFrame', w5088, size=2)
             for k in range(8):
                 si = 0x4F1C + 0x12 * k
                 m.ww(si, rng.randrange(0, 0x200))

@@ -43,7 +43,7 @@ int main(int argc, char **argv)
             SET_DW(DS_RenderSlots + 4, f | (m ? 0x8000 : 0) | (mode == 2 ? 0x4000 : 0));
             SET_DB(DS_RenderSlots + 17, mode == 0 ? 10 : 0);
             SET_DW(DS_CameraCol, 0); SET_DW(DS_CameraRow, 0); SET_DB(DS_FineScroll, 0);
-            SET_DW(DS_ShakeRows, 0); SET_DW(DS_DrawPage, 0x2000); SET_DW(DS_SnowFrameTick, 0);
+            SET_DW(DS_ShakeRows, 0); SET_DW(DS_DrawPage, 0x2000); SET_DW(DS_SpritePassCounter, 0);
             DrawSpriteObjects();
             uint32_t first = 0, diff = compositor_diff_vga(&first); cases++;
             if (diff) {

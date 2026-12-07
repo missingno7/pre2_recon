@@ -3,7 +3,7 @@
 State: real level state from the oracle's own LoadLevel (tests/render.py, cached per level),
 then the player record, camera, tile class tables and map cells are set per case. A frame's
 input is the demo playback of PollInputState (byte 2879h = 1): one word per frame at
-DATA:word_003F (low byte = input bits, high byte = repeat count), so each 5-bit state index
+DATA:InputLog (low byte = input bits, high byte = repeat count), so each 5-bit state index
 (27EC<<4 | 27ED<<3 | 27EA<<2 | 27EB<<1 | 27E8) and the 27E9 bit are driven exactly.
 
 Multi-frame cases: setup runs the oracle through the earlier frames on the same machine, so
@@ -61,32 +61,32 @@ def value_of(idx):
     return b(3) | (b(4) << 1) | (b(2) << 2) | (b(1) << 3) | (b(0) << 4)
 
 def playback(m, values, counts=None):
-    """Feeds one playback word per frame (value | count << 8) from DATA:word_003F."""
-    base = m.data('word_003F')
+    """Feeds one playback word per frame (value | count << 8) from DATA:InputLog."""
+    base = m.data('InputLog')
     counts = counts or [0] * len(values)
     for k, v in enumerate(values):
         m.ww(base + 2 * k, (v & 0xFF) | (counts[k] << 8))
-    W(m, 'word_287A', 0); B(m, 'byte_287C', 0); B(m, 'byte_287D', 0)
-    B(m, 'LastScanCode', 0); B(m, 'byte_2879', 1)
+    W(m, 'InputLogCursor', 0); B(m, 'DemoInputValue', 0); B(m, 'DemoRepeatCount', 0)
+    B(m, 'LastScanCode', 0); B(m, 'DemoPlayback', 1)
 
 RECORD_FLAGS = ('AirborneFlag', 'PlayerAirFlags', 'PlayerOnPlatform', 'JumpFrame', 'JumpCooldown',
                 'FallCounter', 'ChargeLevel', 'AttackRecoveryTimer', 'AttackAnimLock', 'ShakeMagnitude',
-                'RespawnState', 'RespawnRequestFlag', 'EndSignal', 'LandingBlockTimer', 'BonusFlashTimer',
-                'byte_6BE8', 'StrokeCounter', 'PlayerActionTicks', 'PlayerHurtTimer', 'CurrentAnimId',
+                'RespawnState', 'KeyDownF1', 'EndSignal', 'LandingBlockTimer', 'BonusFlashTimer',
+                'UnusedCountdown', 'StrokeCounter', 'PlayerActionTicks', 'PlayerHurtTimer', 'CurrentAnimId',
                 'SubAnimKey', 'ScrollFollowGate', 'MotionShift', 'PlayerAltModeFlag', 'FrameFlagsRaw',
-                'SnowFrameTick', 'MomentumCounter', 'BonusLetterMask', 'byte_2830', 'byte_2811',
-                'byte_282C', 'byte_2805', 'byte_280D', 'byte_2879', 'GridDirtyFlag', 'AnimVisibleFlag',
-                'byte_4F1B')
+                'SpritePassCounter', 'MomentumCounter', 'BonusLetterMask', 'KeyDownF2', 'KeyDownCtrl',
+                'KeyDownAlt', 'KeyDownW', 'KeyDownP', 'DemoPlayback', 'GridDirtyFlag', 'AnimVisibleFlag',
+                'PlayerOverlayBlink')
 
 def clear_player(m, x=0x0A00, y=0x0A00, vx=0, vy=0, facing=1):
     """Default player record, camera, flags and pointers (inputs off until playback())."""
     W(m, 'PlayerX', x); W(m, 'PlayerY', y); W(m, 'PlayerVelX', vx); W(m, 'PlayerVelY', vy)
     W(m, 'PlayerFacing', facing); W(m, 'PlayerFrameWord', 0); W(m, 'StateFrameCounter', 0)
     W(m, 'LastLandY', y); W(m, 'PlayerSprite', 0xFFFF); W(m, 'RenderSlots', x); W(m, 'PlayerRenderY', y)
-    W(m, 'PlayerAnimPtr', m.data('AnimSeqPtrTable')); W(m, 'CameraLeftLimit', 0)
+    W(m, 'PlayerAnimPtr', m.data('AnimSeqPtrTable')); W(m, 'CameraRightLimitCol', 0)
     W(m, 'CameraRow', max(0, (y >> 4) - 6)); W(m, 'CameraCol', max(0, (x >> 4) - 10))
     W(m, 'BridgeDipTile', 0x55AA); W(m, 'PopupRingHead', 0x4F76); W(m, 'SnowWind', 0)
-    W(m, 'word_6BE2', 0); W(m, 'word_6BB1', m.data('PlayerX')); W(m, 'word_27F0', 0x0123)
+    W(m, 'EnemyTransformTimer', 0); W(m, 'CeilingPushPtr', m.data('PlayerX')); W(m, 'SlowTickCount', 0x0123)
     W(m, 'PrevCameraCol', 0x55AA)
     for name in RECORD_FLAGS:
         B(m, name, 0)
@@ -186,10 +186,10 @@ def state_cases():
     st('state 0 idle, speed 0x40 facing right (run-pose key)', IDX_IDLE, vx=0x40, facing=1)
     st('state 0 idle, ActionTicks 1Eh (anim 10h)', IDX_IDLE, fields={'B:PlayerActionTicks': 0x1E})
     st('state 0 idle, ActionTicks 1Eh with 27E9 (table search)', IDX_IDLE,
-       fields={'B:PlayerActionTicks': 0x1E, 'B:byte_27E9': 0})
-    st('state 0 look-around pans right (27E9, facing right)', IDX_IDLE, fields={'B:byte_27E9': 1})
+       fields={'B:PlayerActionTicks': 0x1E, 'B:InputLook': 0})
+    st('state 0 look-around pans right (27E9, facing right)', IDX_IDLE, fields={'B:InputLook': 1})
     st('state 0 look-around pans left (27E9, frame bit 7)', IDX_IDLE,
-       fields={'B:byte_27E9': 1, 'B:PlayerFrameHigh': 0x80, 'word_27F0': 0x0040})
+       fields={'B:InputLook': 1, 'B:PlayerFrameHigh': 0x80, 'SlowTickCount': 0x0040})
     st('state 0 idle in the air, JumpFrame 5 (drift)', IDX_IDLE, vy=0x30, air=True, fields={'B:JumpFrame': 5})
     st('state 0 idle in the air, JumpFrame 2', IDX_IDLE, vy=0x30, air=True, fields={'B:JumpFrame': 2})
     st('state 0 idle with attack lock (ContinueAttackAnim)', IDX_IDLE,
@@ -222,7 +222,7 @@ def state_cases():
     st('state 7 attack, weapon 2, projectile slots full, falling', IDX_ATTACK[7], air=True, vy=0x30,
        fields={'B:PlayerWeaponType': 2, 'B:FallCounter': 2})
     st('state 7 attack, weapon 3, falling, slots 4F2Eh frame set', IDX_ATTACK[7], air=True, vy=0x30,
-       fields={'B:PlayerWeaponType': 3, 'B:FallCounter': 2, 'word_4F2E': 0x0401},
+       fields={'B:PlayerWeaponType': 3, 'B:FallCounter': 2, 'RenderSlot2X': 0x0401},
        cx=0x0042)
     # state 4 (charge), 5 (crouch)
     st('state 4 charge, speed 0x10', IDX_CHARGE, vx=0x10)
@@ -243,7 +243,7 @@ def state_cases():
        fields={'B:PlayerAirFlags': 1, 'B:AltMomentumStep': 6, 'B:MomentumCounter': 0x08})
     st('alt, PlayerVelY 0xB0 sets AirFlags 1', IDX_IDLE, alt=1, air=True, vy=0x0B0, fields={})
     st('alt, AltMomentumStep 4 with counter (VelY 0FFC0h)', IDX_IDLE, alt=1, air=True, vy=0x40,
-       fields={'B:PlayerAirFlags': 1, 'B:AltMomentumStep': 4, 'B:MomentumCounter': 0x20, 'B:byte_27EA': 0},
+       fields={'B:PlayerAirFlags': 1, 'B:AltMomentumStep': 4, 'B:MomentumCounter': 0x20, 'B:InputUp': 0},
        facing=-1)
     return cs
 
@@ -272,7 +272,7 @@ def random_sequences():
             W(m, 'PlayerX', col * 16 + 8); W(m, 'PlayerY', row * 16 - 0x20)
             W(m, 'CameraRow', max(0, row - 8)); W(m, 'CameraCol', max(0, col - 10))
             W(m, 'SnowWind', rng.choice([0, 0x0040, 0x0200]))
-            B(m, 'SnowFrameTick', rng.randrange(256))
+            B(m, 'SpritePassCounter', rng.randrange(256))
             B(m, 'PlayerAltModeFlag', seed & 1)
             B(m, 'PlayerWeaponType', seed % 4)
             playback(m, [rng.randrange(32) for _ in range(40)])
@@ -325,8 +325,8 @@ def physics_cases():
     for title, lvl, x, y, vx, idx, extra in (
             ('X clamp low: step to X < 8 is refused', 0, 0x0040, 0x0A00, -0x80, IDX_RUN, None),
             ('X clamp high: step to X >= 0FF8h is refused', 3, 0x0F00, 0x0A00, 0x200, IDX_RUN, None),
-            ('X window: step beyond CameraLeftLimit+20 is refused', 7, 0x0A00, 0x0A00, 0x200, IDX_RUN,
-             {'CameraLeftLimit': 0x0060}),
+            ('X window: step beyond CameraRightLimitCol+20 is refused', 7, 0x0A00, 0x0A00, 0x200, IDX_RUN,
+             {'CameraRightLimitCol': 0x0060}),
             ('rows beyond MapRows read as tile 0', 0, 0x0A00, 0x3F00, 0x10, IDX_IDLE, None),
             ('PlayerY below the map: respawn', 3, 0x0A00, 0x4800, 0, IDX_IDLE, None),
             ('PlayerY negative (no bound test)', 0, 0x0A00, 0xFF00, 0, IDX_IDLE, None)):
@@ -336,10 +336,10 @@ def physics_cases():
             playback(m, [value_of(idx)])
         cs.append(mk(title, 'UpdatePlayer', 'c_UpdatePlayer', level=lvl, setup=setup, out=('CX',)))
     for title, fields in (
-            ('respawn request with RespawnState 0 (lives left)', {'B:RespawnRequestFlag': 1}),
+            ('respawn request with RespawnState 0 (lives left)', {'B:KeyDownF1': 1}),
             ('respawn state set: counted down', {'B:RespawnState': 2}),
-            ('respawn request with no lives: end signal', {'B:RespawnRequestFlag': 1, 'B:Lives': 0}),
-            ('EndSignal set by byte 2830h', {'B:byte_2830': 1}),
+            ('respawn request with no lives: end signal', {'B:KeyDownF1': 1, 'B:Lives': 0}),
+            ('EndSignal set by byte 2830h', {'B:KeyDownF2': 1}),
             ('out of range in level 0Eh: EndSignal FFh', {'B:CurrentLevel': 0x0E, 'PlayerY': 0x4800})):
         def setup(m, fields=fields):
             clear_player(m)
@@ -351,15 +351,15 @@ def physics_cases():
     return cs
 
 def first_slot_free(m):
-    m.ww(m.data('word_4F2E') + 4, 0xFFFF)                 # slot 0 free, the rest busy
+    m.ww(m.data('RenderSlot2X') + 4, 0xFFFF)                 # slot 0 free, the rest busy
     for k in range(1, 4):
-        m.ww(m.data('word_4F2E') + 0x12 * k + 4, 0x0101)
+        m.ww(m.data('RenderSlot2X') + 0x12 * k + 4, 0x0101)
 
 def projectile_cases():
     cs = []
     def mixed(m):
         for k in range(4):
-            rec = m.data('word_4F2E') + 0x12 * k
+            rec = m.data('RenderSlot2X') + 0x12 * k
             m.ww(rec, 0x0A00 + 0x30 * k); m.ww(rec + 2, 0x0A00 - 0x10 * k)
             m.ww(rec + 4, 0x0100 + k)
             m.wb(rec + 5, 0x20 if k != 2 else 0x00)
@@ -371,7 +371,7 @@ def projectile_cases():
         m.ww(script, 0x0102); m.ww(script + 2, 0xFFF8); m.ww(script + 4, 0x0105)
     def free(m):
         for k in range(4):
-            m.ww(m.data('word_4F2E') + 0x12 * k + 4, 0xFFFF)
+            m.ww(m.data('RenderSlot2X') + 0x12 * k + 4, 0xFFFF)
     # ApplyPlayerFriction: the game writes MotionShift 0..3 only, but the count is CL in full:
     # the oracle masks it to 5 bits (386 shift), so 20h and 21h shift like 0 and 1.
     for sh in (0x20, 0x21, 0x3F, 0xFF):
@@ -387,7 +387,7 @@ def projectile_cases():
                  out=('CF', 'SI'), level=0))
     cs.append(mk('FindFreeProjectileSlot: all busy (CF set, SI 4F76h)', 'FindFreeProjectileSlot',
                  'c_FindFreeProjectileSlot',
-                 setup=lambda m: [m.ww(m.data('word_4F2E') + 0x12 * k + 4, 0x0101) for k in range(4)],
+                 setup=lambda m: [m.ww(m.data('RenderSlot2X') + 0x12 * k + 4, 0x0101) for k in range(4)],
                  out=('CF', 'SI'), level=0))
     return cs
 
@@ -408,7 +408,7 @@ def particle_cases():
                 m.wb(rec + 0x11, rng.choice([0, 0, 3]))
             randomize_tables(m, rng)
             randomize_map(m, rng, row, col)
-            B(m, 'SnowFrameTick', seed)
+            B(m, 'SpritePassCounter', seed)
         cs.append(mk(f'burst particles: seeded slots {seed}', 'UpdateBurstParticles', 'c_UpdateBurstParticles',
                      setup=setup, level=[0, 7, 11][seed], es=True))
         # ES = DATA on entry: the routine loads ES = LevelSegment itself and leaves it so
@@ -466,7 +466,7 @@ def adapter_cases():
                  'c_CeilingTileHeadBump', setup=lambda m: (W(m, 'PlayerVelY', 0xFFE0), W(m, 'PlayerY', 0x0A07)),
                  level=0, es=True))
     # still, other frame: loads ES = LevelSegment (ES = DATA on entry, so the ES model is exercised);
-    # the wall record at word_6BB1 is PlayerX/PlayerY, the cell is read through the new ES
+    # the wall record at CeilingPushPtr is PlayerX/PlayerY, the cell is read through the new ES
     for px, py in ((0x0148, 0x0A08), (0x0168, 0x0A08)):
         cs.append(mk(f'CeilingTileHeadBump: still, frame 00h: push-out probe at {px:04X},{py:04X}', 'CeilingTileHeadBump',
                      'c_CeilingTileHeadBump',
@@ -501,12 +501,12 @@ def adapter_cases():
                  level=0))
     for n in (0x62, 0x63, 0x64, 0x80):
         cs.append(mk(f'IncrementPlayerLives: count {n:02X} (IRET written above 63h)', 'IncrementPlayerLives',
-                     'c_IncrementPlayerLives', setup=lambda m, n=n: m.wb(m.data('byte_0666') + 0x2172, n),
+                     'c_IncrementPlayerLives', setup=lambda m, n=n: m.wb(m.data('Lives'), n),
                      level=0))
     for bm in (0x1F, 0x05):
-        cs.append(mk(f'sub_67D7: bonus mask {bm:02X}', 'sub_67D7', 'c_sub_67D7',
+        cs.append(mk(f'ApplyCollectionRewards: bonus mask {bm:02X}', 'ApplyCollectionRewards', 'c_ApplyCollectionRewards',
                      setup=lambda m, bm=bm: (B(m, 'BonusLetterMask', bm), W(m, 'PlayerX', 0x0A00),
-                                             W(m, 'PlayerY', 0x0B00), B(m, 'byte_6CA8', 0x3F)),
+                                             W(m, 'PlayerY', 0x0B00), B(m, 'SpecialItemMask', 0x3F)),
                      level=0))
     for seed in range(4):
         def setup(m, seed=seed):
@@ -515,10 +515,10 @@ def adapter_cases():
                 m.ww(base, rng.randrange(0x0200)); m.ww(base + 2, rng.randrange(0x0200))
                 m.ww(base + 4, rng.randrange(0x0800)); m.wb(base + 5, rng.choice([0x00, 0x80]))
             m.ww(0x5040, m.rw(0x5000) + rng.choice([0, 0x20, 0x3F, 0x50, 0x80]))
-        cs.append(mk(f'unused_66D3: record overlap test {seed}', 'unused_66D3', 'c_unused_66D3', setup=setup,
+        cs.append(mk(f'TestHitboxOverlapInset: record overlap test {seed}', 'TestHitboxOverlapInset', 'c_TestHitboxOverlapInset', setup=setup,
                      regs={'SI': 0x5000, 'DI': 0x5040}, out=('CF',), level=0))
     for flag in (0x00, 0x80):
-        cs.append(mk(f'unused_6760: X offset with flag {flag:02X}', 'unused_6760', 'c_unused_6760',
+        cs.append(mk(f'GetFacingFrontX: X offset with flag {flag:02X}', 'GetFacingFrontX', 'c_GetFacingFrontX',
                      setup=lambda m, flag=flag: (m.ww(0x5000, 0x0A00), m.wb(0x5005, flag)),
                      regs={'SI': 0x5000}, out=('AX',), level=0))
     return cs
@@ -543,7 +543,7 @@ def alt_hurt_cases():
 
 P_KEY = 0x19
 def pause_cases():
-    """P held at the frame's input wait (WaitFrameSyncFlag): wait for the release, a press and
+    """P held at the frame's input wait (WaitWhilePaused): wait for the release, a press and
     the release. The same script runs at each busy-wait turn on both sides: the C polls in each
     loop, the oracle reaches the loop heads loc_629B / loc_62A2 / loc_62A9; turns alternate
     release, press, release."""
@@ -596,14 +596,14 @@ CASES += alt_hurt_cases() + pause_cases()
 FONT_SEG = 0x9800
 
 def font_sheet(m, seed=91):
-    """Seeded bytes for the font sheet (word_003D): both sides read the same bytes."""
+    """Seeded bytes for the font sheet (FontSheetSegment): both sides read the same bytes."""
     rng = random.Random(seed)
     m.write(FONT_SEG, 0, bytes(rng.randrange(256) for _ in range(0x4000)))
-    W(m, 'word_003D', FONT_SEG)
+    W(m, 'FontSheetSegment', FONT_SEG)
 
 def all_slots_free(m):
     for k in range(4):
-        m.ww(m.data('word_4F2E') + 0x12 * k + 4, 0xFFFF)
+        m.ww(m.data('RenderSlot2X') + 0x12 * k + 4, 0xFFFF)
 
 def attack_cases():
     """The projectile spawn (weapon records 2 and 3 carry the projectile flag): UpdatePlayer on
@@ -627,7 +627,7 @@ def attack_cases():
         stand_on_floor(m)
         B(m, 'PlayerWeaponType', 3)
         for k in range(4):
-            m.ww(m.data('word_4F2E') + 0x12 * k + 4, 0xFFFF if k == 2 else 0x0101)
+            m.ww(m.data('RenderSlot2X') + 0x12 * k + 4, 0xFFFF if k == 2 else 0x0101)
         playback(m, [value_of(IDX_ATTACK[3])] * 7)
         advance(m, 6, cx=0)
     cs.append(mk('attack projectile: only slot 2 free', 'UpdatePlayer', 'c_UpdatePlayer', level=3,
@@ -655,7 +655,7 @@ def momentum_cases():
             W(m, 'PlayerVelX', vx); W(m, 'PlayerVelY', vy); W(m, 'PlayerFacing', facing)
             playback(m, [value_of(idx)])
         cs.append(mk(title, 'UpdatePlayer', 'c_UpdatePlayer', level=3, setup=setup, out=('CX',)))
-    # up held (idx 4: byte_27EA): step 6 with VelY above / at / below 10h; step < 6 increments
+    # up held (idx 4: InputUp): step 6 with VelY above / at / below 10h; step < 6 increments
     mom('momentum up: step 6, VelY 40h sets air flag bit 1', IDX_JUMP, 6, 0x30, vy=0x40)
     mom('momentum up: step 6, VelY 10h keeps flags', IDX_JUMP, 6, 0x30, vy=0x10)
     mom('momentum up: step 6, VelY negative', IDX_JUMP, 6, 0x00, vy=-0x20)
@@ -663,7 +663,7 @@ def momentum_cases():
     mom('momentum up: step 5 -> 6 with counter', IDX_JUMP, 5, 0x08)
     mom('momentum up: step 1 -> 2 (< 4) counter 1', IDX_JUMP, 1, 0x01)
     mom('momentum up: counter 0 falls to the down test, down released', IDX_JUMP, 2, 0x00)
-    # down held (idx 2: byte_27EB) and up released
+    # down held (idx 2: InputDown) and up released
     mom('momentum down: step 3 decrements, ja 1 skips the counter', IDX_CROUCH, 3, 0x10)
     mom('momentum down: step 1 -> 0, counter below 5x speed', IDX_CROUCH, 1, 0x02, vx=0x40)
     mom('momentum down: step 1 -> 0, negative speed, counter below', IDX_CROUCH, 1, 0x02, vx=-0x40)

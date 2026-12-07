@@ -126,7 +126,7 @@ def plain_cases():
     cs.append(case('SetLatchCopyMode', 'SetLatchCopyMode', 'c_SetLatchCopyMode'))
     cs.append(case('WaitVerticalRetrace: VGA model, retrace period 4', 'WaitVerticalRetrace',
                    'c_WaitVerticalRetrace', setup=lambda m: m.wb(m.code('OptionVByte'), 5, seg=CODE_SEG)))
-    cs.append(case('unused_443E: bare RET', 'unused_443E', 'c_unused_443E'))
+    cs.append(case('DeadVgaReturn: bare RET', 'DeadVgaReturn', 'c_DeadVgaReturn'))
     cs.append(case('ProbeVideoMemory: both probes read back', 'ProbeVideoMemory', 'c_ProbeVideoMemory',
                    out_regs=('CF',)))
     cs.append(case('CheckVgaAdapter: probe passes (OptionVByte FFh), level mode set',
@@ -163,9 +163,9 @@ def palette_cases():
 
 def timer_cases():
     def tick(m, last, now, step=0):
-        m.ww(m.data('word_27EE'), last)
+        m.ww(m.data('LastFrameTick'), last)
         m.ww(m.code('TimerTickCount'), now, seg=CODE_SEG)
-        m.wb(m.data('byte_6BE7'), 0x77)
+        m.wb(m.data('FrameKeptPace'), 0x77)
     cs = []
     cs.append(case('WaitSoundTicks: advance exactly 3', 'WaitSoundTicks', 'c_WaitSoundTicks',
                    setup=lambda m: tick(m, 0x0100, 0x0103)))
@@ -246,7 +246,7 @@ def scroll_cases():
         m.ww(m.data('CameraRow'), m.rb(m.data('MapRows')) - 11)          # CameraRow = MapRows - 0Bh
     def right_limit(m):
         m.ww(m.data('PlayerX'), 0x0400)
-        m.ww(m.data('CameraLeftLimit'), 0x70)                          # CameraCol 70h: at the limit
+        m.ww(m.data('CameraRightLimitCol'), 0x70)                          # CameraCol 70h: at the limit
     sv('ScrollViewUp: top edge (CameraRow 0): CF set', 'ScrollViewUp', 'c_ScrollViewUp', dx=1, row=0, col=5)
     sv('ScrollViewUp: fine 0 wraps to 15, ring row 0 -> 11', 'ScrollViewUp', 'c_ScrollViewUp', dx=1,
        row=6, col=5, fine=0, rowring=0, colring=3)
@@ -363,13 +363,13 @@ def overlay_cases():
                                     m.wb(m.data('AnimTickCounter'), 0))))
     cs.append(case('DrawForegroundTile: map cell at the window (tile 0x40 flagged)', 'DrawForegroundTile',
                    'c_DrawForegroundTile', level=4, files=True, regs={'AX': (6 << 8) | 5, 'BX': 0x40},
-                   setup=lambda m: (set_cam(m, row=2, col=2, fine=4), m.ww(m.data('word_003B'), m.rw(m.data('SpriteSheetSegment'))),
+                   setup=lambda m: (set_cam(m, row=2, col=2, fine=4), m.ww(m.data('ForegroundTileSegment'), m.rw(m.data('TileSheetSegment'))),
                                     scratch_planes(0x61)(m))))
     def fg(m):
         set_cam(m, row=2, col=2, fine=4)
         m.wb(m.code('OptionBits'), 2, seg=CODE_SEG)
         m.wb(m.data('VisibleTileFlags'), 0x40)
-        m.ww(m.data('word_003B'), m.rw(m.data('SpriteSheetSegment')))
+        m.ww(m.data('ForegroundTileSegment'), m.rw(m.data('TileSheetSegment')))
         for slot in range(115):                             # render slots 4F0Ah.. 5731h, 12h apart
             if slot % 4 == 0:
                 addr = m.data('RenderSlots') + 0x12 * slot
@@ -388,7 +388,7 @@ def wind_cases():
             set_cam(m, row=5, col=5, dp=0x2000)
             m.ww(m.data('SnowWind'), wind_v)
             m.ww(m.data('ScriptFrameCounter'), frame)
-            m.wb(m.data('SnowFrameTick'), tick)
+            m.wb(m.data('SpritePassCounter'), tick)
             m.ww(m.data('WindRandWord'), rnd)
             for k in range(0x30):
                 m.ww(m.data('FlakeTable') + 2 * k, (k * 0x1F3) & 0xFFFF)
@@ -426,8 +426,8 @@ def level_cases():
     for lv in LEVELS:
         cs.append(case(f'LoadLevel: level {lv} (SQZ, tile set, palette, decor)', 'LoadLevel', 'c_LoadLevel',
                        regs={'AX': lv}, files=True, budget=400_000_000, ranges=FULL_RANGES,
-                       setup=lambda m: (base(m), m.ww(m.data('CollectTotalDecor'), 0x0123),
-                                        m.ww(m.data('CollectTotalMain'), 0x0456))))
+                       setup=lambda m: (base(m), m.ww(m.data('LevelItemTotal'), 0x0123),
+                                        m.ww(m.data('SecretCellTotal'), 0x0456))))
     for lv in (4, 9):
         cs.append(case(f'LoadLevelTileSet: level {lv} (cache slots, TileIndexTable)', 'LoadLevelTileSet',
                        'c_LoadLevelTileSet', level=lv, files=True, ranges=FULL_RANGES,
@@ -549,7 +549,7 @@ def fg_scene(seed, flags, row, col, fine=0, option=2, visible=0x40, count=115, d
         set_cam(m, row=row, col=col, fine=fine, dp=dp)
         m.ww(m.code('OptionBits'), option, seg=CODE_SEG)
         m.wb(m.data('VisibleTileFlags'), visible)
-        m.ww(m.data('word_003B'), m.rw(m.data('SpriteSheetSegment')))
+        m.ww(m.data('ForegroundTileSegment'), m.rw(m.data('TileSheetSegment')))
         flag_table(m, flags, seed)
         fg_slots(m, rng, row, col, count)
         scratch_planes(0x100 + seed)(m)
@@ -580,7 +580,7 @@ def fg_cases():
         cs.append(case(title, 'DrawForegroundTile', 'c_DrawForegroundTile', level=4, files=True,
                        regs={'AX': (row << 8) | col, 'BX': tile_id},
                        setup=lambda m: (set_cam(m, row=5, col=7, fine=fine, dp=dp),
-                                        m.ww(m.data('word_003B'), m.rw(m.data('SpriteSheetSegment'))),
+                                        m.ww(m.data('ForegroundTileSegment'), m.rw(m.data('TileSheetSegment'))),
                                         scratch_planes(0x120 + fine)(m))))
     # destination window DrawPage .. DrawPage + 1900h: below it (FineScroll 40 bytes per unit),
     # at its first byte, just inside the end, and at / past the end
@@ -605,7 +605,7 @@ def wind_script_cases():
             m.ww(m.data('SnowWind'), wind)
             m.ww(m.data('ScriptFrameCounter'), frame)
             m.ww(m.data('ScriptPointer'), ptr)
-            m.wb(m.data('SnowFrameTick'), tick)
+            m.wb(m.data('SpritePassCounter'), tick)
             m.ww(m.data('WindRandWord'), rnd)
             for k in range(0x30):
                 m.ww(m.data('FlakeTable') + 2 * k, (k * 0x2F5 + frame) & 0xFFFF)
@@ -704,7 +704,7 @@ def decor_gap_cases():
                                  (4, 0, 1, 'no decor records')):
         cs.append(case(f'BuildDecorList: level {lv}, {count} records, {tag}', 'BuildDecorList',
                        'c_BuildDecorList', level=lv, files=True,
-                       setup=lambda m, c=count, b=b198, lv=lv: (decor_n(c, 100 + c + lv)(m), m.wb(m.data('byte_B198'), b))))
+                       setup=lambda m, c=count, b=b198, lv=lv: (decor_n(c, 100 + c + lv)(m), m.wb(m.data('ExpertMode'), b))))
     return cs
 
 def entity_list(m):
@@ -743,7 +743,7 @@ HUD_SEG = 0x9800
 def hud_sheet(m, seed=81):
     rng = random.Random(seed)
     m.write(HUD_SEG, 0, bytes(rng.randrange(256) for _ in range(0x4000)))
-    m.ww(m.data('word_003D'), HUD_SEG)
+    m.ww(m.data('FontSheetSegment'), HUD_SEG)
 
 def hud_extra_life(score, elb, lives=3, energy=3):
     def s(m):
@@ -753,7 +753,7 @@ def hud_extra_life(score, elb, lives=3, energy=3):
         m.ww(m.data('ScoreLow'), score & 0xFFFF); m.ww(m.data('ScoreHigh'), score >> 16)
         m.ww(m.data('ExtraLifeBlocks'), elb)
         m.wb(m.data('RespawnState'), 0); m.wb(m.data('BonusFlashTimer'), 0)
-        m.wb(m.data('BonusLetterMask'), 0x15); m.wb(m.data('SnowFrameTick'), 0)
+        m.wb(m.data('BonusLetterMask'), 0x15); m.wb(m.data('SpritePassCounter'), 0)
         m.ww(m.data('HudCacheScoreLow'), 0x1111); m.ww(m.data('HudCacheScoreHigh'), 0x2222)
         m.wb(m.data('HudCacheLives'), 0xEE); m.wb(m.data('HudCacheEnergy'), 0xEE); m.wb(m.data('HudCacheBonus'), 0xEE)
     return s
@@ -770,7 +770,7 @@ def hud_gap_cases():
     for energy, flash, tick in ((1, 0, 0), (0, 2, 1), (2, 5, 2)):
         def s(m, energy=energy, flash=flash, tick=tick):
             hud_extra_life(30000, 1, 3, energy)(m)
-            m.wb(m.data('BonusFlashTimer'), flash); m.wb(m.data('SnowFrameTick'), tick)
+            m.wb(m.data('BonusFlashTimer'), flash); m.wb(m.data('SpritePassCounter'), tick)
         cs.append(case(f'UpdateHud: energy {energy} (empty pips), bonus flash {flash}, tick {tick}', 'UpdateHud',
                        'c_UpdateHud', level=4, files=True, setup=s))
     return cs
@@ -782,7 +782,7 @@ def firefly_records(seed, px, py, row, col, tick):
     def s(m):
         rng = random.Random(seed)
         set_cam(m, row=row, col=col, dp=0x2000)
-        m.wb(m.data('SnowFrameTick'), tick)
+        m.wb(m.data('SpritePassCounter'), tick)
         m.ww(m.data('PlayerX'), px); m.ww(m.data('PlayerY'), py)
         m.ww(m.data('RandomSeed'), 0x1234 + seed)
         m.wb(m.data('WindRandA'), seed); m.wb(m.data('WindRandB'), 7 * seed); m.wb(m.data('WindRandC'), 0x5A)

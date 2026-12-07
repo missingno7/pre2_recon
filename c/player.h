@@ -37,7 +37,7 @@ int  RedrawTileIfVisible(uint16_t ax, uint16_t di);
 
 void TriggerPlayerRespawnCore(void);
 void IncrementPlayerLives(void);
-void sub_67D7(void);
+void ApplyCollectionRewards(void);
 
 /* Trail record at PopupRingHead for the position (AX, DX) (cs:5E41). */
 void EmitPlayerTrailAt(uint16_t ax, uint16_t dx);

@@ -42,14 +42,14 @@ def demo_setup(log=None, late_polls=0, cap=4000):
             m.ports.log.clear()                      # the setup's own port traffic
         a = CODE_SEG * 16 + m.code('loc_8E7B')       # the attract timer has run out
         m._stop_hooks = getattr(m, '_stop_hooks', []) + [
-            m.uc.hook_add(UC_HOOK_CODE, lambda uc, ad, sz, u: m.ww(m.data('word_27F0'), 0x10E), None, a, a)]
+            m.uc.hook_add(UC_HOOK_CODE, lambda uc, ad, sz, u: m.ww(m.data('SlowTickCount'), 0x10E), None, a, a)]
         G.stop_after(m, 'RunFrontEnd', 2)            # the demo ended: back at the front end
         G.stop_after(m, 'MainFrameLoop', cap + 1)    # or the frame cap
     return s
 
 def demo_c(d):
     mem = d.pre2_memory().contents
-    off = DATA_SEG * 16 + _ds('word_27F0')
+    off = DATA_SEG * 16 + _ds('SlowTickCount')
     @ctypes.CFUNCTYPE(None)
     def poll():
         mem[off] = 0x0E; mem[off + 1] = 0x01

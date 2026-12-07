@@ -34,7 +34,7 @@ static void script_poke(void)
     if (!strcmp(s, "warp")) { SET_DB(DS_CurrentLevel, 3); SET_DB(DS_LevelEndMode, 2); }
     else if (!strcmp(s, "ending")) SET_DB(DS_EndSignal, 0xFF);
     else if (!strcmp(s, "gameover")) SET_DB(DS_EndSignal, 1);
-    else if (!strcmp(s, "castle")) { SET_DB(DS_CurrentLevel, 7); SET_DB(DS_LevelEndMode, 1); SET_DB(DS_byte_B198, 0); }
+    else if (!strcmp(s, "castle")) { SET_DB(DS_CurrentLevel, 7); SET_DB(DS_LevelEndMode, 1); SET_DB(DS_ExpertMode, 0); }
 }
 
 /* rt_on_service */

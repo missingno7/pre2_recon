@@ -7,33 +7,99 @@ STK ends
 public ActivateResourceSlot
 public AirborneFlag
 public AltMomentumStep
+public AltPitchFrames
+public AnimPhase0At1
+public AnimPhase0At2
+public AnimPhase0Table
+public AnimPhase1At1
+public AnimPhase1At2
+public AnimPhase1Table
+public AnimPhase2At1
+public AnimPhase2At2
+public AnimPhase2Table
 public AnimRemapPtr
 public AnimSeqPtrTable
 public AnimTickCounter
 public AnimTileFlags
+public AnimTileFlagsTail
 public AnimVisibleFlag
 public AttackAnimLock
 public AttackRecoveryTimer
 public BackFileChar
+public BackFileCharTable
 public BackdropCursor
 public BiosSeed
 public BiosSeedReady
+public BonusCompleteFlag
 public BonusFlashTimer
 public BonusLetterMask
+public BossAnimCursor
+public BossAnimLatch
 public BossAnimPtr
 public BossCounter
 public BossDistX
 public BossEnergy
+public BossGuardPartSlot
+public BossHitTick
+public BossLevelFactor
+public BossMaxX
+public BossMinX
+public BossMirrored
+public BossOpByte
+public BossPart0Frame
+public BossPart0FrameHi
+public BossPart0X
+public BossPart0Y
+public BossPart1Frame
+public BossPart1FrameHi
+public BossPart1X
+public BossPart1Y
+public BossPart2Frame
+public BossPart2FrameHi
+public BossPart2X
+public BossPart2Y
+public BossPart3Frame
+public BossPart3FrameHi
+public BossPart3X
+public BossPart3Y
+public BossPart4Frame
+public BossPart4FrameHi
+public BossPart4X
+public BossPart4Y
+public BossSlot103Flags
+public BossSlot103Frame
+public BossSlot103X
+public BossSlot103Y
+public BossSlot104Flags
+public BossSlot104Frame
+public BossSlot104X
+public BossSlot104Y
+public BossSlot105Flags
+public BossSlot105Frame
+public BossSlot105X
+public BossSlot105Y
+public BossSlot106Flags
+public BossSlot106Frame
+public BossSlot106X
+public BossSlot106Y
+public BossSlot107Flags
+public BossSlot107Frame
+public BossSlot107X
+public BossSlot107Y
 public BossState
 public BossStateTimer
+public BossStrikePartSlot
 public BossVelX
 public BossVelY
+public BossWeakPartSlot
 public BossX
 public BossY
 public BridgeDipTile
+public CameraBandTopRow
 public CameraCol
-public CameraLeftLimit
+public CameraRightLimitCol
 public CameraRow
+public CeilingPushPtr
 public CeilingTileHandlers
 public ChargeLevel
 public CheckpointX
@@ -41,23 +107,30 @@ public CheckpointY
 public ClockYear
 public CodeEntryState
 public CodeInputCount
-public CollectTotalDecor
-public CollectTotalMain
 public ColumnRing
+public CosineTable
 public CpuClass
 public CurrentAnimId
 public CurrentLevel
 public CurrentObject
+public DemoExpertFlag
+public DemoInputValue
+public DemoPlayback
+public DemoRepeatCount
+public DemoStartLevel
 public DisplayPage
 public DrawPage
 public EffectFrame
 public EffectOriginX
 public EffectOriginY
 public EndSignal
+public EnemyTransformTimer
 public Energy
+public EnergyPieces
 public ExpandDstSegment
 public ExpandSrcSegment
 public ExpertFlag
+public ExpertMode
 public ExtraLifeBlocks
 public FadeInActive
 public FadeOutActive
@@ -65,6 +138,8 @@ public FallCounter
 public FineScroll
 public FlakeTable
 public FollowerOverlapMode
+public FontSheetSegment
+public ForegroundTileSegment
 public FrameCallback
 public FrameDataOffsets
 public FrameDataSegments
@@ -72,7 +147,9 @@ public FrameFlagsRaw
 public FrameHeights
 public FrameHotX
 public FrameHotY
+public FrameKeptPace
 public FrameWidths
+public GameOverAnimFrame
 public GridDirtyFlag
 public GroundTileHandlers
 public GroundTypeTable
@@ -85,10 +162,23 @@ public HudCacheLives
 public HudCacheScoreHigh
 public HudCacheScoreLow
 public InputAnimTable
+public InputDown
+public InputFire
+public InputLeft
+public InputLogCursor
+public InputLook
+public InputRight
+public InputUp
 public IrisAngleIndex
+public IrisBottomRow
 public IrisCenterX
 public IrisCenterY
+public IrisPointX
+public IrisPointY
+public IrisPrevPointY
 public IrisRadius
+public IrisScanRow
+public IrisSpanX
 public IrisSpeed
 public IrisSpeedCounter
 public ItemTallyCounts
@@ -96,7 +186,18 @@ public ItemTotal
 public JumpArcVelTable
 public JumpCooldown
 public JumpFrame
+public KeyDown1
+public KeyDown2
+public KeyDownAlt
+public KeyDownCtrl
+public KeyDownE
+public KeyDownEnter
+public KeyDownF1
+public KeyDownF2
+public KeyDownP
+public KeyDownSpace
 public KeyDownTable
+public KeyDownW
 public LandingBlockTimer
 public LandingDepth
 public LandingFlag
@@ -105,20 +206,38 @@ public LastEffectTick
 public LastLandY
 public LastScanCode
 public LastSpawnedChild
+public Level5HitRecoil
+public Level5HitsLeft
+public Level5PartAPose
+public Level5PartBPose
+public Level5PartCFrame
 public Level5Phase
+public Level5StepTimer
+public Level5StepsLeft
+public Level9BossEnergy
+public Level9HitCycle
+public Level9RepeatsLeft
+public Level9ScheduleCursor
 public Level9ScriptPtr
 public LevelEndMode
 public LevelFileChar
 public LevelFlags
+public LevelItemTotal
+public LevelItemsCollected
 public LevelMapRowsTable
 public LevelPaletteTable
-public LevelPropHeader
 public LevelScriptTable
 public LevelSegment
 public LevelStartX
 public LevelStartY
+public LightsOffFlag
 public Lives
 public LoadSqzFile
+public MapMarkerFrameOffset
+public MapMarkerFrameSegment
+public MapMarkerFrameSize
+public MapNodeTable
+public MapNodeTableY
 public MapRows
 public MapScrollX
 public MapScrollY
@@ -131,6 +250,7 @@ public OptionVByte
 public PageInResource
 public PaletteFadeStep
 public PictureSegment
+public PixelsToBytesShift
 public PlatformDeltaX
 public PlatformDeltaY
 public PlayerActionTicks
@@ -138,16 +258,19 @@ public PlayerAirFlags
 public PlayerAltModeFlag
 public PlayerAnimPtr
 public PlayerAttackPower
+public PlayerBoxSpawnIndex
 public PlayerFacing
 public PlayerFrameHigh
 public PlayerFrameWord
 public PlayerHurtTimer
 public PlayerOnPlatform
+public PlayerOverlayBlink
 public PlayerRenderY
 public PlayerSprite
 public PlayerVelX
 public PlayerVelXHigh
 public PlayerVelY
+public PlayerVelYHigh
 public PlayerWeaponType
 public PlayerX
 public PlayerY
@@ -162,11 +285,24 @@ public PrintAsciiz
 public PrintDecimalWord
 public ProjectileKindHandlers
 public RandomSeed
+public RenderSlot2Facing
+public RenderSlot2Frame
+public RenderSlot2Owner
+public RenderSlot2Script
+public RenderSlot2State
+public RenderSlot2X
+public RenderSlot2Y
+public RenderSlot3Frame
+public RenderSlot3X
+public RenderSlot3Y
+public RenderSlot4Frame
+public RenderSlot4X
+public RenderSlot4Y
 public RenderSlots
-public RespawnRequestFlag
 public RespawnState
 public RingTileOffset
 public RowRing
+public SceneHeapBase
 public ScoreHigh
 public ScoreLow
 public ScreenExitRequested
@@ -178,20 +314,24 @@ public ScriptFrameFlags
 public ScriptPointer
 public ScrollAnimCounter
 public ScrollFollowGate
+public SecretCellTotal
+public SecretCellsRevealed
 public SetLevelPalette
 public SetStartupPalette
 public ShakeMagnitude
 public ShakeRows
 public SideTileHandlers
 public SineTable
-public SnowFrameTick
+public SlowTickCount
+public SlowTickCountHigh
 public SnowWind
 public SpawnSideToggle
+public SpecialItemMask
 public SpriteBankA
 public SpriteBankB
 public SpriteDataSegment
+public SpritePassCounter
 public SpriteRelY
-public SpriteSheetSegment
 public StartSoundEffect
 public StateFrameCounter
 public StateHandlers
@@ -201,176 +341,36 @@ public TextAdvance
 public TextByteColumn
 public TextRowOffset
 public TileClassTable
+public TileSheetSegment
+public UnusedCountdown
 public VScrollActive
+public VScrollDirtyStepPtr
+public VScrollStepTable
+public VScrollTargetRow
 public VerticalInputHeld
 public VisibleTileFlags
 public WaitForButtonPressRelease
 public WaitSoundTicks
+public WanderDistSqHigh
+public WanderDistSqLow
+public WanderStepX
+public WanderStepY
 public WarpLevelTable
 public WavePhase
+public WeaponFlags
+public WeaponOverlayTable
+public WeaponPower
+public WeaponRecoveryTime
 public WindRandA
 public WindRandB
 public WindRandC
 public WindRandWord
-public byte_0666
-public byte_083D
-public byte_083E
-public byte_27E8
-public byte_27E9
-public byte_27EA
-public byte_27EB
-public byte_27EC
-public byte_27ED
-public byte_27F6
-public byte_27F7
-public byte_2805
-public byte_2806
-public byte_280D
-public byte_2810
-public byte_2811
-public byte_282C
-public byte_282D
-public byte_2830
-public byte_2879
-public byte_287C
-public byte_287D
-public byte_2D96
-public byte_4F1B
-public byte_4F2B
-public byte_564D
-public byte_565F
-public byte_5671
-public byte_5683
-public byte_5695
-public byte_6688
-public byte_6689
-public byte_668A
-public byte_6788
-public byte_6789
-public byte_678A
-public byte_6888
-public byte_6889
-public byte_688A
-public byte_6BC0
-public byte_6BC1
-public byte_6BC9
-public byte_6BE7
-public byte_6BE8
-public byte_6BFF
-public byte_6C04
-public byte_6CA8
-public byte_7090
-public byte_78C6
-public byte_7B06
-public byte_7B07
-public byte_7B08
-public byte_91FB
-public byte_A324
-public byte_A325
-public byte_A328
-public byte_A329
-public byte_A32A
-public byte_A32B
-public byte_A32C
-public byte_A3F9
-public byte_A3FA
-public byte_A515
-public byte_A516
-public byte_B198
-public cvar_0000
-public word_0039
-public word_003B
-public word_003D
-public word_0100
-public word_1F18
-public word_27F0
-public word_27F2
-public word_287A
-public word_2A76
-public word_2A7A
-public word_2DC4
-public word_2DCA
-public word_2DCC
-public word_2DD2
-public word_4F2E
-public word_4F30
-public word_4F32
-public word_4F34
-public word_4F37
-public word_4F3A
-public word_4F3C
-public word_4F40
-public word_4F42
-public word_4F44
-public word_4F52
-public word_4F54
-public word_4F56
-public word_5088
-public word_5648
-public word_564A
-public word_564C
-public word_565A
-public word_565C
-public word_565E
-public word_566C
-public word_566E
-public word_5670
-public word_567E
-public word_5680
-public word_5682
-public word_5690
-public word_5692
-public word_5694
-public word_62DA
-public word_667A
-public word_6989
-public word_6A88
-public word_6B14
-public word_6BB1
-public word_6BE2
-public word_6BF1
-public word_6C0A
-public word_7522
-public word_78C4
-public word_7B04
-public word_7B1B
-public word_91F7
-public word_91F9
-public word_A30E
-public word_A310
-public word_A341
-public word_A3FD
-public word_A3FF
-public word_A403
-public word_A405
-public word_A407
-public word_A408
-public word_A409
-public word_A40B
-public word_A40D
-public word_A40E
-public word_A40F
-public word_A411
-public word_A413
-public word_A414
-public word_A415
-public word_A417
-public word_A419
-public word_A41A
-public word_A41B
-public word_A41D
-public word_A41F
-public word_A420
-public word_A421
-public word_A423
-public word_A425
-public word_A4F7
-public word_A519
 ; end module interface
 CODE segment para public 'CODE'
 assume cs:CODE, ds:DATA, es:nothing, ss:nothing
 ; module interface (tools/symtab.py)
 extrn AnimateTiles:near
+extrn ApplyCollectionRewards:near
 extrn ApplyProjectileHeavy:near
 extrn ApplyProjectileLight:near
 extrn BuildEffectDrawList:near
@@ -384,9 +384,9 @@ extrn DrawStatusBarBackground:near
 extrn EnterLevelView:near
 extrn FadeOutPaletteToBlack:near
 extrn GroundTileLand:near
-extrn GroundTileLandSlope1:near
-extrn GroundTileLandSlope2:near
-extrn GroundTileLandSlope3:near
+extrn GroundTileLandTraction1:near
+extrn GroundTileLandTraction2:near
+extrn GroundTileLandTraction3:near
 extrn GroundTileReleaseLand:near
 extrn GroundTileSnapOrFall:near
 extrn LoadLevel:near
@@ -408,7 +408,6 @@ extrn ShowWorldMapScrollIn:near
 extrn SideTileBlockStop:near
 extrn SideTileWallImpactHandler:near
 extrn StepPaletteFade:near
-extrn sub_67D7:near
 extrn TickDebrisSlots:near
 extrn TriggerPlayerRespawn:near
 extrn TryCaveTrigger:near
@@ -436,21 +435,22 @@ extrn UpdateProximityTriggers:near
 extrn UpdateTerrainEntities:near
 extrn UpdateWindAndFlakes:near
 ; end module interface
-; Unused: no reader or writer in src/ (initial bytes at cs:0000: 03h FFh FFh 1Fh 00h 00h 00h 00h).
-; The old DATA comment saying the entry writes this byte is wrong: it writes cs:1, 2, 3, 5 and 6.
-cvar_0000 label byte
+; PixelsToBytesShift: constant 3 (initial image byte at cs:0000, never written). Read by
+; DrawSpriteObjects as the shift count that turns a pixel width into plane bytes (8 pixels per
+; byte). The old "unused" note was wrong: it has four readers (MODULE2 sprite blitter).
+PixelsToBytesShift label byte
 ; DATA: command-line option and CPU state bytes/words (written by entry 0008..007C, CPU probe 1C0C, INT 12h at 00A9)
     db 03h
 ; OptionVByte: FFh by default, 1 when /V is given (ProgramEntry), 5 after a good VGA probe
 ; (CheckVgaAdapter, MODULE2). Read by CheckVgaAdapter (FFh), WaitVerticalRetrace (nonzero),
 ; SetDacBlock0To15IfFlag and FadeOutPaletteToBlack (5).
 OptionVByte label byte
-; UNKNOWN: not yet classified as code or data
+; DATA: OptionVByte: FFh default, 1 = /V, 5 = VGA probe passed (code-segment variable)
     db 0FFh
 ; SoundEnabledFlag: FFh by default, 0 when /M is given (ProgramEntry). InitSoundDevices returns
 ; at once when it is 0.
 SoundEnabledFlag label byte
-; UNKNOWN: not yet classified as code or data
+; DATA: SoundEnabledFlag: FFh default, 0 = /M (code-segment variable)
     db 0FFh
 ; OptionBits (word, default 001Fh). Command-line effects (cleared = bit off unless stated):
 ;   01h /F: palette fades off (ShowMode13PictureFadeIn at loc_91E4 and FadeOutPaletteToBlack).
@@ -460,29 +460,33 @@ SoundEnabledFlag label byte
 ;   has no effect.   40h /B: low-memory mode, set by /B and also by a memory check near cs:1F23
 ;   (outside R1); makes ActivateResourceSlot and sample placement skip.
 OptionBits label word
-; UNKNOWN: not yet classified as code or data
+; DATA: OptionBits word, default 001Fh; bit meanings in the comment above (code-segment variable)
     db 1Fh, 00h
 ; CpuClass: 0 = 8086/8088, 2 = 80186/80286, 3 = 80386 or later (ProbeCpuClass). InitSoundDevices
-; needs at least 2 for the OPL path; sub_1CEB uses the longer delays at 3.
+; needs at least 2 for the OPL path; OplWriteRegister uses the longer delays at 3.
 CpuClass label byte
-; UNKNOWN: not yet classified as code or data
+; DATA: CpuClass: 0 = 8086, 2 = 80186/286, 3 = 80386+ (ProbeCpuClass; code-segment variable)
     db 00h
 ; ConventionalTopSeg (word): INT 12h KB * 64, the first segment above conventional memory. Set by
 ; ProgramEntry; used as the heap limit by the loaders and the memory checks.
 ConventionalTopSeg label word
-; UNKNOWN: not yet classified as code or data
+; DATA: ConventionalTopSeg: INT 12h KB * 64, first segment above conventional memory (code-segment variable)
     db 00h, 00h
 
-; Program entry (far entry 0020:0008). Parses the command tail (PSP 80h) into OptionVByte,
-; SoundEnabledFlag and OptionBits, then runs the start-up sequence and MainFrameLoop.
-; Start-up order (cs:0008..0126): option parse; NextFreeSegment = DATA + 0B1Ch; INT 24h =
-;   CriticalErrorHandler (ds:90h/92h); SwapInt08Int09Vectors (install); INT 12h ->
-;   ConventionalTopSeg; sub_23D4; ProbeCpuClass; CalibrateJoystick; KEYB.SQZ (ds:000Ch) loaded,
-;   its first 800h bytes copied to DATA:003Fh; PIT ch0 = 16384 (~72.8 Hz, cs:00E5); ALLFONTS.SQZ
-;   (ds:0015h) loaded and its segment stored at word_003D (see note there); sub_240A;
-;   InitSoundDevices; sub_912B; ActivateResourceSlot(3); sub_9090; InitResourceMemory;
-;   FRONT.SQZ (ds:0022h) -> word_003B unless OptionBits 02h (/A); sub_2DFA; then LevelRestart.
-; Never returns to DOS: the only exit is the ESC quit in KeyboardIsr.
+; Program entry (far entry 0020:0008). Never returns to DOS: the only exit is the ESC quit in
+; KeyboardIsr. Semantic content of the start-up (docs/specification/game-loop.md, "Start-up"):
+;   1. Command tail: OptionVByte (/V), SoundEnabledFlag (/M), OptionBits (/F /A /E /X /L /D /B).
+;      quirk: only the first switch is honoured; only /V lets the scan continue (see loc_0072).
+;   2. Platform set-up: heap start (NextFreeSegment = first paragraph after DATA), INT 24h vector,
+;      SwapInt08Int09Vectors, INT 12h -> ConventionalTopSeg, ReadClockYear (ClockYear), CpuClass,
+;      CalibrateJoystick, CheckVgaAdapter, SetLevelVideoMode.
+;   3. KEYB.SQZ: its first 800h bytes become the input log at DATA:003Fh (the seed of the attract
+;      demo, level 083Eh in mode 083Dh); PIT ch0 = 4000h (72.83 Hz timer ticks).
+;   4. ALLFONTS.SQZ (font and HUD sheet; see the FontSheetSegment quirk), ShowLateYearCredits (year >=
+;      1996), InitSoundDevices, ShowTitusScreen, music slot 3, ShowPresentTitle, InitResourceMemory,
+;      FRONT.SQZ -> ForegroundTileSegment unless /A, LoadSpriteSheet.
+;   5. SceneHeapBase = NextFreeSegment (everything above is reloaded per scene), then falls into
+;      LevelRestart with AX = that segment (nonzero: the front end runs first).
 ProgramEntry:
     cli
     cld
@@ -573,9 +577,9 @@ loc_007E:
     pop es
     pop ds
     mov word ptr NextFreeSegment, ax
-    mov word ptr word_003D, ax
+    mov word ptr FontSheetSegment, ax
     xor si, si
-    mov ds, word ptr word_003D
+    mov ds, word ptr FontSheetSegment
     mov ax, seg DATA
     mov es, ax
     mov di, 3Fh
@@ -607,18 +611,24 @@ loc_007E:
     call LoadSqzFile
     pop es
     pop ds
-    mov word ptr word_003B, ax
+    mov word ptr ForegroundTileSegment, ax
 loc_0126:
     call LoadSpriteSheet
     mov ax, word ptr NextFreeSegment
-    mov word ptr word_0039, ax
-; Level (re)start, entered from ProgramEntry and from MainFrameLoop when sub_4C69 returns CF = 1.
-; Resets NextFreeSegment from word_0039 and calls the level-change routines when AX is nonzero.
-; For level ids 8..9 with byte_B198 = 0 it loads CASTLE.SQZ (ds:002Ch) and jumps back here with
-; AX = 1. Then activates slot byte_2D20[level] (ActivateResourceSlot), sets the level palette
-; (SetLevelPalette), runs the level set-up calls and falls into MainFrameLoop.
+    mov word ptr SceneHeapBase, ax
+; Level (re)entry. Entered from ProgramEntry (AX nonzero) and from MainFrameLoop when
+; UpdateLevelState returns CF = 1 (AX = its result). NextFreeSegment = SceneHeapBase first.
+; In: AX = 0: enter CurrentLevel directly (next level, warp, warp return);
+;     AX != 0: new game: FadeOutPaletteToBlack, SetLevelVideoMode, Lives = 2, BonusLetterMask = 0,
+;     PlayerAttackPower = 14h, PlayerWeaponType = 0, SpecialItemMask = 0, music slot 3, RunFrontEnd
+;     (picks CurrentLevel and ExpertMode, or starts the attract demo). Score and ExtraLifeBlocks
+;     are NOT reset here (only GameOverPath clears them), so after the ending or the castle picture
+;     the next game starts with the old score (quirk).
+; Then: CurrentLevel 8 or 9 with ExpertMode = 0: CASTLE.SQZ picture, button wait, and back here
+; with AX = 1 (a beginner game ends at level 8). CurrentLevel < 0Ah: SetLevelVideoMode and
+; ShowWorldMapScrollIn (world map). Falls into LevelStart (level start).
 LevelRestart:
-    mov dx, word ptr word_0039
+    mov dx, word ptr SceneHeapBase
     mov word ptr NextFreeSegment, dx
     or ax, ax
     je loc_0163
@@ -628,7 +638,7 @@ LevelRestart:
     mov byte ptr BonusLetterMask, 0
     mov byte ptr PlayerAttackPower, 14h
     mov byte ptr PlayerWeaponType, 0
-    mov byte ptr byte_6CA8, 0
+    mov byte ptr SpecialItemMask, 0
     mov ax, 3
     call ActivateResourceSlot
     call RunFrontEnd
@@ -637,7 +647,7 @@ loc_0163:
     jb loc_019E
     cmp byte ptr ds:CurrentLevel, 0Ah
     jae loc_019E
-    cmp byte ptr ds:byte_B198, 0
+    cmp byte ptr ds:ExpertMode, 0
     jne loc_019E
     mov dx, 2Ch
     push ds
@@ -658,18 +668,34 @@ loc_0163:
     jmp short LevelRestart
 loc_019E:
     cmp byte ptr ds:CurrentLevel, 0Ah
-    jae loc_01AB
+    jae LevelStart
     call SetLevelVideoMode
     call ShowWorldMapScrollIn
-loc_01AB:
+; Level start (C: LevelStart). Music slot LevelMusicSlot[CurrentLevel]; SetLevelVideoMode unless the
+; level is >= 0Ah; the slot fill at loc_01C4; LoadLevel; SetLevelPalette; ResetLevelState;
+; ResetRenderSlots (again); EnterLevelView (camera from the player); DrawStatusBarBackground (HUD
+; caches); CopyRingWindowToPage; PresentFrame (first frame shown, frame timer re-based). Then
+; PlayerBoxSpawnIndex = 0, SpawnSideToggle = 0, the wind generator reseeded (WindRandA/B/C = 05h, 22h, 86h,
+; WindRandWord = 0E58Dh) and LastScanCode = 0, and the first MainFrameLoop tick follows.
+; Notes: the reseed comes after ResetLevelState, whose flake-table fill already drew 512 values
+;   from the previous generator state (flake positions depend on history; the simulation stream
+;   after the reseed does not).
+LevelStart:
     mov bl, byte ptr CurrentLevel
     xor bh, bh
-    mov al, byte ptr [bx+byte_2D20]
+    mov al, byte ptr [bx+LevelMusicSlot]
     xor ah, ah
     call ActivateResourceSlot
     cmp byte ptr ds:CurrentLevel, 0Ah
     jae loc_01C4
     call SetLevelVideoMode
+; Stale-ES fill: rep stosw of 40Bh words 0FFFFh at ES:4F0Ah (render slots 0..114 if ES = DATA).
+; ES is whatever the code before left (no load of ES here): A000h on the CurrentLevel < 0Ah path
+; (ShowWorldMapScrollIn), else the ES the last frame or the front end left. Logical effect: none
+; found on any path. In DATA, LoadLevel and ResetRenderSlots rewrite slots 1..115 afterwards and
+; ResetRenderSlots resets slot 0 +4/+11h; slot 0 bytes +0..+3, +6..+10h differ (FFh or stale) but
+; every slot-0 reader tests +4 first and its writers set +0/+2/+4 together. In VRAM the words land
+; in the tile ring (3F40h..5D3Fh), which EnterLevelView redraws completely.
 loc_01C4:
     mov ax, 0FFFFh
     mov di, 4F0Ah
@@ -686,18 +712,27 @@ loc_01C4:
     call DrawStatusBarBackground
     call CopyRingWindowToPage
     call PresentFrame
-    mov word ptr word_A341, 0
+    mov word ptr PlayerBoxSpawnIndex, 0
     mov byte ptr SpawnSideToggle, 0
     mov byte ptr WindRandA, 5
     mov byte ptr WindRandB, 22h
     mov byte ptr WindRandC, 86h
     mov word ptr WindRandWord, 0E58Dh
     mov byte ptr LastScanCode, 0
-; Per-frame loop of the game (after ProgramEntry's start-up). STI, then in order:
-;   sub_581E sub_88D7 sub_6822 sub_6210 sub_60FE sub_60DF sub_4907 sub_5850 sub_8295 sub_8922
-;   sub_52FE sub_53F6 sub_5643 sub_3668 sub_35A1 sub_3A27 sub_4B8E sub_26FA sub_3721 sub_54AB
-;   sub_3922 sub_4C69. If CF = 0 after sub_4C69: sub_45AF sub_44FB sub_6772 sub_67D7 sub_4C30,
-;   then back to this label. If CF = 1: jump to LevelRestart (level change or restart).
+; One gameplay tick per iteration (24.28 ticks/s with the default PIT set-up; PresentFrame paces
+; it). Order (docs/specification/game-loop.md, "The gameplay tick"):
+;   simulation: UpdatePopupRing UpdateFollowerSlots UpdateObjects UpdatePlayerProjectiles
+;     UpdateBurstParticles TickDebrisSlots UpdateTerrainEntities UpdatePlayer (input sampled,
+;     pause, credits) ProcessPlayerContacts BuildEffectDrawList TryCaveTrigger
+;     UpdateProximityTriggers UpdateCameraFollow;
+;   drawing that also advances state: AnimateTiles RedrawOverlayTiles CopyRingWindowToPage
+;     UpdateEffectParticles DrawSpriteObjects (frame counter++, visibility flags read by the next
+;     tick's simulation) DrawForegroundOverSprites UpdateFireflies (RNG) UpdateWindAndFlakes
+;     (wind script, RNG);
+;   UpdateLevelState: CF = 1 -> LevelRestart with its AX (the rest of the tick is skipped);
+;   tail (CF = 0 only): UpdateHud (extra lives) PresentFrame StepPaletteFade ApplyCollectionRewards
+;     UpdateCameraShake (moves PlayerY).
+; STI at the head of every tick.
 MainFrameLoop:
     mov ax, seg DATA
     mov ds, ax
@@ -730,25 +765,27 @@ loc_0261:
     call UpdateHud
     call PresentFrame
     call StepPaletteFade
-    call sub_67D7
+    call ApplyCollectionRewards
     call UpdateCameraShake
     jmp short MainFrameLoop
-; SbBasePort (word): the detected Sound Blaster base (e.g. 220h) written by sub_1D6F; the initial
+; SbBasePort (word): the detected Sound Blaster base (e.g. 220h) written by DetectSoundBlaster; the initial
 ; words 0000h, 000Ah, 000Ch, 000Eh are offsets until detection replaces them.
 SbBasePort label word
 ; DATA: detected SB port words (written 1DA2..1DC1)
     db 00h, 00h
-; SbReadPort (word): SB base + 0Ah, DSP read data port (sub_1D6F reads AAh here).
+; SbReadPort (word): SB base + 0Ah, the DSP read-data port. Written by DetectSoundBlaster after the
+; reset handshake (which reads AAh through DX directly); no later reader.
 SbReadPort label word
-; UNKNOWN: not yet classified as code or data
+; DATA: SB DSP read-data port word (base + 0Ah); written by DetectSoundBlaster, not read later
     db 0Ah, 00h
 ; SbWritePort (word): SB base + 0Ch, DSP write port; busy while bit 7 of a read is set.
 SbWritePort label word
-; UNKNOWN: not yet classified as code or data
+; DATA: SB DSP write/status port word (base + 0Ch); DspWriteWait, DspWriteChecked, quit path
     db 0Ch, 00h
-; SbAckPort (word): SB base + 0Eh, DSP read-buffer status port (not used in R1).
+; SbAckPort (word): SB base + 0Eh, the DSP read-buffer status port. Reading it acknowledges the
+; 8-bit DMA completion interrupt: SbIrqHandler and the CountSbIrq2..7 probe handlers read it.
 SbAckPort label word
-; UNKNOWN: not yet classified as code or data
+; DATA: SB read-status port word (base + 0Eh); read to acknowledge each 8-bit DMA IRQ
     db 0Eh, 00h
 ; Int08SwapSlot: four words at cs:027Ah, the swap slot for IVT 08h (offset, segment), followed by
 ; the IVT 09h slot at cs:027Eh (no label in the source; a `cvar_027E label dword` would name it).
@@ -759,11 +796,13 @@ Int08SwapSlot label dword
     dd SpeakerTimerIsr
     dd KeyboardIsr
 
-; Starts sound effect DL (0..10). Sample mode (cvar_1D6C or cvar_1D6D equal to 1): copies the
-; start offset from DATA:1009h+4*DL into SfxPlayPos and the length from DATA:100Bh+4*DL into
-; SfxBytesLeft (offsets inside SfxBankSegment). Otherwise (speaker mode) points
-; SpeakerSequencePtr at the 10-byte record DATA:1037h+10*DL.
-; In: DL = effect index (no range check). Out: none. Preserves all registers.
+; Starts sound effect DX (0..10; callers pass DH = 0). Sample devices (AdLibEnabled or
+; SbDetected equal to 1): SfxPlayPos = SfxStart[4*DX], SfxBytesLeft = SfxLength[4*DX] (the
+; whole DX is scaled, no range check). Otherwise: SpeakerSequencePtr = 1037h + 10*DL.
+; In: DX. Out: none. Preserves all registers.
+; Notes: one effect voice: the newest trigger replaces any effect in progress (an identical one
+;   restarts). Not gated by SoundState or demo mode. quirk: the two stores are not protected by
+;   CLI; an SB IRQ between them mixes the new position with the old count.
 StartSoundEffect:
     cmp byte ptr cs:AdLibEnabled, 1
     je loc_02A9
@@ -791,9 +830,9 @@ loc_02A9:
     shl bx, 1
     mov ax, seg DATA
     mov ds, ax
-    mov ax, word ptr [bx+word_1009]
+    mov ax, word ptr [bx+SfxStart]
     mov word ptr SfxPlayPos, ax
-    mov ax, word ptr [bx+word_100B]
+    mov ax, word ptr [bx+SfxLength]
     mov word ptr SfxBytesLeft, ax
     pop ds
     pop bx
@@ -803,17 +842,31 @@ loc_02C8:
 loc_02C9:
     jmp near ptr loc_0482
 
-; Makes resource slot AX the active slot. Returns at once when cvar_1D6D is 0 (no Sound
-; Blaster), when the slot already has bit 01h, when byte_2879 is 1, or when OptionBits 40h is
+; Makes resource slot AX the active slot. Returns at once when SbDetected is 0 (no Sound
+; Blaster), when the slot already has bit 01h, when DemoPlayback is 1, or when OptionBits 40h is
 ; set (that path only performs the sound update at the end). Otherwise: sets bit 01h of
-; ResourceFlags[AX], clears it on every other slot that lacks bit 08h (pinned), clears cvar_1D6E
+; ResourceFlags[AX], clears it on every other slot that lacks bit 08h (pinned), clears SoundState
 ; bit 1, calls PageInResource(AX), then rebuilds the bank descriptor tables (DATA:0BD2h..0BDCh,
 ; DATA:0DC2h..0DC7h) from the resource header in ModuleSegment and rescales the bank bytes in
-; place with (b + 80h) >> 2. Ends with the sound update (sub_214E if cvar_1D6E bit 0) and sets
-; cvar_1D6E bit 1.
+; Makes music resource slot AX the playing song (Sound Blaster only). NextFreeSegment += 80h
+; paragraphs for the duration of the call. Returns without effect when SbDetected = 0, when the
+; slot already has ResourceFlags bit 01h (song already playing), or in demo playback
+; (DemoPlayback = 1). With OptionBits 40h (/B, no music memory) only the restart tail runs
+; (loc_046F), on every call. Otherwise: sets bit 01h on the slot and clears it on every other
+; slot without bit 08h (pinned pictures), clears SoundState bit 1 (the SB chain stops after the
+; block in flight), PageInResource(AX) (copies the TRK into ModuleSegment), then interprets the
+; MOD: InstrumentCount 31 if 'M.K.' at 438h else 15; instrument records (length, volume word =
+; finetune*256 + volume, loop start, loop length: big-endian words, lengths doubled to bytes);
+; SongLength and the 128-byte OrderTable; PatternCount = 1 + highest order among the first
+; SongLength entries; sample far pointers (offset normalised to 0..15) after the patterns; every
+; sample byte b := ((b + 80h) mod 256) >> 2; every nonzero first cell word := 1-based index of
+; its period among 36 words from PeriodTable (36 when absent). Resets order 0, row 0, tick 1,
+; speed 6, ChannelPos = FFFFh, the other channel arrays 0. Tail: StartSbBlock if SoundState
+; bit 0, set SoundState bit 1 (under CLI).
 ; In: AX = slot (0..17). Out: none. Preserves all registers.
-; Notes: adds 80h paragraphs (2 KB) to NextFreeSegment on entry and removes them on every exit.
-;   The purpose of the bank rebuild is not proven by R1 (palette-like use suspected).
+; Notes: the cell rewrite overwrites the MOD instrument high nibble (instruments 16..31 become
+;   unreachable). With OptionBits 40h the slot is never marked active, so each call issues a new
+;   DSP block start even while one is playing.
 ActivateResourceSlot:
     push ax
     push bx
@@ -831,7 +884,7 @@ ActivateResourceSlot:
     mov al, byte ptr [si+ResourceFlags]
     test al, 1
     jne loc_02C9
-    cmp byte ptr ds:byte_2879, 1
+    cmp byte ptr ds:DemoPlayback, 1
     je loc_02C9
     test word ptr cs:OptionBits, 40h
     je loc_0300
@@ -873,15 +926,15 @@ loc_0351:
     mov word ptr es:[di+InstrumentTable], ax
     lodsw
     xchg al, ah
-    mov word ptr es:[di+word_0BD4], ax
+    mov word ptr es:[di+InstrumentVolume], ax
     lodsw
     xchg al, ah
     shl ax, 1
-    mov word ptr es:[di+word_0BD6], ax
+    mov word ptr es:[di+InstrumentLoopStart], ax
     lodsw
     xchg al, ah
     shl ax, 1
-    mov word ptr es:[di+word_0BD8], ax
+    mov word ptr es:[di+InstrumentLoopLength], ax
     add di, 10h
     dec dx
     jne loc_0351
@@ -923,13 +976,13 @@ loc_03B4:
 loc_03D3:
     mov dx, si
     and si, 0Fh
-    mov word ptr [bx+word_0BDA], si
+    mov word ptr [bx+InstrumentSampleOffset], si
     shr dx, 1
     shr dx, 1
     shr dx, 1
     shr dx, 1
     add ax, dx
-    mov word ptr [bx+word_0BDC], ax
+    mov word ptr [bx+InstrumentSampleSegment], ax
     mov bp, word ptr [bx+InstrumentTable]
     or bp, bp
     je loc_0407
@@ -1008,20 +1061,20 @@ loc_0482:
     ret
 
 ; Makes resource slot CX resident. Location code = ResourceFlags bits 02h and 04h:
-;   0 (no copy): name from ResourceNameAt, SQZ load by sub_107B into the heap, then unless pinned
+;   0 (no copy): name from ResourceNameAt, SQZ load by LoadSqzFile into the heap, then unless pinned
 ;     (08h) copy 105Bh paragraphs into ModuleSegment and restore NextFreeSegment;
-;   1 (02h): copy from the conventional segment in ResourceAddressTable[CX] (sub_14D8);
+;   1 (02h): copy from the conventional segment in ResourceAddressTable[CX] (DecodeLzssStream);
 ;   2 (04h): map EMS logical pages from ResourceAddressTable[CX] with INT 67h AH=44h (handle
-;     EmsHandle, physical pages 0 and 1), then copy (sub_14D8);
+;     EmsHandle, physical pages 0 and 1), then copy (DecodeLzssStream);
 ;   3 (06h): XMS move with XmsDriverEntry, function 0Bh, from XMS offset ResourceAddressTable[CX].
 ; In: CX = slot. Out: the data is at the location above; AX is not defined on return.
-; Notes: an EMS or XMS failure goes to the fatal XMS message in CriticalErrorHandler (loc_0FEC).
+; Notes: an EMS or XMS failure goes to the fatal XMS message in CriticalErrorHandler (ReportXmsError).
 PageInResource:
     mov si, cx
     mov al, byte ptr [si+ResourceFlags]
     mov ah, al
     and ah, 8
-    mov byte ptr byte_0B16, ah
+    mov byte ptr ResourcePinnedFlag, ah
     shr al, 1
     and al, 3
     jne loc_04AA
@@ -1033,7 +1086,7 @@ loc_04AA:
     shl bx, 1
     shl bx, 1
     mov ax, word ptr NextFreeSegment
-    cmp byte ptr ds:byte_0B16, 0
+    cmp byte ptr ds:ResourcePinnedFlag, 0
     jne loc_04C1
     mov ax, word ptr ModuleSegment
 loc_04C1:
@@ -1071,7 +1124,7 @@ loc_04E1:
     int 67h
     mov word ptr cs:EmsNextLogicalPage, bx
     mov ax, word ptr NextFreeSegment
-    cmp byte ptr ds:byte_0B16, 0
+    cmp byte ptr ds:ResourcePinnedFlag, 0
     jne loc_0525
     mov ax, word ptr ModuleSegment
 loc_0525:
@@ -1111,10 +1164,10 @@ loc_0572:
     mov word ptr XmsSourceOffsetLow, ax
     mov word ptr XmsSourceOffsetHigh, dx
     mov word ptr XmsMoveLength, 18h
-    mov word ptr word_0B23, 0
-    mov word ptr word_0B2D, 0B31h
-    mov word ptr word_0B2F, ds
-    mov word ptr word_0B2B, 0
+    mov word ptr XmsMoveLengthHigh, 0
+    mov word ptr XmsDestOffsetLow, 0B31h
+    mov word ptr XmsDestOffsetHigh, ds
+    mov word ptr XmsDestHandle, 0
     mov ax, word ptr XmsHandle
     mov word ptr XmsSourceHandle, ax
     mov si, 0B21h
@@ -1126,8 +1179,8 @@ loc_0572:
     jmp near ptr ReportXmsError
 loc_05B7:
     dec byte ptr cs:DosCallActive
-    mov dl, byte ptr byte_0B3F
-    mov ax, word ptr word_0B40
+    mov dl, byte ptr LzssHeaderSizeHigh
+    mov ax, word ptr LzssHeaderSizeLow
     mov cx, 4
     shr dl, 1
     shr dl, 1
@@ -1136,7 +1189,7 @@ loc_05CA:
     rcr ax, 1
     loop loc_05CA
     inc ax
-    cmp byte ptr ds:byte_0B16, 0
+    cmp byte ptr ds:ResourcePinnedFlag, 0
     jne loc_05DA
     xor ax, ax
 loc_05DA:
@@ -1160,8 +1213,8 @@ loc_0603:
     mov word ptr cs:LzssChunkBytes, dx
     sub dx, 80h
     mov word ptr cs:LzssRefillThreshold, dx
-    mov word ptr word_0B2D, 0
-    mov word ptr word_0B2F, es
+    mov word ptr XmsDestOffsetLow, 0
+    mov word ptr XmsDestOffsetHigh, es
     mov ax, word ptr cs:LzssChunkBytes
     cmp word ptr cs:XmsBytesLeftHigh, 0
     jne loc_0632
@@ -1172,7 +1225,7 @@ loc_0632:
     sub word ptr cs:XmsBytesLeftLow, ax
     sbb word ptr cs:XmsBytesLeftHigh, 0
     mov word ptr XmsMoveLength, ax
-    mov word ptr word_0B23, 0
+    mov word ptr XmsMoveLengthHigh, 0
     mov ah, 0Bh
     mov si, 0B21h
     inc byte ptr cs:DosCallActive
@@ -1189,7 +1242,7 @@ loc_065C:
     mov si, 11h
     mov byte ptr cs:LzssSourceMode, 3
     mov ax, word ptr NextFreeSegment
-    cmp byte ptr ds:byte_0B16, 0
+    cmp byte ptr ds:ResourcePinnedFlag, 0
     jne loc_0685
     mov ax, word ptr ModuleSegment
 loc_0685:
@@ -1205,7 +1258,7 @@ loc_0685:
 loc_0699:
     call ResourceNameAt
     push word ptr NextFreeSegment
-    cmp byte ptr ds:byte_0B16, 0
+    cmp byte ptr ds:ResourcePinnedFlag, 0
     jne loc_06CD
     push ds
     push es
@@ -1249,14 +1302,15 @@ loc_06E9:
     pop ax
     jmp near ptr loc_07AD
 
-; INT 08h handler for sample output through port 389h; installed by InitAdlibSampler (0020h).
-; Busy (DATA:2877 nonzero): PIT ch0 = 16384 and the tick path. Otherwise PIT ch0 = 142
-; (~8.4 kHz); while cvar_1D6E bit 0 is set and SfxBytesLeft is nonzero, outputs one sample:
-; byte SfxBankSegment:SfxPlayPos, xor 80h, >> 1, translated through DATA:0F05h, to port 389h.
-; Every 128th call (cvar_1D69) takes the tick path.
-; Tick path (loc_07AD): cvar_1D67++, cvar_1D6B = (cvar_1D6B + 1) & 3; every 4th tick jumps to
-; loc_17C0 (BIOS-tick body: DATA:006Ch / 40:006Ch counter, floppy motor timeout, midnight wrap).
-; Other ticks and the sample path end with EOI and IRET. Preserves all registers.
+; INT 08h handler of the AdLib sample configuration (installed by InitAdlibSampler).
+; DosCallActive != 0: PIT ch0 = 4000h and the tick path (loc_07AD) on every interrupt, so file
+; loads run on 72.83 Hz ticks. Otherwise PIT ch0 = 142 (8402.7 Hz); SampleTickDivider =
+; (+1) & 7Fh; when it wraps to 0 this interrupt is a tick (loc_07AD, 65.65 Hz) and outputs no
+; sample; else, with SoundState bit 0 set and SfxBytesLeft != 0: SfxBytesLeft--, the raw byte
+; at SfxBankSegment:SfxPlayPos++ is converted (xor 80h, shr 1, xlat through the 128-byte
+; attenuation table at DATA:0F05h) and written to port 389h (OPL register 40h, selected last
+; by InitAdlibSampler), then EOI. Preserves all registers.
+; Notes: effective effect rate 8402.7 * 127/128 = 8337 Hz. No music in this configuration.
 SampleTimerIsr:
     push ax
     cmp byte ptr cs:DosCallActive, 0
@@ -1266,8 +1320,8 @@ SampleTimerIsr:
     xor al, al
     out 40h, al
     pop ax
-    inc word ptr cs:cvar_1D69
-    and word ptr cs:cvar_1D69, 7Fh
+    inc word ptr cs:SampleTickDivider
+    and word ptr cs:SampleTickDivider, 7Fh
     jne loc_0718
     jmp near ptr loc_07AD
 loc_0718:
@@ -1305,13 +1359,16 @@ loc_0752:
     pop ax
     iret
 
-; INT 08h handler when no sample device is active (cvar_1D6C and cvar_1D6D both 0). Steps the
-; PC-speaker sequence at SpeakerSequencePtr (-1 = idle): writes the current divisor to PIT ch2
-; (port 42h, low then high byte), subtracts the step, and when the count reaches zero reloads the
-; record and sets the pointer to -1 and divisor 000Ah. Record (10 bytes): +0 divisor, +2 start
-; divisor, +4 count, +6 step, +8 count reload. Then the tick path of SampleTimerIsr.
-; Initial value of Int08SwapSlot (installed first by SwapInt08Int09Vectors).
-; Preserves all registers.
+; INT 08h handler of the SB, PC-speaker and no-sound configurations (PIT divisor 4000h,
+; 72.83 Hz). Unless SbDetected or AdLibEnabled is set, steps the speaker record at
+; SpeakerSequencePtr (FFFFh = idle; 10 bytes: +0 divisor, +2 start divisor, +4 count, +6 signed
+; step, +8 count reload): PIT ch2 = divisor, divisor -= step, count--; at 0 the record is
+; restored from +2/+8, the pointer becomes FFFFh and ch2 gets 000Ah (inaudible). Then the tick
+; path (loc_07AD). Preserves all registers.
+; Notes: count - 1 tones of one tick each are audible (the last is overwritten at once).
+;   quirk: a new effect only moves the pointer; an interrupted record keeps its mutated divisor
+;   and count and resumes mid-sweep when triggered again (re-triggering does not restart it).
+;   Initial value of Int08SwapSlot (installed first by SwapInt08Int09Vectors).
 SpeakerTimerIsr:
     push ax
     push bx
@@ -1349,10 +1406,12 @@ loc_07A9:
     pop si
     pop bx
     pop ax
+; Tick path shared by both INT 08h handlers: TimerTickCount++ and SlowTickDivider = (+1) & 3;
+; every 4th tick continues in loc_17C0 (slow tick), the others send EOI and IRET.
 loc_07AD:
     inc word ptr cs:TimerTickCount
-    inc byte ptr cs:cvar_1D6B
-    and byte ptr cs:cvar_1D6B, 3
+    inc byte ptr cs:SlowTickDivider
+    and byte ptr cs:SlowTickDivider, 3
     je loc_07C6
     push ax
     mov al, 20h
@@ -1362,15 +1421,17 @@ loc_07AD:
 loc_07C6:
     jmp near ptr loc_17C0
 
-; Sound set-up, called once from ProgramEntry. Saves the PIC mask in PicMaskSaved. Returns at once
-; when SoundEnabledFlag is 0 (/M). Otherwise loads SAMPLE.SQZ (ds:0859h) into SfxBankSegment
-; and builds the 11 (start, length) sample pairs at DATA:1009h+4k / DATA:100Bh+4k. Then:
-;   Sound Blaster detected (sub_1D6F): cvar_1D6D = 1, SbBasePort and the port words set;
-;   else if CpuClass >= 2 and the OPL probe (sub_1D22) succeeds: InitAdlibSampler, cvar_1D6C = 1,
-;     cvar_1D6E = 1;
-;   else PC speaker: PIT ch2 mode 3 (port 43h, B6h), port 61h bits 0-1 set, and NextFreeSegment
-;     reset to SfxBankSegment (the sample file is discarded).
-; Out: cvar_1D6C, cvar_1D6D, cvar_1D6E, SfxBankSegment, NextFreeSegment, PicMaskSaved.
+; Sound set-up, called once from ProgramEntry. Saves the PIC mask in PicMaskSaved. Returns at
+; once when SoundEnabledFlag is 0 (/M: no device, speaker gate closed). Otherwise loads
+; SAMPLE.SQZ into SfxBankSegment and fills SfxStart[k] (k = 0..10) with the running sum of the
+; image's SfxLength values. Then, first match wins:
+;   DetectSoundBlaster succeeds: SbDetected = 1 (SB set-up also converts the bank to 6 bits and
+;     sets SoundState bit 0);
+;   DetectAdLib succeeds and CpuClass >= 2: InitAdlibSampler, AdLibEnabled = 1, SoundState = 1;
+;   else PC speaker: PIT ch2 mode 3 (port 43h, B6h), port 61h bits 0-1 set (SoundState stays
+;     0), NextFreeSegment reset to SfxBankSegment (the sample bank is discarded).
+; Out: AdLibEnabled, SbDetected, SoundState, SfxBankSegment, SfxBankParagraphs, NextFreeSegment,
+;   PicMaskSaved.
 InitSoundDevices:
     push ax
     push bx
@@ -1439,7 +1500,7 @@ loc_0849:
     pop ax
     ret
 
-; Programs the OPL (ports 388h/389h through sub_1CEB) for sample output, waits for the OPL status
+; Programs the OPL (ports 388h/389h through OplWriteRegister) for sample output, waits for the OPL status
 ; at 388h to clear, sets PIT ch0 to 142 (~8.4 kHz) and writes SampleTimerIsr straight into IVT 08h
 ; (cs:06F6h) over the swapped-in handler. Called only from InitSoundDevices.
 ; In: none. Out: IVT 08h, PIT ch0 divisor 142. Interrupts are enabled again at return (STI).
@@ -1505,7 +1566,7 @@ loc_08AB:
 ; entries, in order, is placed: EMS (EmsFreeKb >= size and EMS handle set) via LoadResourceToEms,
 ; else XMS (XmsFreeKb >= size, handle set, flags 10h clear) via LoadResourceToXms, else if the
 ; resident bit 02h is set: LoadResourceFile when OptionBits 20h is set, otherwise bit 02h is
-; cleared. Which entries are tried depends on cvar_1D6D and the pinned bit 08h.
+; cleared. Which entries are tried depends on SbDetected and the pinned bit 08h.
 ; Out: the EMS/XMS variables, ResourceFlags, ResourceAddressTable, NextFreeSegment.
 ; Notes: the XMS branch is skipped when the current drive (AH=19h) is above 1.
 InitResourceMemory:
@@ -1571,7 +1632,7 @@ loc_094F:
     mov ax, 4310h
     int 2Fh
     mov word ptr XmsDriverEntry, bx
-    mov word ptr word_0B19, es
+    mov word ptr XmsDriverEntrySegment, es
     mov ah, 8
     call dword ptr XmsDriverEntry
     mov word ptr XmsFreeKb, ax
@@ -1765,13 +1826,13 @@ loc_0B05:
     rcl dx, 1
     loop loc_0B05
     mov word ptr XmsMoveLength, ax
-    mov word ptr word_0B23, dx
+    mov word ptr XmsMoveLengthHigh, dx
     mov word ptr XmsSourceHandle, 0
     mov word ptr XmsSourceOffsetLow, 0
     mov ax, word ptr NextFreeSegment
     mov word ptr XmsSourceOffsetHigh, ax
     mov ax, word ptr XmsHandle
-    mov word ptr word_0B2B, ax
+    mov word ptr XmsDestHandle, ax
     mov ax, word ptr XmsNextOffsetKb
     xor dx, dx
     mov cx, 0Ah
@@ -1779,8 +1840,8 @@ loc_0B32:
     shl ax, 1
     rcl dx, 1
     loop loc_0B32
-    mov word ptr word_0B2D, ax
-    mov word ptr word_0B2F, dx
+    mov word ptr XmsDestOffsetLow, ax
+    mov word ptr XmsDestOffsetHigh, dx
     mov cx, si
     call ResourceNameAt
     push word ptr NextFreeSegment
@@ -1847,7 +1908,7 @@ SetStartupPalette:
     ret
 
 ; Sets DAC registers 0..15 (INT 10h AX=1012h) from the 16-entry palette at the offset stored in
-; word_2D00 for the level id byte_2D8A (ES:DX = DS:[word_2D00 + 2*byte_2D8A]).
+; LevelPaletteTable for the level id CurrentLevel (ES:DX = DS:[LevelPaletteTable + 2*CurrentLevel]).
 ; In: none. Out: DS = ES = DATA. Clobbers AX, BX, CX, DX.
 SetLevelPalette:
     mov ax, seg DATA
@@ -1863,21 +1924,26 @@ SetLevelPalette:
     int 10h
     ret
 
-; Loops over PollInputState until a button flag (byte_2832 or byte_27E8) is set, then until both
-; flags are clear again. In: none. Out: none. Callers: LevelRestart (around loc_0196) and four
-; places in other modules.
+; Waits for a button press and its release: polls PollInputState until InputFire or KeyDownF4
+; (F4, read live from KeyDownTable) is nonzero, then until both are zero. No timeout.
+; In: none. Out: InputFire.. as left by the last poll. Notes: a busy loop: the number of polls
+;   depends on CPU speed. With DemoPlayback = 0 every poll is recorded into InputLog (the
+;   late-year credits wait at startup overwrites the shipped demo this way); with DemoPlayback
+;   = 1 each poll consumes a log entry. F4 is not in the log (a wait ended by F4 desyncs a replay).
+;   Callers: ShowLateYearCredits, TryShowCredits, ShowIntroBody, ShowEndingPicture, the CASTLE
+;   path of LevelRestart.
 WaitForButtonPressRelease:
     mov ax, seg DATA
     mov ds, ax
 loc_0BC3:
     call PollInputState
-    mov al, byte ptr byte_2832
-    or al, byte ptr byte_27E8
+    mov al, byte ptr KeyDownF4
+    or al, byte ptr InputFire
     je loc_0BC3
 loc_0BCF:
     call PollInputState
-    mov al, byte ptr byte_27E8
-    or al, byte ptr byte_2832
+    mov al, byte ptr InputFire
+    or al, byte ptr KeyDownF4
     jne loc_0BCF
     ret
 
@@ -1896,9 +1962,9 @@ loc_0BEE:
 
 ; Prints DX as an unsigned decimal number (0..65535) with DrawFontChar: five digit positions,
 ; leading zeros printed as spaces (the last digit is always printed).
-; In: DX. Out: none. Clobbers AX, BX, DX; DATA:27D5h is used as the leading-zero flag.
+; In: DX. Out: none. Clobbers AX, BX, DX; DecimalLeadingZeroFlag is the leading-zero state.
 PrintDecimalWord:
-    mov byte ptr byte_27D5, 0
+    mov byte ptr DecimalLeadingZeroFlag, 0
     mov bx, 2710h
 loc_0BF7:
     mov al, 30h
@@ -1913,12 +1979,12 @@ loc_0C03:
     jne loc_0C17
     cmp bx, 1
     je loc_0C17
-    cmp byte ptr ds:byte_27D5, 0
+    cmp byte ptr ds:DecimalLeadingZeroFlag, 0
     jne loc_0C17
     mov al, 20h
     jmp short loc_0C1C
 loc_0C17:
-    mov byte ptr byte_27D5, 1
+    mov byte ptr DecimalLeadingZeroFlag, 1
 loc_0C1C:
     call DrawFontChar
     mov ax, bx
@@ -1946,12 +2012,18 @@ loc_0C3C:
     pop ax
     ret
 
-; Draws one character at the text cursor. In: AL = character. Cursor byte offset = word_2385 +
-; word_2383 + word_2DD6; word_2383 is then incremented. A space clears a 12-row by 4-plane column
-; of VGA memory (A000h, sequencer map mask all planes). Other characters: glyph index = AL - 30h,
-; minus 2 when that exceeds 9. The 48-byte glyph (12 rows x 4 planes, index * 30h) is read from
-; word_003D and written plane by plane. sub_452B (outside R1) sets up the VGA state.
-; Preserves all registers.
+; Draws one text character at the text cursor. In: AL = character. Cursor byte offset =
+; TextRowOffset + TextByteColumn + DisplayPage (TextByteColumn is then incremented: 8 pixels per
+; character, no wrap or clipping). A space clears a 12-row by 4-plane column (A000h, all planes).
+; Other characters: glyph index = AL - 30h (as a byte), minus 2 when it exceeds 9 (so ':' and
+; ';' collide with '8' and '9', 'A' = 15, 'Z' = 40 and a character below '0' wraps to an index
+; >= 0CEh, so it reads past the 10528-byte font block; lowercase letters index the HUD
+; graphics that follow the 41 text glyphs). The 48-byte glyph (4 planes x 12 rows,
+; one byte per row, bit 7 = leftmost; index * 30h) is read from the font block FontSheetSegment
+; (ALLFONTS.SQZ), opaque (colour 0 is drawn). Preserves all registers.
+; Notes: ALLFONTS offset 3Dh..3Eh (glyph 1, plane 1, rows 1..2) is overwritten at start-up with
+;   the font's own segment (ProgramEntry stores ds:[3Dh] with DS = the font segment), so the
+;   digit '1' shows a corrupted top stroke in the original.
 DrawFontChar:
     push ax
     push bx
@@ -1988,7 +2060,7 @@ loc_0C7B:
     jbe loc_0C83
     sub al, 2
 loc_0C83:
-    mov ds, word ptr word_003D
+    mov ds, word ptr FontSheetSegment
     mov ah, 30h
     mul ah
     mov si, ax
@@ -2023,18 +2095,25 @@ loc_0CB2:
     pop ax
     ret
 
-; Finds the joystick on game port 201h. Samples the port 0C80h times to see which axis-line pair
-; toggles (masks byte_27E6 / byte_27E7), sets byte_27E4 (bit shift for ReadJoystickTimes; FFh
-; means no joystick) and calibrates the X and Y limit words (DATA:27DCh..27E2h, 27DEh, 27E0h) from
-; ReadJoystickTimes readings. Up to three attempts (byte_27E5). Interrupts are disabled while
-; sampling and enabled at return. Out: byte_27E4 and the limit words.
+; Finds and calibrates a joystick on game port 201h (once, from ProgramEntry). Up to three
+; attempts (JoyCalibrateTries). Each attempt samples the port 0C80h times without firing it: an
+; axis pair whose bits are ever 1 counts as absent (A = bits 0-1, B = bits 2-3). JoystickShift =
+; JoyShiftA when A is quiet, else JoyShiftB when B is quiet, else FFh. Then one ReadJoystickTimes
+; (timeout 320h) must give centre counts X0, Y0 in 1..31Fh. Limits: JoyLeftLimit = X0 - X0/4,
+; JoyRightLimit = X0 + X0/2, JoyUpLimit = Y0 - Y0/4, JoyDownLimit = Y0 + Y0/4 (quirk: the
+; right limit is 1.5 X0 but the down limit 1.25 Y0); JoystickTimeout = 2 * max(right, down).
+; A failed attempt swaps JoyShiftA/JoyShiftB (so A, B, A are tried); three failures leave
+; JoystickShift = FFh (no joystick: PollInputState then uses the keyboard only).
+; Out: JoystickShift, the four limits, JoystickTimeout. Interrupts off while sampling; STI at
+; return. ReadJoystickTimes here also does `sbb` on InputFire/InputLook (stale until the first
+; PollInputState clears them; no reader in between).
 CalibrateJoystick:
     mov ax, seg DATA
     mov ds, ax
-    mov byte ptr byte_27E5, 3
+    mov byte ptr JoyCalibrateTries, 3
 loc_0CC6:
-    mov byte ptr byte_27D9, 0
-    mov word ptr word_27DA, 320h
+    mov byte ptr JoystickInhibit, 0
+    mov word ptr JoystickTimeout, 320h
     mov dx, 201h
     mov cx, 0C80h
     mov ah, 3
@@ -2053,13 +2132,13 @@ loc_0CE9:
     mov al, 0FFh
     test ah, 2
     je loc_0CF5
-    mov al, byte ptr byte_27E7
+    mov al, byte ptr JoyShiftB
 loc_0CF5:
     test ah, 1
     je loc_0CFD
-    mov al, byte ptr byte_27E6
+    mov al, byte ptr JoyShiftA
 loc_0CFD:
-    mov byte ptr byte_27E4, al
+    mov byte ptr JoystickShift, al
     call ReadJoystickTimes
     jb loc_0D51
     cmp ax, 320h
@@ -2075,51 +2154,56 @@ loc_0CFD:
     shr ax, cl
     sub ax, bp
     neg ax
-    mov word ptr word_27DC, ax
+    mov word ptr JoyLeftLimit, ax
     mov ax, bp
     shr ax, 1
     add ax, bp
-    mov word ptr word_27E2, ax
+    mov word ptr JoyRightLimit, ax
     mov bp, bx
     shr bx, cl
     sub bx, bp
     neg bx
-    mov word ptr word_27DE, bx
+    mov word ptr JoyUpLimit, bx
     mov bx, bp
     shr bx, cl
     add bx, bp
-    mov word ptr word_27E0, bx
+    mov word ptr JoyDownLimit, bx
     cmp ax, bx
     jae loc_0D4A
     mov ax, bx
 loc_0D4A:
     shl ax, 1
-    mov word ptr word_27DA, ax
+    mov word ptr JoystickTimeout, ax
     jmp short loc_0D69
 loc_0D51:
-    dec byte ptr byte_27E5
+    dec byte ptr JoyCalibrateTries
     je loc_0D64
-    mov al, byte ptr byte_27E6
-    xchg byte ptr byte_27E7, al
-    mov byte ptr byte_27E6, al
+    mov al, byte ptr JoyShiftA
+    xchg byte ptr JoyShiftB, al
+    mov byte ptr JoyShiftA, al
     jmp near ptr loc_0CC6
 loc_0D64:
-    mov byte ptr byte_27E4, 0FFh
+    mov byte ptr JoystickShift, 0FFh
 loc_0D69:
     sti
     ret
 
-; Reads the joystick timing on port 201h: fires the one-shot and counts how long the X and Y
-; lines stay high, up to the count word at DATA:27DAh. In: byte_27E4 = bit shift (FFh = none),
-; byte_27D9 = 0. Out: CF=0 with AX = X count and BX = Y count; CF=1 when there is no joystick,
-; the port is busy, or the lines do not start low. Updates the button bytes byte_27E8/27E9
-; from the port bits. Interrupt flag is restored (PUSHF/POPF); CF is the result.
+; Reads one joystick: buttons, then the X and Y one-shot times on port 201h.
+; In: JoystickShift (0 = joystick A, 2 = joystick B, bit 7 set = none), JoystickInhibit (must
+;   be 0; no code sets it nonzero), JoystickTimeout (loop limit).
+; Out: CF = 1 when there is no joystick, JoystickInhibit is set, or the selected axis bits are
+;   not both low before the trigger (nothing else changed). Otherwise CF = 0, AX = X count,
+;   BX = Y count: loop iterations each line stayed high after the trigger, up to JoystickTimeout
+;   (a line still high at the limit gives the limit; units are CPU-speed dependent, the
+;   calibration makes the limits relative). Buttons: button 1 -> InputFire, button 2 ->
+;   InputLook, by `sbb byte, 0` (FFh when pressed, given a cleared byte).
+; Notes: interrupts are off during the timing loop; PUSHF/POPF restore IF.
 ReadJoystickTimes:
     pushf
-    mov cl, byte ptr byte_27E4
+    mov cl, byte ptr JoystickShift
     or cl, cl
     js loc_0DBE
-    cmp byte ptr ds:byte_27D9, 0
+    cmp byte ptr ds:JoystickInhibit, 0
     jne loc_0DBE
     mov dx, 201h
     in al, dx
@@ -2135,10 +2219,10 @@ ReadJoystickTimes:
     xor di, di
     xor bx, bx
     shr al, 1
-    sbb byte ptr ds:byte_27E8, bh
+    sbb byte ptr ds:InputFire, bh
     shr al, 1
-    sbb byte ptr ds:byte_27E9, bh
-    mov si, word ptr word_27DA
+    sbb byte ptr ds:InputLook, bh
+    mov si, word ptr JoystickTimeout
     cli
     out dx, al
 loc_0DA7:
@@ -2162,13 +2246,30 @@ loc_0DBE:
     stc
     ret
 
-; Per-frame input poll. Reads the joystick through ReadJoystickTimes and the key-derived flag
-; bytes (groups at byte_2804..byte_2870) into the direction and button bytes byte_27E8..27ED and
-; byte_27EA..27ED. With byte_2879 nonzero it first decodes the next run-length entry of the input
-; log at DATA:003Fh (cursor word_287A); byte_2879 = 1 then stops. Otherwise live sampling
-; continues and a (value, count) entry is appended to that log while word_287A < 7FCh (the log
-; is seeded by the first 800h bytes of KEYB.SQZ, see ProgramEntry). Out: the bytes above and
-; word_287A. All registers preserved.
+; Samples the six logical inputs (InputLeft, InputRight, InputUp, InputDown, InputFire,
+; InputLook) and records or replays them through InputLog. One call = one "poll"; the callers
+; are UpdatePlayer (once per gameplay frame), ShowWorldMapScrollIn (once per map frame),
+; RunGameOverScreen (once per frame), WaitForButtonPressRelease (busy loop), ShowCreditsTimed.
+; Playback (DemoPlayback = 1): any byte received from the keyboard since the last clear
+;   (LastScanCode != 0) sets EndSignal = 1. Entry k of InputLog is (value, count): the value is
+;   used for count + 1 polls (DemoInputValue/DemoRepeatCount hold the current entry). A new entry
+;   is read when the cursor is 0 or the repeat count is 0; reading the word 55AAh sets
+;   EndSignal = 1 and its value AAh (right, down, look) is still applied for that poll. Bits:
+;   0 left, 1 right, 2 up, 3 down, 4 fire, 5 look; bits 6-7 ignored. Played inputs are 0/1.
+; Live (DemoPlayback = 0): all six cleared, joystick (ReadJoystickTimes: X <= JoyLeftLimit
+;   left, else X >= JoyRightLimit right; Y <= JoyUpLimit up, else Y >= JoyDownLimit down;
+;   unsigned), then ORed with KeyDownTable groups (FFh while down): left = Left/KP4, L, Sc2B,
+;   Sc7A; right = Right/KP6, Semicolon, PadPlus, Sc79; up = Up/KP8, Q, Sc29, Sc7C; down =
+;   Down/KP2, A, PadMinus, Sc7B; fire = Enter, Space, F11, Sc74; look = Pad5. Then, while
+;   InputLogCursor < 7FCh, the bit-0s are packed as above and recorded: at cursor 0 the current
+;   CurrentLevel goes to DemoStartLevel and a new entry is started; otherwise an equal value
+;   increments the previous entry's count unless it is FFh, else a new entry (count 0) starts.
+;   At 7FCh recording stops (InputLog 003Fh..083Ah holds at most 1022 entries; 083Bh-083Ch keep
+;   the 55AAh fill of RunFrontEnd's exit path, so a full log ends with the marker).
+; [si+InputLog-2] and [si+InputLog-1] below are the previous entry's value and count (the
+;   original encodes them as disp16 003Dh/003Eh, which an earlier source spelled with the labels).
+; Out: the six inputs, InputLogCursor, DemoInputValue, DemoRepeatCount, InputLog, EndSignal.
+;   All registers preserved.
 PollInputState:
     push ax
     push bx
@@ -2181,154 +2282,154 @@ PollInputState:
     push bp
     mov ax, seg DATA
     mov ds, ax
-    cmp byte ptr ds:byte_2879, 0
+    cmp byte ptr ds:DemoPlayback, 0
     je loc_0E51
     cmp byte ptr ds:LastScanCode, 0
     je loc_0DE2
     mov byte ptr EndSignal, 1
 loc_0DE2:
-    mov si, word ptr word_287A
+    mov si, word ptr InputLogCursor
     or si, si
     je loc_0DF1
-    cmp byte ptr ds:byte_287D, 0
+    cmp byte ptr ds:DemoRepeatCount, 0
     jne loc_0E0E
 loc_0DF1:
-    mov ax, word ptr [si+word_003F]
+    mov ax, word ptr [si+InputLog]
     inc si
     inc si
     cmp ax, 55AAh
     jne loc_0E01
     mov byte ptr EndSignal, 1
 loc_0E01:
-    mov word ptr word_287A, si
-    mov byte ptr byte_287C, al
-    mov byte ptr byte_287D, ah
+    mov word ptr InputLogCursor, si
+    mov byte ptr DemoInputValue, al
+    mov byte ptr DemoRepeatCount, ah
     jmp short loc_0E15
 loc_0E0E:
-    dec byte ptr byte_287D
-    mov al, byte ptr byte_287C
+    dec byte ptr DemoRepeatCount
+    mov al, byte ptr DemoInputValue
 loc_0E15:
     xor ah, ah
     shr al, 1
     rcl ah, 1
-    mov byte ptr byte_27ED, ah
+    mov byte ptr InputLeft, ah
     xor ah, ah
     shr al, 1
     rcl ah, 1
-    mov byte ptr byte_27EC, ah
+    mov byte ptr InputRight, ah
     xor ah, ah
     shr al, 1
     rcl ah, 1
-    mov byte ptr byte_27EA, ah
+    mov byte ptr InputUp, ah
     xor ah, ah
     shr al, 1
     rcl ah, 1
-    mov byte ptr byte_27EB, ah
+    mov byte ptr InputDown, ah
     xor ah, ah
     shr al, 1
     rcl ah, 1
-    mov byte ptr byte_27E8, ah
+    mov byte ptr InputFire, ah
     xor ah, ah
     shr al, 1
     rcl ah, 1
-    mov byte ptr byte_27E9, ah
+    mov byte ptr InputLook, ah
 loc_0E51:
-    cmp byte ptr ds:byte_2879, 1
+    cmp byte ptr ds:DemoPlayback, 1
     jne loc_0E5B
     jmp near ptr loc_0F75
 loc_0E5B:
     xor ax, ax
-    mov byte ptr byte_27EA, al
-    mov byte ptr byte_27EB, al
-    mov byte ptr byte_27EC, al
-    mov byte ptr byte_27ED, al
-    mov byte ptr byte_27E8, al
-    mov byte ptr byte_27E9, al
+    mov byte ptr InputUp, al
+    mov byte ptr InputDown, al
+    mov byte ptr InputRight, al
+    mov byte ptr InputLeft, al
+    mov byte ptr InputFire, al
+    mov byte ptr InputLook, al
     call ReadJoystickTimes
     jb loc_0EA4
-    cmp ax, word ptr word_27DC
+    cmp ax, word ptr JoyLeftLimit
     ja loc_0E81
-    mov byte ptr byte_27ED, 0FFh
+    mov byte ptr InputLeft, 0FFh
     jmp short loc_0E8C
 loc_0E81:
-    cmp ax, word ptr word_27E2
+    cmp ax, word ptr JoyRightLimit
     jb loc_0E8C
-    mov byte ptr byte_27EC, 0FFh
+    mov byte ptr InputRight, 0FFh
 loc_0E8C:
-    cmp bx, word ptr word_27DE
+    cmp bx, word ptr JoyUpLimit
     ja loc_0E99
-    mov byte ptr byte_27EA, 0FFh
+    mov byte ptr InputUp, 0FFh
     jmp short loc_0EA4
 loc_0E99:
-    cmp bx, word ptr word_27E0
+    cmp bx, word ptr JoyDownLimit
     jb loc_0EA4
-    mov byte ptr byte_27EB, 0FFh
+    mov byte ptr InputDown, 0FFh
 loc_0EA4:
-    mov al, byte ptr byte_283C
-    or al, byte ptr byte_2870
-    or al, byte ptr byte_281D
-    or al, byte ptr byte_2804
-    or byte ptr byte_27EA, al
-    mov al, byte ptr byte_2844
-    or al, byte ptr byte_286F
-    or al, byte ptr ds:byte_283E
-    or al, byte ptr byte_2812
-    or byte ptr byte_27EB, al
-    mov al, byte ptr byte_2841
-    or al, byte ptr byte_286D
-    or al, byte ptr byte_2842
-    or al, byte ptr byte_281B
-    or byte ptr byte_27EC, al
-    mov al, byte ptr byte_283F
-    or al, byte ptr byte_286E
-    or al, byte ptr byte_281F
-    or al, byte ptr byte_281A
-    or byte ptr byte_27ED, al
-    mov al, byte ptr byte_2810
-    or al, byte ptr byte_282D
-    or al, byte ptr byte_2868
-    or al, byte ptr byte_284B
-    or byte ptr byte_27E8, al
-    mov al, byte ptr byte_2840
-    or byte ptr byte_27E9, al
-    mov si, word ptr word_287A
+    mov al, byte ptr KeyDownUp
+    or al, byte ptr KeyDownSc7C
+    or al, byte ptr KeyDownSc29
+    or al, byte ptr KeyDownQ
+    or byte ptr InputUp, al
+    mov al, byte ptr KeyDownDown
+    or al, byte ptr KeyDownSc7B
+    or al, byte ptr ds:KeyDownPadMinus
+    or al, byte ptr KeyDownA
+    or byte ptr InputDown, al
+    mov al, byte ptr KeyDownRight
+    or al, byte ptr KeyDownSc79
+    or al, byte ptr KeyDownPadPlus
+    or al, byte ptr KeyDownSemicolon
+    or byte ptr InputRight, al
+    mov al, byte ptr KeyDownLeft
+    or al, byte ptr KeyDownSc7A
+    or al, byte ptr KeyDownSc2B
+    or al, byte ptr KeyDownL
+    or byte ptr InputLeft, al
+    mov al, byte ptr KeyDownEnter
+    or al, byte ptr KeyDownSpace
+    or al, byte ptr KeyDownSc74
+    or al, byte ptr KeyDownF11
+    or byte ptr InputFire, al
+    mov al, byte ptr KeyDownPad5
+    or byte ptr InputLook, al
+    mov si, word ptr InputLogCursor
     cmp si, 7FCh
     jae loc_0F75
     xor al, al
-    mov ah, byte ptr byte_27E9
+    mov ah, byte ptr InputLook
     shr ah, 1
     rcl al, 1
-    mov ah, byte ptr byte_27E8
+    mov ah, byte ptr InputFire
     shr ah, 1
     rcl al, 1
-    mov ah, byte ptr byte_27EB
+    mov ah, byte ptr InputDown
     shr ah, 1
     rcl al, 1
-    mov ah, byte ptr byte_27EA
+    mov ah, byte ptr InputUp
     shr ah, 1
     rcl al, 1
-    mov ah, byte ptr byte_27EC
+    mov ah, byte ptr InputRight
     shr ah, 1
     rcl al, 1
-    mov ah, byte ptr byte_27ED
+    mov ah, byte ptr InputLeft
     shr ah, 1
     rcl al, 1
     or si, si
     jne loc_0F54
     mov ah, byte ptr CurrentLevel
-    mov byte ptr ds:byte_083E, ah
+    mov byte ptr ds:DemoStartLevel, ah
     jmp short loc_0F67
 loc_0F54:
-    cmp byte ptr [si+word_003D], al
+    cmp byte ptr [si+InputLog-2], al
     jne loc_0F67
-    cmp byte ptr [si+byte_003E], 0FFh
+    cmp byte ptr [si+InputLog-1], 0FFh
     je loc_0F67
-    inc byte ptr [si+byte_003E]
+    inc byte ptr [si+InputLog-1]
     jmp short loc_0F75
 loc_0F67:
-    mov byte ptr [si+word_003F], al
-    mov byte ptr [si+byte_0040], 0
-    add word ptr word_287A, 2
+    mov byte ptr [si+InputLog], al
+    mov byte ptr [si+InputLogCounts], 0
+    add word ptr InputLogCursor, 2
 loc_0F75:
     pop bp
     pop es
@@ -2342,10 +2443,10 @@ loc_0F75:
     ret
 
 ; Reads the whole file named at DS:DX into the heap at NextFreeSegment (one INT 21h read of up to
-; FFFEh bytes), closes it and advances NextFreeSegment by bytes/16 + 1. Sets byte_2878 = 1 while it
+; FFFEh bytes), closes it and advances NextFreeSegment by bytes/16 + 1. Sets RawLoadInProgress = 1 while it
 ; runs. In: DS:DX = ASCIIZ name in DATA. Out: AX = segment of the data (the old NextFreeSegment).
-; Open failure: loc_1012 shows the swap message with the name, waits for RETURN (sub_105F) and
-; retries (byte_2878 = 1 retries this routine). Read failure: fatal read error (loc_0FFF), halt.
+; Open failure: ReportOpenError shows the swap message with the name, waits for RETURN (WaitRetryPrompt) and
+; retries (RawLoadInProgress = 1 retries this routine). Read failure: fatal read error (ReportReadError), halt.
 ; Notes: the MOV BX,BX before the close is a no-op.
 LoadRawFile:
     mov ax, seg DATA
@@ -2379,10 +2480,10 @@ loc_0F93:
     ret
 
 ; INT 24h handler (vector set in ProgramEntry at ds:90h/92h). Never returns to DOS: sets text
-; mode, prints "FATAL: Disk missing !" (DATA:0864h) with INT 21h AH=09h, then halts in loc_104F,
+; mode, prints "FATAL: Disk missing !" (DATA:0864h) with INT 21h AH=09h, then halts in HaltWithMessage,
 ; which prints "PRESS ESC TO RESET & DEBUG." and spins with interrupts on. ESC is handled by
-; KeyboardIsr. Other entries reuse the halt: loc_0FD9 (DATA:087Ah, squeezed file error), loc_0FEC
-; (DATA:0896h, XMS error), loc_0FFF (DATA:08C7h, read error), loc_06D5 (DATA:0840h, memory).
+; KeyboardIsr. Other entries reuse the halt: ReportSqzError (DATA:087Ah, squeezed file error), ReportXmsError
+; (DATA:0896h, XMS error), ReportReadError (DATA:08C7h, read error), loc_06D5 (DATA:0840h, memory).
 ; Notes: the program does not restore this vector; DOS normally restores INT 22h-24h from the PSP
 ; at normal termination (not verified in R1).
 CriticalErrorHandler:
@@ -2477,7 +2578,7 @@ loc_105D:
     jmp short loc_105D
 
 ; Prints "Press RETURN to continue or ESC to cancel." and waits for the RETURN key.
-; In: none. Out: jumps to sub_447D when LastScanCode = 1Ch (RETURN make code); sub_447D restores
+; In: none. Out: jumps to SetLevelVideoMode when LastScanCode = 1Ch (RETURN make code); SetLevelVideoMode restores
 ;     the display and RETs to the caller (ReportOpenError), which then retries the load.
 ; Notes: Only RETURN is accepted; ESC is printed as an option but never tested here.
 ;        The wait is a busy loop on LastScanCode with interrupts enabled.
@@ -2493,14 +2594,21 @@ loc_1071:
     jne loc_1071
     jmp near ptr SetLevelVideoMode
 
-; Opens the SQZ file named at DS:DX and decompresses it into the next free segment.
-; In: DX = offset (in DATA) of the ASCIIZ file name.
-; Out: AX = segment of the decompressed data (the NextFreeSegment value on entry). DS = DATA.
-;      NextFreeSegment += paragraphs from the header. ES = SqzOutputSegment (not reset).
-; Format: first 6 bytes. B4 4C -> LzssStream; byte 1 == 10h -> LzwStream; else Huffman+RLE.
-; Errors: open -> ReportOpenError; 6-byte read -> ReportReadError; no room below cs:0006 ->
-;         "FATAL: Not enough memory" and halt.
-; Notes: The header and the file are read with the handle kept in SqzFileHandle.
+; Opens the SQZ resource named at DS:DX, allocates its decoded size at NextFreeSegment and
+; decodes it there. The first 6 bytes pick the codec (all multi-byte header fields little endian):
+;   word0 == 4CB4h (bytes B4 4C CD 21 = a DOS "exit" stub): LZSS, 17-byte header; signature
+;       9D 89 64 6C at +4; size = ((byte[14] >> 2) << 16) | word[15]; stream at +17.
+;   byte1 == 10h: LZW, 4-byte header; size = ((byte0 & 0Fh) << 16) | word[2]; stream at +4.
+;   otherwise: Huffman + run lengths; size = word0:word1 (high word first), word[4] = tree
+;       bytes, tree at +6, bit stream after it.
+; In: DX = ds offset of the ASCIIZ file name. Out: AX = segment of the decoded data (the
+;   NextFreeSegment value on entry); NextFreeSegment advanced by size/16 + 1 paragraphs. DS = DATA.
+; Notes: the size field only reserves memory; no decoder stops on it (the LZSS and LZW end
+;   codes, or end of file for Huffman, end the decode). A decoded block can therefore exceed the
+;   reservation by a few bytes; the decoders also use unallocated memory above the block as
+;   work area. Errors: open -> ReportOpenError (swap prompt, retry); read -> ReportReadError;
+;   bad LZSS signature -> ReportSqzError; heap end >= ConventionalTopSeg -> "Not enough memory".
+;   ES is not restored (SqzOutputSegment-relative, or the end of the output).
 LoadSqzFile:
     mov ax, seg DATA
     mov ds, ax
@@ -2695,7 +2803,7 @@ SqzFileHandle label word
 ; DATA: SQZ loader: file handle (cs:1204) and output segment (cs:1206)
     db 00h, 00h
 SqzOutputSegment label word
-; UNKNOWN: not yet classified as code or data
+; DATA: SqzOutputSegment: segment of the SQZ output block being written (code-segment variable)
     db 00h, 00h
 ; LZW path of LoadSqzFile (header byte 1 == 10h). Seeks to 0, reads the 4-byte header to
 ; SqzOutputSegment:000Eh, checks (byte1 & F0h) == 10h, sizes the output, and decodes.
@@ -2923,19 +3031,19 @@ XmsBytesLeftLow label word
 ; DATA: EMS/XMS copy state: dword cs:1409, words 140D/1410/1412, mode byte 140F
     db 00h, 00h
 XmsBytesLeftHigh label word
-; UNKNOWN: not yet classified as code or data
+; DATA: XmsBytesLeftHigh: high word of the 32-bit count of resource bytes not yet moved from XMS (code-segment variable)
     db 00h, 00h
 EmsNextLogicalPage label word
-; UNKNOWN: not yet classified as code or data
+; DATA: EmsNextLogicalPage: next EMS logical page to map during an EMS-sourced LZSS decode (code-segment variable)
     db 00h, 00h
 LzssSourceMode label byte
-; UNKNOWN: not yet classified as code or data
+; DATA: LzssSourceMode: 0 file, 1 conventional memory, 2 EMS, 3 XMS (code-segment variable)
     db 00h
 LzssChunkBytes label word
-; UNKNOWN: not yet classified as code or data
+; DATA: LzssChunkBytes: size of the LZSS input window in bytes (code-segment variable)
     db 00h, 00h
 LzssRefillThreshold label word
-; UNKNOWN: not yet classified as code or data
+; DATA: LzssRefillThreshold: input offset at which the window is refilled, chunk - 80h (code-segment variable)
     db 00h, 00h
 ; LZSS path of LoadSqzFile (bytes 0-1 = B4 4C). Seeks to 0 (checked), reads the 17-byte header
 ; to SqzOutputSegment:0000 (not checked), tests the signature bytes 4..7 (9Dh 89h 64h 6Ch),
@@ -3322,9 +3430,9 @@ RemapEmsPair:
     pop ax
     jmp short loc_1735
 
-; Dead fragment: a copy of the LZSS bit step that falls through to LzssNextBitWord. Reached by
-; no instruction (it follows an unconditional jump). Kept for the byte image.
-unused_16F9:
+; Dead fragment: a copy of the LZSS bit step that would fall into LzssNextBitWord. Reached by no
+; instruction (it follows an unconditional jump). Kept for the byte image.
+UnusedLzssBitStep:
     shr bp, 1
     dec dl
     je LzssNextBitWord
@@ -3402,7 +3510,7 @@ loc_1776:
 ; Exchanges IVT 08h and 09h (es:0020h..0027h) with the four words at cs:Int08SwapSlot. The first
 ; call installs SpeakerTimerIsr (08h) and KeyboardIsr (09h) and leaves the BIOS vectors in the
 ; slot; the second call (quit path in KeyboardIsr) restores the BIOS vectors. Also stores the
-; INT 03h segment in word_2381 and clears KeyDownTable (128 bytes at DATA:27F4h).
+; INT 03h segment in SavedInt03Segment and clears KeyDownTable (128 bytes at DATA:27F4h).
 ; In/Out: none. Interrupts are off during the exchange; flags are restored; DS and ES preserved.
 SwapInt08Int09Vectors:
     push ax
@@ -3416,7 +3524,7 @@ SwapInt08Int09Vectors:
     xor ax, ax
     mov es, ax
     mov ax, word ptr es:[0Eh]
-    mov word ptr word_2381, ax
+    mov word ptr SavedInt03Segment, ax
     mov si, 27Ah
     mov di, 20h
     mov cx, 4
@@ -3444,6 +3552,12 @@ loc_17A1:
     pop cx
     pop ax
     ret
+; Slow tick (every 4th timer tick: 18.2 Hz with divisor 4000h, 16.4 Hz in the AdLib
+; configuration): SlowTickCount:SlowTickCountHigh += 1 (32-bit), always. Then, with no DOS call
+; active (DosCallActive = 0), the BIOS timer duties: 0040:0040 floppy-motor countdown (motors
+; off via 3F2h at 0), 0040:006C day counter with the midnight wrap at 1800B0h (0040:0070 = 1),
+; EOI, IRET. With a DOS call active it chains to the BIOS INT 08h vector in Int08SwapSlot
+; instead, which performs those duties. The game itself never reads the BIOS counter.
 loc_17C0:
     push ax
     push ds
@@ -3451,8 +3565,8 @@ loc_17C0:
     push dx
     mov ax, seg DATA
     mov ds, ax
-    add word ptr word_27F0, 1
-    adc word ptr word_27F2, 0
+    add word ptr SlowTickCount, 1
+    adc word ptr SlowTickCountHigh, 0
     cmp byte ptr ds:DosCallActive, 0
     jne loc_181A
     mov ax, 40h
@@ -3493,13 +3607,20 @@ loc_181A:
     pop ax
     jmp dword ptr cs:Int08SwapSlot
 
-; INT 09h keyboard handler (installed by SwapInt08Int09Vectors). Reads port 60h into
-; LastScanCode, acknowledges the keyboard (port 61h bit 7 pulse), sets KeyDownTable[code & 7Fh]
-; to FFh on make and 00h on break, sends EOI, IRET. F3 (3Dh) toggles cvar_1D6E bit 0 (sound on);
-; ESC (01h) with DATA:2877 = 0 runs the quit: SwapInt08Int09Vectors (restore), EMS free
-; (INT 67h AH=45h, EmsHandle), XMS free (AH=0Ah), text mode, the credit line at DATA:094Ah,
-; a wait on PIT ch0, zeroing of cs:0000..1937h and about 350 KB above the code, PIC unmask, and
-; INT 21h AH=4Ch from interrupt context.
+; INT 09h handler (installed by SwapInt08Int09Vectors). Every byte read from port 60h is
+; stored in LastScanCode and, after the F3/ESC handling, sets KeyDownTable[byte & 7Fh] to FFh
+; when bit 7 is clear (make) and to 00h when it is set (break). Prefix and status bytes are not
+; filtered: E0h clears entry 60h, E1h clears 61h, FAh (ACK) clears 7Ah; an E0-prefixed key
+; (grey arrows, keypad Enter, right Ctrl/Alt) therefore shares the entry of its unprefixed key.
+; Typematic repeats are more make codes (F3, ESC and the screens that read LastScanCode see each).
+; F3 make (3Dh): SoundState bit 0 (sound on) toggles; with a Sound Blaster, turning on calls
+; StartSbBlock; without SB or AdLib the speaker gate (port 61h bits 0-1) follows the bit.
+; ESC make (01h) with DosCallActive = 0: the quit, never returning: stop SB DMA (waits for the
+; block to end), restore the SB IRQ vector, free EMS (3 tries) and XMS, text mode, print
+; "100% MACHINE LANGUAGE by ERIC ZMIRO 1992" (DATA:094Ah), a short wait on PIT ch0, text
+; mode again (clears it), restore INT 08h/09h, speaker off, zero cs:0000..1937h and 350 KB from
+; cs:1976h up, unmask the PIC, INT 21h AH=4Ch (exit code 0) from interrupt context. During a DOS
+; call ESC is only recorded in the table (not queued).
 ; Notes: the code after that INT 21h (out 64h,0FEh and a far jump to F000:FFF0) is unreachable.
 KeyboardIsr:
     push ds
@@ -3690,12 +3811,12 @@ loc_19B0:
     pop ds
     iret
 
-; Unused: no caller. Copy-protection check for the original disk. Compares the first byte of the
-; INT 03h handler with 0CDh (INT opcode, debugger test), probes disk sectors through
-; UnusedProtectionDiskProbe and on failure shows the "run with the original disk" text (DATA:2387h)
-; or resets the machine (out 64h,0FEh; far jump F000:FFF0). Erases itself with
-; UnusedWipeProtectionCode. Stores the INT 03h vector in cs:1AFBh (used as the far-call slot by
-; UnusedProtectionDiskIo).
+; Unused: no caller. Copy-protection check for the original floppy: tests the first byte of the INT 03h
+; handler against 0CDh (debugger test), probes disk sectors through UnusedProtectionDiskProbe and on
+; failure shows the "run with the original disk" text (DATA:2387h) or resets the machine
+; (out 64h,0FEh; far jump F000:FFF0). It erases itself with UnusedWipeProtectionCode.
+; It patches its own code: the INT 03h vector is stored into the operand of the far call at
+; cs:1AFAh (UnusedProtectionDiskIo). Nothing in the shipped game reaches it; no gameplay effect.
 UnusedProtectionCheck:
     push ax
     push bx
@@ -3739,12 +3860,12 @@ loc_1A1F:
     mov ax, seg DATA
     mov ds, ax
     mov es, ax
-    mov byte ptr byte_23CD, 0
+    mov byte ptr ProtectionDrive, 0
     call UnusedProtectionDiskProbe
     jae loc_1A95
     call UnusedProtectionDiskProbe
     jae loc_1A95
-    xor byte ptr byte_23CD, 1
+    xor byte ptr ProtectionDrive, 1
     call UnusedProtectionDiskProbe
     jae loc_1A95
     call UnusedProtectionDiskProbe
@@ -3770,23 +3891,23 @@ loc_1A1F:
     mov ah, 9
     int 21h
     mov ah, 0Eh
-    mov al, byte ptr byte_27D1
+    mov al, byte ptr ProtectionBestStage
     add al, 30h
     int 10h
     mov al, 2Dh
     int 10h
-    mov dx, word ptr word_27D2
+    mov dx, word ptr ProtectionBestDetail
     call UnusedPrintHexWord
     jmp near ptr HaltWithMessage
 loc_1A95:
     call UnusedWipeProtectionCode
-    cmp byte ptr ds:byte_27D4, 1
+    cmp byte ptr ds:ProtectionMediaFlag, 1
     je loc_1AAC
     mov ah, 19h
     int 21h
     cmp al, 3
     jb loc_1AAC
-    mov byte ptr byte_27D4, 1
+    mov byte ptr ProtectionMediaFlag, 1
 loc_1AAC:
     pop ax
     and al, 0FCh
@@ -3854,36 +3975,36 @@ loc_1AF9:
 
 ; Unused: reached only from UnusedProtectionCheck. Reads sectors through UnusedProtectionDiskIo
 ; at several cylinder/head positions, checks the words 4C42h and 3255h in the read buffer
-; (DATA:23CEh, 23D0h) and records the outcome in byte_27CE, byte_27D1 and word_27D2.
+; (DATA:23CEh, 23D0h) and records the outcome in ProtectionProbeStage, ProtectionBestStage and ProtectionBestDetail.
 ; Out: CF=0 when the signature matches, else CF=1. Clobbers AX, BX, CX, DX, DI.
 UnusedProtectionDiskProbe:
-    mov dl, byte ptr byte_23CD
+    mov dl, byte ptr ProtectionDrive
     xor ah, ah
     call UnusedProtectionDiskIo
     mov ax, 201h
     mov bx, 23CEh
     mov cx, 2
-    mov dl, byte ptr byte_23CD
+    mov dl, byte ptr ProtectionDrive
     mov dh, 0
-    mov byte ptr byte_27CE, 1
+    mov byte ptr ProtectionProbeStage, 1
     call UnusedProtectionDiskIo
     jb loc_1B82
-    mov byte ptr byte_27D4, 0
+    mov byte ptr ProtectionMediaFlag, 0
     mov ax, 2701h
     cmp byte ptr [bx], 0F9h
     jne loc_1B3A
-    mov byte ptr byte_27D4, 1
+    mov byte ptr ProtectionMediaFlag, 1
     mov ax, 4F00h
 loc_1B3A:
-    mov byte ptr byte_23CC, ah
-    mov byte ptr byte_23CB, al
-    mov byte ptr byte_27CE, 2
+    mov byte ptr ProtectionCylinder, ah
+    mov byte ptr ProtectionHead, al
+    mov byte ptr ProtectionProbeStage, 2
     mov cl, 1
 loc_1B48:
     mov ax, 201h
     mov bx, 23CEh
-    mov ch, byte ptr byte_23CC
-    mov dh, byte ptr byte_23CB
+    mov ch, byte ptr ProtectionCylinder
+    mov dh, byte ptr ProtectionHead
     call UnusedProtectionDiskIo
     jb loc_1B82
     inc cl
@@ -3891,36 +4012,36 @@ loc_1B48:
     jbe loc_1B48
     mov ax, 201h
     mov cl, 0F7h
-    mov dl, byte ptr byte_23CD
+    mov dl, byte ptr ProtectionDrive
     call UnusedProtectionDiskIo
-    mov byte ptr byte_27CE, 3
+    mov byte ptr ProtectionProbeStage, 3
     jae loc_1B82
-    mov byte ptr byte_27CE, 4
-    mov word ptr word_27CF, ax
+    mov byte ptr ProtectionProbeStage, 4
+    mov word ptr ProtectionProbeDetail, ax
     cmp ah, 10h
     je loc_1B96
 loc_1B82:
-    mov al, byte ptr byte_27CE
-    cmp byte ptr byte_27D1, al
+    mov al, byte ptr ProtectionProbeStage
+    cmp byte ptr ProtectionBestStage, al
     jae loc_1B94
-    mov byte ptr byte_27D1, al
-    mov ax, word ptr word_27CF
-    mov word ptr word_27D2, ax
+    mov byte ptr ProtectionBestStage, al
+    mov ax, word ptr ProtectionProbeDetail
+    mov word ptr ProtectionBestDetail, ax
 loc_1B94:
     stc
     ret
 loc_1B96:
-    mov byte ptr byte_27CE, 5
-    mov ax, word ptr word_23CE
-    mov word ptr word_27CF, ax
+    mov byte ptr ProtectionProbeStage, 5
+    mov ax, word ptr ProtectionSigWord0
+    mov word ptr ProtectionProbeDetail, ax
     cmp ax, 4C42h
     jne loc_1B82
-    mov byte ptr byte_27CE, 6
-    mov ax, word ptr word_23D0
-    mov word ptr word_27CF, ax
+    mov byte ptr ProtectionProbeStage, 6
+    mov ax, word ptr ProtectionSigWord1
+    mov word ptr ProtectionProbeDetail, ax
     cmp ax, 3255h
     jne loc_1B82
-    mov byte ptr byte_27CE, 9
+    mov byte ptr ProtectionProbeStage, 9
     mov di, 25CDh
     mov al, byte ptr [di]
     xor bx, bx
@@ -3929,7 +4050,7 @@ loc_1BC2:
     cmp byte ptr [bx+di], al
     je loc_1BC2
     not bx
-    mov word ptr word_27CF, bx
+    mov word ptr ProtectionProbeDetail, bx
     cmp bx, 0A8h
     jb loc_1B82
     clc
@@ -4016,17 +4137,23 @@ loc_1C54:
     pop ds
     ret
 
-; Waits until TimerTickCount has advanced by 3 or more since word_27EE, then stores the
-; new count in word_27EE. Called from sub_44FB (MODULE2).
-; In: none. Out: word_27EE = TimerTickCount; byte_6BE7 incremented when the advance was exactly 3.
-; Notes: busy-wait with no timeout. The advance is |word_27EE - TimerTickCount| (16-bit).
-;        Only an advance of exactly 3 increments byte_6BE7; larger advances do not.
+; The gameplay frame limiter (only caller: PresentFrame). Spins until TimerTickCount is 3 or
+; more ticks away from LastFrameTick, then stores the counter in LastFrameTick.
+; In: LastFrameTick. Out: LastFrameTick = TimerTickCount (second read); FrameKeptPace = 1 when the
+;   advance was exactly 3, else 0.
+; Notes: the deadline counts tick edges. Work that ends after the 3rd but before the 4th edge
+;   still advances LastFrameTick by exactly 3, so the 3-tick grid is kept; an advance >= 4
+;   moves the grid to the current tick and the lost ticks are never caught up (no frame skip,
+;   no extra simulation step). The advance is |LastFrameTick - TimerTickCount| in 16 bits
+;   (neg folds the sign), so only gaps within +-2 of a multiple of 65536 ticks wait again.
+;   quirk: an interrupt between the compare and the store slips the grid by one tick while
+;   FrameKeptPace says 1. No timeout.
 WaitSoundTicks:
     mov ax, seg DATA
     mov ds, ax
-    mov byte ptr byte_6BE7, 0
+    mov byte ptr FrameKeptPace, 0
 loc_1C6F:
-    mov ax, word ptr word_27EE
+    mov ax, word ptr LastFrameTick
     sub ax, word ptr cs:TimerTickCount
     jns loc_1C7B
     neg ax
@@ -4034,10 +4161,10 @@ loc_1C7B:
     cmp ax, 3
     jb loc_1C6F
     ja loc_1C86
-    inc byte ptr byte_6BE7
+    inc byte ptr FrameKeptPace
 loc_1C86:
     mov ax, word ptr cs:TimerTickCount
-    mov word ptr word_27EE, ax
+    mov word ptr LastFrameTick, ax
     ret
 
 ; Writes AL to the DSP write port (SbWritePort), busy-waiting while bit 7 is set.
@@ -4063,8 +4190,8 @@ loc_1C97:
 ; In: AL = byte. Out: CF=0 written; CF=1 on timeout. Preserves AX, BX, CX, DX.
 ; Notes: on timeout the routine unhooks the probe ISRs if hooked (ToggleIrqProbeHooks),
 ;        restores the PIC mask from PicMaskSaved, sets text mode 03h, prints the message at
-;        ds:0973h ("Sound Blaster does not work correctly."), then calls sub_105F (message at
-;        91Dh, waits for scan code 1Ch, then jumps to sub_447D). CF=1 is therefore not a
+;        ds:0973h ("Sound Blaster does not work correctly."), then calls WaitRetryPrompt (message at
+;        91Dh, waits for scan code 1Ch, then jumps to SetLevelVideoMode). CF=1 is therefore not a
 ;        clean failure return.
 DspWriteChecked:
     push ax
@@ -4203,23 +4330,33 @@ loc_1D63:
 loc_1D65:
     stc
     ret
+; TimerTickCount (word, wraps): incremented by every timer tick (loc_07AD): 72.83 Hz with PIT
+; divisor 4000h, 65.65 Hz in the AdLib sample configuration. Only reader: WaitSoundTicks.
+; SampleTickDivider (word, 0..7Fh): SampleTimerIsr's interrupt counter; when it wraps to 0 the
+; interrupt is a tick instead of a sample (AdLib only).
+; SlowTickDivider (byte, 0..3): loc_07AD's divider; when it wraps to 0 the tick is also a slow
+; tick (loc_17C0, SlowTickCount). Never reset after start-up.
+; AdLibEnabled, SbDetected: device flags set once by InitSoundDevices (at most one is 1).
+; SoundState: bit 0 = sound on (SB/AdLib set-up sets it, F3 toggles it), bit 1 = module ready
+; and output started (ActivateResourceSlot clears it before a load, sets it in its tail).
+; SbIrqHandler mixes only when both bits are set.
 TimerTickCount label word
 ; DATA: timer/sound counters and flags
     db 00h, 00h
-cvar_1D69 label word
-; UNKNOWN: not yet classified as code or data
+SampleTickDivider label word
+; DATA: SampleTimerIsr divider word, 0..7Fh (AdLib configuration only)
     db 00h, 00h
-cvar_1D6B label byte
-; UNKNOWN: not yet classified as code or data
+SlowTickDivider label byte
+; DATA: tick divider byte, 0..3: every 4th timer tick is a slow tick (loc_17C0)
     db 00h
 AdLibEnabled label byte
-; UNKNOWN: not yet classified as code or data
+; DATA: AdLibEnabled flag byte: 1 = AdLib sample output selected (InitSoundDevices)
     db 00h
 SbDetected label byte
-; UNKNOWN: not yet classified as code or data
+; DATA: SbDetected flag byte: 1 = Sound Blaster selected (InitSoundDevices)
     db 00h
 SoundState label byte
-; UNKNOWN: not yet classified as code or data
+; DATA: SoundState bits: 01h sound on (F3), 02h module ready / output started
     db 00h
 
 ; Finds a Sound Blaster and prepares 8-bit DMA playback. Steps:
@@ -4289,7 +4426,7 @@ DetectSbNextBase:
 DetectSbFail:
 ; quirk: CF=1 return leaves SoundState bit 0 clear and the PIC mask restored (PicMaskSaved).
 ; quirk: the probe hooks are removed on the normal paths; a DspWriteChecked timeout does its
-; quirk: own unhook and then calls sub_105F, so the caller sees CF=1 only when the DSP never
+; quirk: own unhook and then calls WaitRetryPrompt, so the caller sees CF=1 only when the DSP never
 ; quirk: answered.
     mov al, byte ptr PicMaskSaved
     out 21h, al
@@ -4827,7 +4964,7 @@ loc_21B5:
     shl bx, 1
     shl bx, 1
     shl bx, 1
-    les si, dword ptr [bx+word_0BDA]
+    les si, dword ptr [bx+InstrumentSampleOffset]
     add si, ax
     mov bx, dx
     add bx, 12C1h
@@ -4864,10 +5001,10 @@ MixChannelWrap:
     shl bx, 1
     shl bx, 1
     shl bx, 1
-    mov ax, word ptr [bx+word_0BD8]
+    mov ax, word ptr [bx+InstrumentLoopLength]
     cmp ax, 2
     jbe MixChannelOneShotFade
-    mov si, word ptr [bx+word_0BD6]
+    mov si, word ptr [bx+InstrumentLoopStart]
     add ax, si
     mov word ptr [bx+ChannelEnd], ax
     mov bx, word ptr MixSavedVolumeRow
@@ -4900,14 +5037,14 @@ MixChannelStore:
     shl bx, 1
     shl bx, 1
     shl bx, 1
-    sub si, word ptr [bx+word_0BDA]
+    sub si, word ptr [bx+InstrumentSampleOffset]
     cmp word ptr [di+ChannelEnd], si
     ja loc_2277
     mov si, 0FFFFh
-    mov ax, word ptr [bx+word_0BD8]
+    mov ax, word ptr [bx+InstrumentLoopLength]
     cmp ax, 2
     jbe loc_2277
-    mov si, word ptr [bx+word_0BD6]
+    mov si, word ptr [bx+InstrumentLoopStart]
     add ax, si
     mov word ptr [di+ChannelEnd], ax
 loc_2277:
@@ -5033,7 +5170,7 @@ ProcessChannelCell:
     mov word ptr [di+ChannelPos], 0
     mov cx, word ptr [bx+InstrumentTable]
     mov word ptr [di+ChannelEnd], cx
-    mov cx, word ptr [bx+word_0BD4]
+    mov cx, word ptr [bx+InstrumentVolume]
     mov word ptr [di+ChannelVolume], cx
     mov word ptr [di+ChannelPhase], 0
 loc_236D:
@@ -5121,40 +5258,48 @@ DATA segment word public 'DATA'
 ClockYear label word
 ; DATA: ClockYear: initialized state: year word, set by ReadClockYear; image 07BCh (1980)
     db 0BCh, 07h
-word_0039 label word
+SceneHeapBase label word
+; Heap mark after the permanent start-up resources (fonts, sprites, sound, foreground tiles).
+; LevelRestart, ShowEndingPicture and the intro pictures reset NextFreeSegment to it, so every
+; scene (level, picture) is loaded over the previous one. Set once by ProgramEntry.
 ; DATA: workspace: set by ProgramEntry at run time; zero initially; read by ShowIntroPicture, TryShowIntroKeyed +1
     db 00h, 00h
-word_003B label word
+ForegroundTileSegment label word
+; Segment of the FRONT.SQZ foreground graphics (128 bytes per tile graphic, indexed through
+; TileForegroundGraphic). Loaded only when OptionBits bit 1 is set (cleared by /A); the only
+; reader, DrawForegroundTile, is reached only under the same bit.
 ; DATA: workspace: set by ProgramEntry at run time; zero initially; read by DrawForegroundTile
     db 00h, 00h
-word_003D label word
-; quirk: sub_0008 stores the KEYB.SQZ segment here, then resets NextFreeSegment to that segment,
+FontSheetSegment label word
+; Segment of the decoded ALLFONTS.SQZ (font glyphs, HUD graphics, digit font, map shift source).
+; quirk: ProgramEntry stores the KEYB.SQZ segment here, then resets NextFreeSegment to that segment,
 ; so ALLFONTS.SQZ decompresses at the same segment and this word ends as the ALLFONTS segment.
 ; The later store at cs:00F8 (mov ds:[3Dh], ax) runs with DS = that segment, so it writes the
 ; segment value into ALLFONTS offset 3Dh, not into DATA. DATA:003D already holds the same value,
 ; so the DATA word is right and only ALLFONTS byte 3Dh-3Eh is overwritten. The same label is used
-; as a displacement base in PollInputState ([si+word_003D]); rename with care.
-; DATA: word_003D: segment word set by ProgramEntry (KEYB.SQZ = ALLFONTS segment); low byte
+; DATA: FontSheetSegment: segment word set by ProgramEntry (KEYB.SQZ = ALLFONTS segment); low byte
+    db 00h, 00h
+InputLog label word
+; Demo/input log: up to 1022 (value, count) byte pairs, 003Fh..083Ah; value bits 0 left,
+; 1 right, 2 up, 3 down, 4 fire, 5 look; each value lasts count + 1 polls; word 55AAh ends it.
+; 083Bh..083Eh: end-marker word, DemoExpertFlag, DemoStartLevel. KEYB.SQZ seeds all 800h bytes.
+; DATA: input log: (value,count) byte pairs from 003Fh, seeded by 800h bytes of KEYB.SQZ; PollInputState appends and decodes entries; cursor InputLogCursor
     db 00h
-byte_003E label byte
-; DATA: word_003D high byte; PollInputState also uses [si+byte_003E] as the count base of the log
-    db 00h
-word_003F label word
-; DATA: input log: (value,count) byte pairs from 003Fh, seeded by 800h bytes of KEYB.SQZ; PollInputState appends and decodes entries; cursor word_287A
-    db 00h
-byte_0040 label byte
+InputLogCounts label byte
+; Count byte of the entry at the cursor ([si+InputLogCounts]); also the log's byte 1.
 ; DATA: input log bytes 0040h..00FFh of the (value,count) array from 003Fh; PollInputState (seeded from KEYB.SQZ)
     db 192 dup(0)
-word_0100 label word
-; DATA: input log bytes 0100h..0665h of the (value,count) array from 003Fh; PollInputState (seeded from KEYB.SQZ)
+; DATA: input log bytes 0100h..083Ch of the (value,count) array from 003Fh (continued)
     db 1382 dup(0)
-byte_0666 label byte
-; DATA: input log bytes 0666h..083Ch of the (value,count) array from 003Fh; PollInputState (seeded from KEYB.SQZ)
     db 471 dup(0)
-byte_083D label byte
+DemoExpertFlag label byte
+; Expert flag (0/1) of the log's game: ExpertFlag at the live game start (RunFrontEnd), byte 7FEh
+; of KEYB.SQZ (01h) at startup; the attract demo copies it to ExpertMode.
 ; DATA: workspace: expert-mode flag saved with the log; RunFrontEnd stores ExpertFlag here
     db 00h
-byte_083E label byte
+DemoStartLevel label byte
+; Stage of the log's game: CurrentLevel at the first recorded poll (cursor 0) and at RunFrontEnd's
+; exit; byte 7FFh of KEYB.SQZ (00h) at startup. The attract demo starts this level.
 ; DATA: workspace: level id saved with the log; PollInputState stores CurrentLevel at log start
     db 00h, 00h
 ; DATA: text
@@ -5222,28 +5367,41 @@ byte_083E label byte
 ; DATA: text
     db 'BOULA.TRK', 0
 ResourceSlotList label byte
+; Placement order of InitResourceMemory (slot ids, not file names): MONSTER MAP MOTIF CODE CARTE
+; UNION BOULA GAMEOVER MENU2 PRES BRAVO PRESENTA MENU MINES MYSTERY GLACE KOOL FINAL.
 ; DATA: table: resource slot order, 18 x byte (image = load order); read by InitResourceMemory
     db 0Dh, 05h, 06h, 01h, 02h, 07h, 11h, 0Bh, 0Ch, 00h, 0Fh, 03h
     db 08h, 09h, 0Ah, 04h, 10h, 0Eh
 ResourceSizeKb label byte
+; = ceil(compressed file size / 1024) per slot, the size of the raw .SQZ/.TRK file that
+; LoadResourceToEms/Xms would cache (e.g. PRES.TRK 30103 bytes -> 1Eh). Not the decoded size.
 ; DATA: table: resource size in KB per slot, 18 x byte; read by PageInResource and loaders
     db 1Eh, 04h, 05h, 2Dh, 1Ch, 24h, 0Ah, 2Dh, 15h, 16h, 1Eh, 0Bh
     db 13h, 19h, 1Bh, 17h, 1Ah, 13h
 ResourceFlags label byte
+; Bits: 01h = slot is the active music slot (set by ActivateResourceSlot, cleared elsewhere);
+;   02h = "resident" (copy kept in memory: 1 conventional, 2 EMS pages, 3 XMS; location code is
+;   (flags >> 1) & 3); 04h = EMS location; 06h = XMS location; 08h = pinned: a picture/data
+;   resource that stays on the heap top (NextFreeSegment restored) instead of being copied to
+;   ModuleSegment, and is cached even without a Sound Blaster; 10h = not for XMS.
+; Initial 02h on slots 1, 2 (CODE.TRK, CARTE.TRK) and 0Ah on slot 6 (MOTIF.SQZ: 08h pinned plus 02h).
+; In the shipped native configuration InitResourceMemory clears 02h everywhere (no EMS/XMS).
 ; DATA: initialized state: resource location code per slot, 18 x byte (bits 02h and 04h)
     db 00h, 02h, 02h, 00h, 00h, 08h, 0Ah, 08h, 08h, 00h, 00h, 08h
     db 08h, 00h, 00h, 00h, 00h, 00h
 ResourceAddressTable label word
+; 18 entries of 4 bytes (stride 4: slot << 2); only the low word is ever read or written
+; (segment, EMS page offset in KB, or XMS offset in KB); the high words stay 0.
 ; DATA: workspace: 18 x word per slot: resource address (segment, EMS page or XMS KB offset)
     db 72 dup(0)
-byte_0B16 label byte
+ResourcePinnedFlag label byte
 ; DATA: workspace: set by PageInResource at run time; zero initially
     db 00h
 XmsDriverEntry label dword
 ; DATA: XmsDriverEntry: offset word of the XMS driver far pointer (INT 2Fh AX=4310h)
     db 00h, 00h
-word_0B19 label word
-; DATA: word_0B19: segment word of XmsDriverEntry (INT 2Fh AX=4310h), set by InitResourceMemory
+XmsDriverEntrySegment label word
+; DATA: XmsDriverEntrySegment: segment word of XmsDriverEntry (INT 2Fh AX=4310h), set by InitResourceMemory
     db 00h, 00h
 XmsNextOffsetKb label word
 ; DATA: XmsNextOffsetKb: workspace: set by InitResourceMemory at run time; zero initially; read by LoadResourceToXms
@@ -5257,7 +5415,7 @@ XmsHandle label word
 XmsMoveLength label word
 ; DATA: XmsMoveLength: workspace: set by LoadResourceToXms, LzssNextBitWord +2 at run time; zero initially
     db 00h, 00h
-word_0B23 label word
+XmsMoveLengthHigh label word
 ; DATA: workspace: set by LoadResourceToXms, PageInResource at run time; zero initially
     db 00h, 00h
 XmsSourceHandle label word
@@ -5269,19 +5427,22 @@ XmsSourceOffsetLow label word
 XmsSourceOffsetHigh label word
 ; DATA: XmsSourceOffsetHigh: workspace: set by LoadResourceToXms, LzssNextBitWord +2 at run time; zero initially
     db 00h, 00h
-word_0B2B label word
+XmsDestHandle label word
 ; DATA: workspace: set by LoadResourceToXms, PageInResource at run time; zero initially
     db 00h, 00h
-word_0B2D label word
+XmsDestOffsetLow label word
 ; DATA: workspace: set by LoadResourceToXms, PageInResource at run time; zero initially
     db 00h, 00h
-word_0B2F label word
+XmsDestOffsetHigh label word
 ; DATA: workspace: set by LoadResourceToXms, PageInResource at run time; zero initially
-    db 16 dup(0)
-byte_0B3F label byte
+    db 2 dup(0)
+XmsHeaderBuffer label byte
+; DATA: workspace: set by LoadResourceToXms, PageInResource at run time; zero initially
+    db 14 dup(0)
+LzssHeaderSizeHigh label byte
 ; DATA: purpose unknown: read by PageInResource; no direct writer found; zero initially
     db 00h
-word_0B40 label word
+LzssHeaderSizeLow label word
 ; DATA: string field: EMS device name EMMXXXX0 at 0B49h, compared by the EMS check (loc_08F7)
     db 00h, 00h, 00h, 00h, 00h, 00h, 00h, 00h, 00h, 45h, 4Dh, 4Dh
     db 58h, 58h, 58h, 58h, 30h
@@ -5379,19 +5540,25 @@ ChannelPhase label word
 InstrumentTable label word
 ; DATA: instrument records: 31 x 16 bytes (see InstrumentTable comment in R3 header)
     db 00h, 00h
-word_0BD4 label word
+; Instrument record fields (16-byte records at InstrumentTable + 16*i, i = 0..30, built by
+; ActivateResourceSlot): +0 InstrumentTable = length in bytes; +2 InstrumentVolume = finetune*256
+; + volume (copied whole into ChannelVolume); +4 InstrumentLoopStart and +6 InstrumentLoopLength
+; in bytes relative to the sample start (loop length <= 2 = one-shot); +8 InstrumentSampleOffset
+; (0..15) and +0Ah InstrumentSampleSegment = far pointer to the 6-bit sample; +0Ch..0Fh unused.
+; quirk: MixChannelWrap's stray store (ChannelEnd + 16*index) can overwrite fields here.
+InstrumentVolume label word
 ; DATA: workspace: set by ActivateResourceSlot at run time; zero initially; read by ProcessChannelCell
     db 00h, 00h
-word_0BD6 label word
+InstrumentLoopStart label word
 ; DATA: workspace: set by ActivateResourceSlot at run time; zero initially; read by MixChannel
     db 00h, 00h
-word_0BD8 label word
+InstrumentLoopLength label word
 ; DATA: workspace: set by ActivateResourceSlot at run time; zero initially; read by MixChannel
     db 00h, 00h
-word_0BDA label word
+InstrumentSampleOffset label word
 ; DATA: workspace: set by ActivateResourceSlot at run time; zero initially; read by MixChannel
     db 00h, 00h
-word_0BDC label word
+InstrumentSampleSegment label word
 ; DATA: InstrumentTable records 0BD2h..0DC1h (31 x 16 bytes), tail from record 0 +0Ah
     db 486 dup(0)
 SongLength label byte
@@ -5452,9 +5619,11 @@ StepTable label word
     db 0E4h, 00h, 00h, 01h, 1Eh, 01h, 40h, 01h, 60h, 01h, 84h, 01h
     db 0ACh, 01h, 0D5h, 01h, 0FEh, 01h, 2Bh, 02h, 5Eh, 02h, 91h, 02h
     db 0C9h, 02h
-; DATA: text
+AdlibLevelTable label byte
+; DATA: AdLib attenuation table (OPL register 40h levels): SampleTimerIsr xlat with index
+; (sample xor 80h) >> 1, 0..127; values 63 -> 7 (row spelled as text by the disassembler)
     db '?72/,*(', 27h, '&$'
-; DATA: purpose unknown: 224 bytes of descending values 23h..01h; no direct reference found
+; DATA: AdlibLevelTable continued; bytes 0F85h..0FEEh (values 7 -> 1) are unreachable
     db 23h, 22h, 21h, 21h, 20h, 1Fh, 1Eh, 1Eh, 1Dh, 1Ch, 1Ch, 1Bh
     db 1Bh, 1Ah, 1Ah, 19h, 19h, 19h, 18h, 18h, 17h, 17h, 17h, 16h
     db 16h, 16h, 15h, 15h, 15h, 15h, 14h, 14h, 14h, 14h, 13h, 13h
@@ -5482,10 +5651,13 @@ SfxPlayPos label word
 SfxBytesLeft label word
 ; DATA: SfxBytesLeft: workspace: set by SampleTimerIsr, SbIrqHandler +1 at run time; initial bytes 00 00 FF
     db 00h, 00h, 0FFh
-word_1009 label word
+; Sound-effect table: 11 records of 4 bytes at 1009h + 4*id: +0 SfxStart = offset in the
+; sample bank (computed by InitSoundDevices as the running sum of the lengths), +2 SfxLength =
+; length in bytes (image constants; id 6 has length 0 and no trigger). Read by StartSoundEffect.
+SfxStart label word
 ; DATA: SfxTable: 11 x 4 bytes {src word, len word} at 1009h+4*k; record 0 src word
     db 00h, 00h
-word_100B label word
+SfxLength label word
 ; DATA: SfxTable: record fields of records 0..10 (src/len words); read by StartSoundEffect
     db 8Eh, 18h, 00h, 00h, 80h, 1Ch, 00h, 00h, 5Eh, 23h, 00h, 00h
     db 0E6h, 19h, 00h, 00h, 0B2h, 0Ah, 00h, 00h, 12h, 09h, 00h, 00h
@@ -5542,8 +5714,7 @@ MixDmaRecord label word
 VolumeTable label byte
 ; DATA: volume table: VolumeTable[v*64+s] = (v*s)>>6, v = 0..64, s = 0..63
     db 3159 dup(0)
-word_1F18 label word
-; DATA: padding/unused: no DATA reference; word_1F18 is a VRAM offset (ds=A000h) in RunCallbackMapScreen
+; DATA: padding/unused: no reference found
     db 1001 dup(0)
 ; DATA: table: 128 bytes, character per index ('1'..'0' at 02h..0Bh); no direct reference found
     db 2Dh, 2Dh, 31h, 32h, 33h, 34h, 35h, 36h, 37h, 38h, 39h, 30h
@@ -5557,7 +5728,9 @@ word_1F18 label word
     db 2Dh, 2Dh, 2Dh, 2Dh, 2Dh, 2Dh, 2Dh, 2Dh, 2Dh, 2Dh, 2Dh, 2Dh
     db 2Dh, 2Dh, 2Dh, 2Dh, 2Dh, 2Dh, 2Dh, 2Dh, 2Dh, 2Dh, 2Dh, 2Dh
     db 2Dh, 2Dh, 2Dh, 2Dh, 2Dh, 2Dh, 2Dh, 2Dh
-word_2381 label word
+; SavedInt03Segment (word): segment of the INT 03h vector, copied by SwapInt08Int09Vectors on
+; each call. No reader found (purpose unknown).
+SavedInt03Segment label word
 ; Written by SwapInt08Int09Vectors (INT 03h segment) and never read.
 ; DATA: workspace: written by SwapInt08Int09Vectors (INT 03h segment), never read; zero
     db 00h, 00h
@@ -5569,37 +5742,37 @@ TextRowOffset label word
     db 00h, 00h
 ; DATA: text
     db 'YOU MUST RUN THE GAME WITH THE ORIGINAL DISK #1 IN ANY DRIVE! err.#$'
-byte_23CB label byte
+ProtectionHead label byte
 ; DATA: workspace: set by UnusedProtectionDiskProbe at run time; zero initially
     db 00h
-byte_23CC label byte
+ProtectionCylinder label byte
 ; DATA: workspace: set by UnusedProtectionDiskProbe at run time; zero initially
     db 00h
-byte_23CD label byte
+ProtectionDrive label byte
 ; DATA: workspace: set by UnusedProtectionCheck at run time; zero initially; read by UnusedProtectionDiskProbe
     db 00h
-word_23CE label word
+ProtectionSigWord0 label word
 ; DATA: purpose unknown: read by UnusedProtectionDiskProbe; no direct writer found; zero initially
     db 00h, 00h
-word_23D0 label word
+ProtectionSigWord1 label word
 ; DATA: purpose unknown: read by UnusedProtectionDiskProbe; no direct writer found; zero initially
     db 1022 dup(0)
-byte_27CE label byte
+ProtectionProbeStage label byte
 ; DATA: workspace: set by UnusedProtectionDiskProbe at run time; zero initially
     db 00h
-word_27CF label word
+ProtectionProbeDetail label word
 ; DATA: workspace: set by UnusedProtectionDiskProbe at run time; zero initially
     db 00h, 00h
-byte_27D1 label byte
+ProtectionBestStage label byte
 ; DATA: workspace: set by UnusedProtectionDiskProbe at run time; zero initially; read by UnusedProtectionCheck
     db 00h
-word_27D2 label word
+ProtectionBestDetail label word
 ; DATA: workspace: set by UnusedProtectionDiskProbe at run time; zero initially; read by UnusedProtectionCheck
     db 00h, 00h
-byte_27D4 label byte
+ProtectionMediaFlag label byte
 ; DATA: workspace: set by UnusedProtectionCheck, UnusedProtectionDiskProbe at run time; zero initially
     db 00h
-byte_27D5 label byte
+DecimalLeadingZeroFlag label byte
 ; DATA: workspace: set by PrintDecimalWord at run time; zero initially
     db 00h
 Energy label byte
@@ -5608,159 +5781,219 @@ Energy label byte
 Lives label byte
 ; DATA: Lives: workspace: set by ProgramEntry, TriggerPlayerRespawnCore at run time; zero initially; read by UpdateHud
     db 00h
-byte_27D9 label byte
+JoystickInhibit label byte
+; Nonzero makes ReadJoystickTimes fail. Only CalibrateJoystick writes it (0): always 0.
 ; DATA: workspace: set by CalibrateJoystick at run time; zero initially; read by ReadJoystickTimes
     db 00h
-word_27DA label word
+JoystickTimeout label word
+; Iteration limit of the ReadJoystickTimes timing loop (320h while calibrating).
 ; DATA: workspace: set by CalibrateJoystick at run time; zero initially; read by ReadJoystickTimes
     db 00h, 00h
-word_27DC label word
+JoyLeftLimit label word
+; Joystick X count at or below which InputLeft is set (3/4 of the centre count).
 ; DATA: workspace: set by CalibrateJoystick at run time; zero initially; read by PollInputState
     db 00h, 00h
-word_27DE label word
+JoyUpLimit label word
+; Joystick Y count at or below which InputUp is set (3/4 of the centre count).
 ; DATA: workspace: set by CalibrateJoystick at run time; zero initially; read by PollInputState
     db 00h, 00h
-word_27E0 label word
+JoyDownLimit label word
+; Joystick Y count at or above which InputDown is set (5/4 of the centre count).
 ; DATA: workspace: set by CalibrateJoystick at run time; zero initially; read by PollInputState
     db 00h, 00h
-word_27E2 label word
+JoyRightLimit label word
+; Joystick X count at or above which InputRight is set (3/2 of the centre count).
 ; DATA: workspace: set by CalibrateJoystick at run time; zero initially; read by PollInputState
     db 00h, 00h
-byte_27E4 label byte
+JoystickShift label byte
+; Port 201h bit shift of the joystick used: 0 = A, 2 = B, FFh = none.
 ; DATA: workspace: set by CalibrateJoystick at run time; zero initially; read by ReadJoystickTimes
     db 00h
-byte_27E5 label byte
+JoyCalibrateTries label byte
+; CalibrateJoystick attempts left (3 at start).
 ; DATA: workspace: set by CalibrateJoystick at run time; zero initially
     db 00h
-byte_27E6 label byte
+JoyShiftA label byte
+; Shift chosen when joystick A's axis bits are quiet (0 initially); swapped with JoyShiftB after
+; a failed calibration attempt.
 ; DATA: workspace: set by CalibrateJoystick at run time; zero initially
     db 00h
-byte_27E7 label byte
+JoyShiftB label byte
+; Shift chosen when only joystick B's axis bits are quiet (2 initially).
 ; DATA: workspace: set by CalibrateJoystick at run time; initial bytes 02
     db 02h
-byte_27E8 label byte
+InputFire label byte
+; Logical fire: attack in play; confirm/skip in the map, game over and button waits. 0 or FFh
+; live, 0 or 1 in demo playback (consumers test nonzero or bit 0).
 ; DATA: workspace: set by PollInputState, ReadJoystickTimes at run time; zero initially; read by RunGameOverScreen, ShowCreditsTimed +3
     db 00h
-byte_27E9 label byte
+InputLook label byte
+; Logical look (keypad 5, joystick button 2): in UpdatePlayerStateIdle it acts like holding left
+; and right together (look-around animation 13h, camera pan) and suppresses idle animation 10h.
 ; DATA: workspace: set by PollInputState, ReadJoystickTimes at run time; zero initially; read by UpdatePlayerStateCharge, UpdatePlayerStateIdle +1
     db 00h
-byte_27EA label byte
+InputUp label byte
+; Logical up: jump (state 2); held at a bounce: higher bounce (CheckPlayerBossContact,
+; ProcessPlayerContacts, UpdateLevel5Sequence); alt-mode flight momentum (UpdatePlayer).
 ; DATA: workspace: set by PollInputState at run time; zero initially; read by CheckPlayerBossContact, ProcessPlayerContacts +3
     db 00h
-byte_27EB label byte
+InputDown label byte
+; Logical down: crouch (state 5); with left/right state 4 (UpdatePlayerStateCharge); with fire
+; attack state 7; alt-mode flight momentum (UpdatePlayer, UpdatePlayerRenderSlot).
 ; DATA: workspace: set by PollInputState at run time; zero initially; read by UpdatePlayer, UpdatePlayerRenderSlot
     db 00h
-byte_27EC label byte
+InputRight label byte
+; Logical right. Right with left: index 24..31 of InputAnimTable (idle, look-around).
 ; DATA: workspace: set by PollInputState at run time; zero initially; read by UpdatePlayer, UpdatePlayerStateCharge +2
     db 00h
-byte_27ED label byte
+InputLeft label byte
+; Logical left.
 ; DATA: workspace: set by PollInputState at run time; zero initially; read by UpdatePlayer, UpdatePlayerStateCharge +2
     db 00h
-word_27EE label word
+; LastFrameTick (word): TimerTickCount stored by WaitSoundTicks at the end of each frame wait;
+; the next frame ends 3 ticks later. Only WaitSoundTicks reads and writes it.
+LastFrameTick label word
 ; DATA: workspace: set by WaitSoundTicks at run time; zero initially
     db 00h, 00h
-word_27F0 label word
+; SlowTickCount (low word) / SlowTickCountHigh: 32-bit count of slow ticks (every 4th timer tick,
+; 18.2 Hz; 16.4 Hz with AdLib), incremented by loc_17C0 even during DOS calls, so it is wall
+; clock time. Reset by RunFrontEnd (both words) and RunGameOverScreen (low word). Readers of the
+; low word: the front-end attract timeout (>= 10Eh), the game-over timeout (>= 276h), the unused
+; ShowCreditsTimed (>= 168h, then sets 870h) and the player idle animation choice in
+; UpdatePlayerStateIdle (SlowTickCount & 1FFh against the pairs at 79E0h). The high word is
+; never read.
+SlowTickCount label word
 ; DATA: workspace: set by RunFrontEnd, RunGameOverScreen +3 at run time; zero initially; read by UpdatePlayerStateCharge, UpdatePlayerStateIdle +1
     db 00h, 00h
-word_27F2 label word
+SlowTickCountHigh label word
 ; DATA: workspace: set by RunFrontEnd, SampleTimerIsr +1 at run time; zero initially
     db 00h, 00h
 KeyDownTable label byte
 ; DATA: KeyDownTable: workspace: set by KeyboardIsr at run time; zero initially; read by TryShowCredits, TryShowIntroKeyed
     db 00h, 00h
-byte_27F6 label byte
+KeyDown1 label byte
+; Scan code 02h ('1'): front end MODE request.
 ; DATA: purpose unknown: read by RunFrontEnd; no direct writer found; zero initially
     db 00h
-byte_27F7 label byte
+KeyDown2 label byte
+; Scan code 03h ('2'): front end ENTER CODE request.
 ; DATA: purpose unknown: read by RunFrontEnd; no direct writer found; zero initially
     db 00h, 00h, 00h, 00h, 00h, 00h, 00h, 00h, 00h, 00h, 00h, 00h
     db 00h
-byte_2804 label byte
+KeyDownQ label byte
+; Scan code 10h (Q; A on AZERTY): up.
 ; DATA: purpose unknown: read by PollInputState; no direct writer found; zero initially
     db 00h
-byte_2805 label byte
+KeyDownW label byte
+; Scan code 11h (W; Z on AZERTY): Ctrl+Alt+W credits gate (TryShowCredits).
 ; DATA: purpose unknown: read by TryShowCredits; no direct writer found; zero initially
     db 00h
-byte_2806 label byte
+KeyDownE label byte
+; Scan code 12h (E): Ctrl+Alt+E intro-picture gate (TryShowIntroKeyed).
 ; DATA: purpose unknown: read by TryShowIntroKeyed; no direct writer found; zero initially
     db 00h, 00h, 00h, 00h, 00h, 00h, 00h
-byte_280D label byte
-; DATA: KeyDownTable[19h], the P key (KeyboardIsr): the pause in WaitFrameSyncFlag
+KeyDownP label byte
+; Scan code 19h (P): the pause (WaitWhilePaused).
+; DATA: KeyDownTable[19h], the P key (KeyboardIsr): the pause in WaitWhilePaused
     db 00h, 00h, 00h
-byte_2810 label byte
+KeyDownEnter label byte
+; Scan code 1Ch (Enter, also keypad Enter): fire; MODE confirm, ENTER CODE cancel.
 ; DATA: purpose unknown: read by PollInputState, RunFrontEnd; no direct writer found; zero initially
     db 00h
-byte_2811 label byte
+KeyDownCtrl label byte
+; Scan code 1Dh (left or right Ctrl): credits and intro-picture gates.
 ; DATA: purpose unknown: read by TryShowCredits, TryShowIntroKeyed; no direct writer found; zero initially
     db 00h
-byte_2812 label byte
+KeyDownA label byte
+; Scan code 1Eh (A; Q on AZERTY): down.
 ; DATA: purpose unknown: read by PollInputState; no direct writer found; zero initially
     db 00h, 00h, 00h, 00h, 00h, 00h, 00h, 00h
-byte_281A label byte
+KeyDownL label byte
+; Scan code 26h (L): left.
 ; DATA: purpose unknown: read by PollInputState; no direct writer found; zero initially
     db 00h
-byte_281B label byte
+KeyDownSemicolon label byte
+; Scan code 27h (';'; M on AZERTY): right.
 ; DATA: purpose unknown: read by PollInputState; no direct writer found; zero initially
     db 00h, 00h
-byte_281D label byte
+KeyDownSc29 label byte
+; Scan code 29h (` on US, the key left of 1): up.
 ; DATA: purpose unknown: read by PollInputState; no direct writer found; zero initially
     db 00h, 00h
-byte_281F label byte
+KeyDownSc2B label byte
+; Scan code 2Bh (\ on US): left.
 ; DATA: purpose unknown: read by PollInputState; no direct writer found; zero initially
     db 00h, 00h, 00h, 00h, 00h, 00h, 00h, 00h, 00h, 00h, 00h, 00h
     db 00h
-byte_282C label byte
+KeyDownAlt label byte
+; Scan code 38h (left or right Alt): credits and intro-picture gates.
 ; DATA: purpose unknown: read by TryShowCredits, TryShowIntroKeyed; no direct writer found; zero initially
     db 00h
-byte_282D label byte
+KeyDownSpace label byte
+; Scan code 39h (Space): fire; front end MODE request; MODE confirm, ENTER CODE cancel.
 ; DATA: purpose unknown: read by PollInputState, RunFrontEnd; no direct writer found; zero initially
     db 00h, 00h
-RespawnRequestFlag label byte
-; DATA: RespawnRequestFlag: purpose unknown: read by UpdatePlayer; no direct writer found; zero initially
+KeyDownF1 label byte
+; DATA: KeyDownF1: purpose unknown: read by UpdatePlayer; no direct writer found; zero initially
     db 00h
-byte_2830 label byte
+KeyDownF2 label byte
+; Scan code 3Ch (F2): give up (UpdatePlayer sets EndSignal = 1: game over).
 ; DATA: purpose unknown: read by UpdatePlayer; no direct writer found; zero initially
     db 00h, 00h
-byte_2832 label byte
+KeyDownF4 label byte
+; Scan code 3Eh (F4): ends WaitForButtonPressRelease like fire (read live, not logged).
 ; DATA: purpose unknown: read by WaitForButtonPressRelease; no direct writer found; zero initially
     db 00h, 00h, 00h, 00h, 00h, 00h, 00h, 00h, 00h, 00h
-byte_283C label byte
+KeyDownUp label byte
+; Scan code 48h (Up, keypad 8): up.
 ; DATA: purpose unknown: read by PollInputState; no direct writer found; zero initially
     db 00h, 00h
-byte_283E label byte
+KeyDownPadMinus label byte
+; Scan code 4Ah (keypad -): down.
 ; DATA: purpose unknown: read by PollInputState; no direct writer found; zero initially
     db 00h
-byte_283F label byte
+KeyDownLeft label byte
+; Scan code 4Bh (Left, keypad 4): left.
 ; DATA: purpose unknown: read by PollInputState; no direct writer found; zero initially
     db 00h
-byte_2840 label byte
+KeyDownPad5 label byte
+; Scan code 4Ch (keypad 5): look (InputLook).
 ; DATA: purpose unknown: read by PollInputState; no direct writer found; zero initially
     db 00h
-byte_2841 label byte
+KeyDownRight label byte
+; Scan code 4Dh (Right, keypad 6): right.
 ; DATA: purpose unknown: read by PollInputState; no direct writer found; zero initially
     db 00h
-byte_2842 label byte
+KeyDownPadPlus label byte
+; Scan code 4Eh (keypad +): right.
 ; DATA: purpose unknown: read by PollInputState; no direct writer found; zero initially
     db 00h, 00h
-byte_2844 label byte
+KeyDownDown label byte
+; Scan code 50h (Down, keypad 2): down.
 ; DATA: purpose unknown: read by PollInputState; no direct writer found; zero initially
     db 00h, 00h, 00h, 00h, 00h, 00h, 00h
-byte_284B label byte
+KeyDownF11 label byte
+; Scan code 57h (F11): fire.
 ; DATA: purpose unknown: read by PollInputState; no direct writer found; zero initially
     db 29 dup(0)
-byte_2868 label byte
+KeyDownSc74 label byte
+; Scan code 74h (no key on a standard AT keyboard): fire.
 ; DATA: purpose unknown: read by PollInputState; no direct writer found; zero initially
     db 00h, 00h, 00h, 00h, 00h
-byte_286D label byte
+KeyDownSc79 label byte
+; Scan code 79h (no key on a standard AT keyboard): right.
 ; DATA: purpose unknown: read by PollInputState; no direct writer found; zero initially
     db 00h
-byte_286E label byte
+KeyDownSc7A label byte
+; Scan code 7Ah (no key on a standard AT keyboard; FAh ACK bytes clear it): left.
 ; DATA: purpose unknown: read by PollInputState; no direct writer found; zero initially
     db 00h
-byte_286F label byte
+KeyDownSc7B label byte
+; Scan code 7Bh (no key on a standard AT keyboard): down.
 ; DATA: purpose unknown: read by PollInputState; no direct writer found; zero initially
     db 00h
-byte_2870 label byte
+KeyDownSc7C label byte
+; Scan code 7Ch (no key on a standard AT keyboard): up.
 ; DATA: purpose unknown: read by PollInputState; no direct writer found; zero initially
     db 00h, 00h, 00h, 00h
 LastScanCode label byte
@@ -5775,16 +6008,21 @@ DosCallActive label byte
 RawLoadInProgress label byte
 ; DATA: RawLoadInProgress: workspace: set by LoadRawFile, LoadSqzFile at run time; zero initially
     db 00h
-byte_2879 label byte
+DemoPlayback label byte
+; 0 = live input, recorded into InputLog; 1 = the attract demo replays InputLog (set by
+; RunFrontEnd's attract path, cleared on every RunFrontEnd entry). No other value is written.
 ; DATA: workspace: set by RunFrontEnd at run time; zero initially; read by ActivateResourceSlot, PollInputState +2
     db 00h
-word_287A label word
+InputLogCursor label word
+; Byte offset of the next InputLog entry (0, 2, ... 7FCh). Recording stops at 7FCh.
 ; DATA: workspace: set by PollInputState, RunFrontEnd at run time; zero initially
     db 00h, 00h
-byte_287C label byte
+DemoInputValue label byte
+; Playback: value of the current InputLog entry.
 ; DATA: workspace: set by PollInputState, RunFrontEnd at run time; zero initially
     db 00h
-byte_287D label byte
+DemoRepeatCount label byte
+; Playback: polls left for DemoInputValue before the next entry is read.
 ; DATA: workspace: set by PollInputState, RunFrontEnd at run time; initial non-zero bytes
     db 00h, 00h, 00h, 00h, 00h, 00h, 00h, 00h, 3Ch, 00h, 00h, 3Ch
     db 00h, 00h, 3Ch, 00h, 3Ch, 3Ch, 1Ch, 3Ch, 3Ch, 0Ch, 3Ch, 38h
@@ -5841,16 +6079,25 @@ RandomSeed label word
 ; DATA: purpose unknown: no reference found (searched routine accessors); initial non-zero bytes; hex refs ULE2:4251
     db 00h, 01h, 02h, 03h, 04h, 05h, 06h, 07h, 08h, 09h, 0Ah, 0Bh
     db 0Ch, 0Dh, 0Eh, 0Fh, 00h
-CollectTotalMain label word
-; DATA: CollectTotalMain: workspace: set by ApplySecretTilePatches, LoadLevel at run time; zero initially; read by RenderTallyPercent
+SecretCellTotal label word
+; Percent denominator part: secret-cell records of the level (ApplySecretTilePatches count).
+; LoadLevel: zeroed for 0..0Ah, halved above 0Ah, doubled for 0..9 when WarpLevelTable != FFh.
+; DATA: SecretCellTotal: workspace: set by ApplySecretTilePatches, LoadLevel at run time; zero initially; read by RenderTallyPercent
     db 00h, 00h
-word_2A76 label word
+SecretCellsRevealed label word
+; Percent numerator part: cell-change (secret) records revealed (ApplyCellChangeRecord + 1 each).
+; Zeroed by LoadLevel for levels 0..0Ah, kept above 0Ah and across respawns.
 ; DATA: workspace: set by ApplyCellChangeRecord, LoadLevel +1 at run time; zero initially; read by RenderTallyPercent
     db 00h, 00h
-CollectTotalDecor label word
-; DATA: CollectTotalDecor: workspace: set by LoadLevel at run time; zero initially; read by RenderTallyPercent
+LevelItemTotal label word
+; Percent denominator part: effect sources with rebased frame 6Eh..75h or 80h..0DBh (tally
+; items). Same zero/halve/double rules as SecretCellTotal.
+; DATA: LevelItemTotal: workspace: set by LoadLevel at run time; zero initially; read by RenderTallyPercent
     db 00h, 00h
-word_2A7A label word
+LevelItemsCollected label word
+; Percent numerator part: tally items collected that came from an effect source (pool record
+; +9 != FFFFh). Zeroed by LoadLevel for levels 0..0Ah, kept above 0Ah and across respawns.
+; quirk: with the debris pool full the source is not freed, so this can exceed LevelItemTotal.
 ; DATA: workspace: set by LoadLevel, ProcessPlayerContacts at run time; initial non-zero bytes; read by RenderTallyPercent
     db 00h, 00h, 00h, 00h, 00h, 38h, 28h, 20h, 28h, 18h, 10h, 20h
     db 10h, 08h, 10h, 28h, 38h, 28h, 00h, 08h, 05h, 05h, 05h, 38h
@@ -5969,6 +6216,10 @@ MapRows label byte
 ; DATA: MapRows: workspace: set by LoadLevelTileSet at run time; zero initially; read by ScrollViewDown, SpawnChildOnPlayerBox +3
     db 00h
 WarpLevelTable label byte
+; Consumers: UpdateLevelState (LevelEndMode >= 2: forward lookup for levels < 0Ah, unbounded
+; reverse scan for levels >= 0Ah) and LoadLevel (entry != FFh doubles the percent totals).
+; Entry 6 = 00h is never a warp destination with the shipped data (no type-102h source in
+; LEVEL7, no frame-137h emitter outside level 9); it marks stage 6 as two-part for the totals.
 ; DATA: WarpLevelTable: level slot 0..9 -> level/map id (0Ah..0Eh); 0FFh = none
     db 0FFh, 0Ch, 0Bh, 0Ah, 0FFh, 0FFh, 00h, 0FFh, 0FFh, 0Eh
 LevelPaletteTable label word
@@ -5976,8 +6227,10 @@ LevelPaletteTable label word
     db 0FCh, 2Bh, 5Ch, 2Ch, 0CCh, 2Bh, 9Ch, 2Bh, 0Ch, 2Bh, 6Ch, 2Bh
     db 0ACh, 2Ah, 3Ch, 2Bh, 0DCh, 2Ah, 0DCh, 2Ah, 8Ch, 2Ch, 8Ch, 2Ch
     db 8Ch, 2Ch, 0BCh, 2Ch, 0DCh, 2Ah, 0ACh, 2Ah
-byte_2D20 label byte
-; DATA: table: resource slot per level, byte_2D20[level] (16 x byte); read by LevelRestart
+LevelMusicSlot label byte
+; Resource slot activated by LevelRestart before LoadLevel (CurrentLevel 0..0Fh): the level's
+; music module (0 PRES, 4 GLACE, 9 MINES, 0Ah MYSTERY, 0Dh MONSTER, 0Eh FINAL, 10h KOOL).
+; DATA: table: resource slot per level, LevelMusicSlot[level] (16 x byte); read by LevelRestart
     db 09h, 09h, 00h, 00h, 00h, 0Dh, 04h, 04h, 0Ah, 0Dh, 10h, 10h
     db 10h, 09h, 0Eh, 04h
 LevelMapRowsTable label byte
@@ -5999,8 +6252,14 @@ CurrentLevel label byte
 LevelFileChar label byte
 ; DATA: text
     db '0.SQZ', 0
-byte_2D96 label byte
-; DATA: table: back-file character per level (byte_2D96[level], 20 x byte); read by LoadLevel
+BackFileCharTable label byte
+; 16 ASCII digits, one per level: the backdrop BACK<digit>.SQZ (levels 0,1,2,9,0Eh '0'; 3,4,5
+;   '1';
+; 6,0Fh '2'; 7,8 '3'; 0Ah..0Ch '4'; 0Dh '5'). The last four bytes of the 20-byte row are not
+;   table
+; entries: they are the text "BACK" of the file name template that starts at
+;   BackFileCharTable+16.
+; DATA: table: back-file character per level (BackFileCharTable[level], 16 entries, then the text 'BACK' of the name template); read by LoadLevel
     db 30h, 30h, 30h, 31h, 31h, 31h, 32h, 33h, 33h, 30h, 34h, 34h
     db 34h, 35h, 30h, 32h, 42h, 41h, 43h, 4Bh
 BackFileChar label byte
@@ -6027,7 +6286,8 @@ IrisSpeed label word
 IrisSpeedCounter label word
 ; DATA: IrisSpeedCounter: workspace: set by RunIrisClose at run time; zero initially
     db 00h, 00h
-word_2DC4 label word
+IrisBottomRow label word
+; First (bottom) scanline of the iris blackout: max(2 * IrisCenterY, 0F0h), unsigned compare.
 ; DATA: workspace: set by RunIrisClose at run time; zero initially
     db 00h, 00h
 IrisCenterY label word
@@ -6036,10 +6296,14 @@ IrisCenterY label word
 IrisCenterX label word
 ; DATA: IrisCenterX: workspace: set by RunIrisClose at run time; zero initially
     db 00h, 00h
-word_2DCA label word
+IrisSpanX label word
+; Right edge X of the visible span on the current scan row (starts at IrisCenterX; updated at
+; each row that matches the next accepted point).
 ; DATA: workspace: set by RunIrisClose at run time; zero initially
     db 00h, 00h
-word_2DCC label word
+IrisPrevPointY label word
+; Y of the last accepted iris point; a point is accepted only below it and IrisBottomRow
+; (strictly decreasing Y). Reset to 7D0h every iris frame.
 ; DATA: workspace: set by RunIrisClose at run time; zero initially
     db 00h, 00h
 IrisAngleIndex label word
@@ -6048,7 +6312,9 @@ IrisAngleIndex label word
 IrisRadius label word
 ; DATA: IrisRadius: workspace: set by RunIrisClose at run time; zero initially
     db 00h, 00h
-word_2DD2 label word
+IrisScanRow label word
+; Scan row counter of the iris: IrisBottomRow down to 1 (row 0 is never processed).
+; The two bytes after the word are never referenced.
 ; DATA: workspace: set by RunIrisClose at run time; zero initially
     db 00h, 00h, 00h, 00h
 DisplayPage label word
@@ -6060,8 +6326,8 @@ DrawPage label word
 LevelSegment label word
 ; DATA: LevelSegment: workspace: set by LoadLevel, ProgramEntry +4 at run time; zero initially; read by AnimateTiles, ApplyCellChangeRecord +20
     db 00h, 00h
-SpriteSheetSegment label word
-; DATA: SpriteSheetSegment: workspace: set by LoadLevel at run time; zero initially; read by UploadSpriteTiles
+TileSheetSegment label word
+; DATA: TileSheetSegment: workspace: set by LoadLevel at run time; zero initially; read by UploadSpriteTiles
     db 00h, 00h, 00h, 00h
 PrevCameraCol label word
 ; DATA: PrevCameraCol: workspace: set by ApplyCellChangeRecord, ClassifyTileCache +5 at run time; zero initially
@@ -6117,7 +6383,9 @@ PlayerSprite label word
 ; DATA: PlayerSprite (render slot 0 +4): workspace: set by PlayDeathBounce, UpdateLevelState +8 at run time; zero initially
     db 00h, 00h, 00h, 00h, 00h, 00h, 00h, 00h, 00h, 00h, 00h, 00h
     db 00h
-byte_4F1B label byte
+PlayerOverlayBlink label byte
+; Render slot 0 (overlay sprite) +11h blink countdown. UpdatePlayer copies PlayerHurtTimer here
+; at state selection, so the weapon/vehicle overlay blinks with the body (DrawSpriteObjects).
 ; DATA: render slot 0 +17: workspace: set by UpdatePlayer at run time; zero initially
     db 00h
 PlayerX label word
@@ -6139,7 +6407,7 @@ PlayerVelXHigh label byte
 ; DATA: PlayerVelXHigh (render slot 1 +7): purpose unknown: read by UpdateHorizontalCamera, UpdatePlayerStateCharge +2; no direct writer found; zero initially
     db 00h
 MotionShift label byte
-; DATA: MotionShift (render slot 1 +8): workspace: set by ApplyBossPartContact, GroundTileLandSlope1 +7 at run time; zero initially; read by ApplyPlayerAcceleration, ApplyPlayerFriction
+; DATA: MotionShift (render slot 1 +8): workspace: set by ApplyBossPartContact, GroundTileLandTraction1 +7 at run time; zero initially; read by ApplyPlayerAcceleration, ApplyPlayerFriction
     db 00h
 PlayerFacing label word
 ; DATA: PlayerFacing (render slot 1 +9): workspace: set by RunLevelIntroScene, UpdateLevelState +1 at run time; zero initially; read by AdvancePlayerAnim, ApplyAirMotionAnim +8
@@ -6153,7 +6421,9 @@ PlayerAnimPtr label word
 PlayerVelY label word
 ; DATA: PlayerVelY (render slot 1 +14): workspace: set by ApplyBossPartContact, ApplyPlayerGravity +17 at run time; zero initially; read by ApplyAirMotionAnim, GroundTileSnapOrFall +5
     db 00h
-byte_4F2B label byte
+PlayerVelYHigh label byte
+; High (sign) byte of PlayerVelY (player record +0Fh). ProcessPlayerContacts reads it as the
+; "not rising" test of a stomp (>= 0 signed).
 ; DATA: render slot 1 +15: purpose unknown: read by ProcessPlayerContacts; no direct writer found; zero initially
     db 00h
 SubAnimKey label byte
@@ -6162,111 +6432,121 @@ SubAnimKey label byte
 PlayerHurtTimer label byte
 ; DATA: PlayerHurtTimer (render slot 1 +17): workspace: set by ApplyBossPartContact, PlayDeathBounce +2 at run time; zero initially; read by UpdatePlayer
     db 00h
-word_4F2E label word
+RenderSlot2X label word
+; Render slot 2 (fields RS_*): player projectile slot 0 in play; the tally prop (frame 64h at Y
+; 0AFh) in the exit sequence; the first companion sprite in RunLevelIntroScene. Slots 3, 4 below
+; are the other two tally props (frame 62h at Y 94h; flame 68h..6Dh at Y 9Bh).
 ; DATA: render slot 2 +0: workspace: set by RunLevelIntroScene, UpdateLevelState at run time; zero initially
     db 00h, 00h
-word_4F30 label word
+RenderSlot2Y label word
 ; DATA: render slot 2 +2: workspace: set by RunLevelIntroScene, UpdateLevelState at run time; zero initially
     db 00h, 00h
-word_4F32 label word
+RenderSlot2Frame label word
 ; DATA: render slot 2 +4: workspace: set by UpdateLevelState at run time; zero initially
     db 00h, 00h
-word_4F34 label word
+RenderSlot2Owner label word
 ; DATA: render slot 2 +6: workspace: set by RunLevelIntroScene at run time; zero initially
     db 00h, 00h, 00h
-word_4F37 label word
+RenderSlot2Facing label word
 ; DATA: render slot 2 +9: workspace: set by RunLevelIntroScene at run time; zero initially
     db 00h, 00h, 00h
-word_4F3A label word
+RenderSlot2Script label word
 ; DATA: render slot 2 +12: workspace: set by RunLevelIntroScene at run time; zero initially
     db 00h, 00h
-word_4F3C label word
+RenderSlot2State label word
 ; DATA: render slot 2 +14: workspace: set by RunLevelIntroScene at run time; zero initially
     db 00h, 00h, 00h, 00h
-word_4F40 label word
+RenderSlot3X label word
 ; DATA: render slot 3 +0: workspace: set by UpdateLevelState at run time; zero initially
     db 00h, 00h
-word_4F42 label word
+RenderSlot3Y label word
 ; DATA: render slot 3 +2: workspace: set by UpdateLevelState at run time; zero initially
     db 00h, 00h
-word_4F44 label word
+RenderSlot3Frame label word
 ; DATA: render slot 3 +4: workspace: set by UpdateLevelState at run time; zero initially
     db 00h, 00h, 00h, 00h, 00h, 00h, 00h, 00h, 00h, 00h, 00h, 00h
     db 00h, 00h
-word_4F52 label word
+RenderSlot4X label word
 ; DATA: render slot 4 +0: workspace: set by UpdateLevelState at run time; zero initially
     db 00h, 00h
-word_4F54 label word
+RenderSlot4Y label word
 ; DATA: render slot 4 +2: workspace: set by UpdateLevelState at run time; zero initially
     db 00h, 00h
-word_4F56 label word
+RenderSlot4Frame label word
+; Frame word of render slot 4 (tally flame 68h..6Dh, AnimateTallyPotFlame). The storage that
+; follows covers render slots 4..21 (projectile slots 4, 5 and the child slots from 4FD0h).
 ; DATA: render slots 4..21 (18-byte records): workspace: set by AnimateTallyPotFlame, UpdateLevelState at run time; zero initially
     db 306 dup(0)
-word_5088 label word
+GameOverAnimFrame label word
+; Frame word (+4) of render slot 21, one of the four static decor records of the game-over
+;   scene.
+; UpdateGameOverSprites cycles it 68h..6Dh, one step every 4th rendered frame.
 ; DATA: render slots 21..102 (18-byte records): workspace: set by UpdateGameOverSprites at run time; zero initially
     db 1472 dup(0)
-word_5648 label word
+BossSlot103X label word
+; Render slots 103..107 hold the boss parts (levels 2, 8) or the level 5 tree parts. Slot 103
+; = part P4 in every boss op; its position is the boss defeat origin.
 ; DATA: render slot 103 +0: workspace: set by UpdateLevel5Sequence at run time; zero initially; read by UpdateBossFight
     db 00h, 00h
-word_564A label word
+BossSlot103Y label word
 ; DATA: render slot 103 +2: workspace: set by UpdateLevel5Sequence at run time; zero initially; read by UpdateBossFight
     db 00h, 00h
-word_564C label word
+BossSlot103Frame label word
 ; DATA: render slot 103 +4: workspace: set by UpdateBossFight, UpdateLevel5Sequence at run time; zero initially
     db 00h
-byte_564D label byte
+BossSlot103Flags label byte
 ; DATA: render slot 103 +5: workspace: set by CheckBossHits at run time; zero initially
     db 00h, 00h, 00h, 00h, 00h, 00h, 00h, 00h, 00h, 00h, 00h, 00h
     db 00h
-word_565A label word
+BossSlot104X label word
 ; DATA: render slot 104 +0: workspace: set by UpdateLevel5Sequence at run time; zero initially
     db 00h, 00h
-word_565C label word
+BossSlot104Y label word
 ; DATA: render slot 104 +2: workspace: set by UpdateLevel5Sequence at run time; zero initially
     db 00h, 00h
-word_565E label word
+BossSlot104Frame label word
 ; DATA: render slot 104 +4: workspace: set by UpdateBossFight, UpdateLevel5Sequence at run time; zero initially
     db 00h
-byte_565F label byte
+BossSlot104Flags label byte
 ; DATA: render slot 104 +5: workspace: set by CheckBossHits at run time; zero initially
     db 00h, 00h, 00h, 00h, 00h, 00h, 00h, 00h, 00h, 00h, 00h, 00h
     db 00h
-word_566C label word
+BossSlot105X label word
 ; DATA: render slot 105 +0: workspace: set by UpdateLevel5Sequence at run time; zero initially
     db 00h, 00h
-word_566E label word
+BossSlot105Y label word
 ; DATA: render slot 105 +2: workspace: set by UpdateLevel5Sequence at run time; zero initially
     db 00h, 00h
-word_5670 label word
+BossSlot105Frame label word
 ; DATA: render slot 105 +4: workspace: set by UpdateBossFight, UpdateLevel5Sequence at run time; zero initially
     db 00h
-byte_5671 label byte
+BossSlot105Flags label byte
 ; DATA: render slot 105 +5: workspace: set by CheckBossHits at run time; zero initially
     db 00h, 00h, 00h, 00h, 00h, 00h, 00h, 00h, 00h, 00h, 00h, 00h
     db 00h
-word_567E label word
+BossSlot106X label word
 ; DATA: render slot 106 +0: workspace: set by UpdateLevel5Sequence at run time; zero initially
     db 00h, 00h
-word_5680 label word
+BossSlot106Y label word
 ; DATA: render slot 106 +2: workspace: set by UpdateLevel5Sequence at run time; zero initially
     db 00h, 00h
-word_5682 label word
+BossSlot106Frame label word
 ; DATA: render slot 106 +4: workspace: set by UpdateBossFight, UpdateLevel5Sequence at run time; zero initially
     db 00h
-byte_5683 label byte
+BossSlot106Flags label byte
 ; DATA: render slot 106 +5: workspace: set by CheckBossHits at run time; zero initially
     db 00h, 00h, 00h, 00h, 00h, 00h, 00h, 00h, 00h, 00h, 00h, 00h
     db 00h
-word_5690 label word
+BossSlot107X label word
 ; DATA: render slot 107 +0: workspace: set by UpdateLevel5Sequence at run time; zero initially
     db 00h, 00h
-word_5692 label word
+BossSlot107Y label word
 ; DATA: render slot 107 +2: workspace: set by UpdateLevel5Sequence at run time; zero initially
     db 00h, 00h
-word_5694 label word
+BossSlot107Frame label word
 ; DATA: render slot 107 +4: workspace: set by UpdateBossFight, UpdateLevel5Sequence at run time; zero initially
     db 00h
-byte_5695 label byte
+BossSlot107Flags label byte
 ; DATA: render slots 107..115 (18-byte records): workspace: set by CheckBossHits at run time; zero initially
     db 157 dup(0)
 ; DATA: padding/unused: render-slot loop ends at 5732h (MODULE2 2635); no reference found; zero
@@ -6274,54 +6554,65 @@ byte_5695 label byte
 FrameDataOffsets label word
 ; DATA: FrameDataOffsets: workspace: set by LoadSpriteSheet at run time; zero initially; read by BlitHudSpriteGlyph, DrawSpriteObjects
     db 914 dup(0)
-word_62DA label word
+MapMarkerFrameOffset label word
+; Element 457 of FrameDataOffsets: offset of sprite frame 457, the world-map stage marker (40
+;   x 34 px).
 ; DATA: purpose unknown: read by ShowWorldMapScrollIn; no direct writer found; zero initially
     db 00h, 00h, 00h, 00h, 00h, 00h, 00h, 00h, 00h, 00h, 00h, 00h
     db 00h, 00h
 FrameDataSegments label word
 ; DATA: FrameDataSegments: workspace: set by LoadSpriteSheet at run time; zero initially; read by BlitHudSpriteGlyph, DrawSpriteObjects
     db 914 dup(0)
-word_667A label word
+MapMarkerFrameSegment label word
+; Element 457 of FrameDataSegments: segment of sprite frame 457 (the world-map stage marker).
 ; DATA: purpose unknown: read by ShowWorldMapScrollIn; no direct writer found; zero initially
     db 00h, 00h, 00h, 00h, 00h, 00h, 00h, 00h, 00h, 00h, 00h, 00h
     db 00h, 00h
-byte_6688 label byte
+AnimPhase0Table label byte
+; Tile id -> tile drawn in animation phase 0 (identity). Phase 1 (AnimPhase1Table): t->t+1,
+; t+1->t+2, t+2->t for the three tiles of a triple; phase 2 (AnimPhase2Table): t->t+2, t+1->t,
+; t+2->t+1; every other tile maps to itself. AnimRemapPtr cycles 6688h -> 6788h -> 6888h.
 ; DATA: workspace: set by BuildAnimatedTileTables at run time; zero initially
     db 00h
-byte_6689 label byte
+AnimPhase0At1 label byte
 ; DATA: workspace: set by BuildAnimatedTileTables at run time; zero initially
     db 00h
-byte_668A label byte
+AnimPhase0At2 label byte
 ; DATA: workspace: set by BuildAnimatedTileTables at run time; zero initially
     db 254 dup(0)
-byte_6788 label byte
+AnimPhase1Table label byte
 ; DATA: workspace: set by BuildAnimatedTileTables at run time; zero initially
     db 00h
-byte_6789 label byte
+AnimPhase1At1 label byte
 ; DATA: workspace: set by BuildAnimatedTileTables at run time; zero initially
     db 00h
-byte_678A label byte
+AnimPhase1At2 label byte
 ; DATA: workspace: set by BuildAnimatedTileTables at run time; zero initially
     db 254 dup(0)
-byte_6888 label byte
+AnimPhase2Table label byte
 ; DATA: workspace: set by BuildAnimatedTileTables at run time; zero initially
     db 00h
-byte_6889 label byte
+AnimPhase2At1 label byte
 ; DATA: workspace: set by BuildAnimatedTileTables at run time; zero initially
     db 00h
-byte_688A label byte
+AnimPhase2At2 label byte
 ; DATA: workspace: set by BuildAnimatedTileTables at run time; zero initially
     db 254 dup(0)
 AnimTileFlags label byte
 ; DATA: AnimTileFlags: workspace: set by BuildAnimatedTileTables at run time; zero initially; read by AnimateTiles
     db 00h
-word_6989 label word
+AnimTileFlagsTail label word
+; Alias of AnimTileFlags[1]: the word store 0101h flags the 2nd and 3rd tile of a triple, so all
+; three tiles of an animated triple have AnimTileFlags = 1.
 ; DATA: workspace: set by BuildAnimatedTileTables at run time; zero initially
     db 255 dup(0)
-word_6A88 label word
+IrisPointX label word
+; X of the accepted iris points (70 words). The same 140 bytes are BuildDecorList's pointer
+; list (literal 6A88h); after the accepted points the iris loop reads stale entries (quirk).
 ; DATA: workspace: set by RunIrisClose at run time; zero initially
     db 140 dup(0)
-word_6B14 label word
+IrisPointY label word
+; Y of the accepted iris points (70 words); stale beyond the accepted count (see IrisPointX).
 ; DATA: workspace: set by RunIrisClose at run time; zero initially
     db 140 dup(0)
 ; DATA: text
@@ -6335,7 +6626,9 @@ CheckpointX label word
 CheckpointY label word
 ; DATA: CheckpointY: workspace: set by LoadLevel, ProcessPlayerContacts at run time; zero initially; read by UpdateLevelState
     db 00h, 00h
-word_6BB1 label word
+CeilingPushPtr label word
+; Pointer to an X/Y record that CeilingTileHeadBump's push branch moves by +-16. Never written:
+; it stays 0, so the branch uses ds:0000 (the 'KEYB.SQZ' text: X 454Bh, Y 4259h, cell 2554h).
 ; DATA: purpose unknown: read by CeilingTileHeadBump; no direct writer found; zero initially
     db 00h, 00h, 00h, 00h, 00h, 00h, 00h, 00h, 00h, 00h, 00h, 00h
 AnimVisibleFlag label byte
@@ -6344,10 +6637,14 @@ AnimVisibleFlag label byte
 PopupRingHead label word
 ; DATA: PopupRingHead: workspace: set by EmitPlayerTrail, EmitPlayerTrailAt +2 at run time; zero initially; read by UpdatePopupRing
     db 00h, 00h
-byte_6BC0 label byte
+WanderStepX label byte
+; Signed random step direction X (-15..15), scratch of one re-plan: UpdateWanderingChild and
+; UpdateFireflies each set it (NextWindRandom & 0Fh, sign toward the player) and read it at once.
 ; DATA: workspace: set by UpdateFireflies, UpdateWanderingChild at run time; zero initially
     db 00h
-byte_6BC1 label byte
+WanderStepY label byte
+; Signed random step direction Y (-15..15), scratch like WanderStepX. Wanderer: negative unless
+; PlayerY >= child Y + 32h (it keeps 50 px above the player); fireflies: their own rule.
 ; DATA: workspace: set by UpdateFireflies, UpdateWanderingChild at run time; zero initially
     db 00h
 AnimRemapPtr label word
@@ -6368,7 +6665,10 @@ PlayerAirFlags label byte
 StrokeCounter label byte
 ; DATA: StrokeCounter: workspace: set by UpdatePlayerStateCharge, UpdatePlayerStateCrouch +3 at run time; zero initially; read by UpdatePlayerRenderSlot
     db 00h
-byte_6BC9 label byte
+EnergyPieces label byte
+; Sixths of a heart (food pieces), normally 0..5. Food pickups add 1; at 6 with Energy < 3 it
+; becomes a heart (Energy + 1, back to 0); with Energy = 3 it keeps counting (unsigned, wraps).
+; DrainPlayerEnergy takes 1; below 0 it is 5 again and Energy - 1. SpawnPlayerBurst scatters it.
 ; DATA: workspace: set by DrainPlayerEnergy, ProcessPlayerContacts +1 at run time; zero initially
     db 00h
 LastLandY label word
@@ -6401,8 +6701,13 @@ PlayerActionTicks label byte
 AnimTickCounter label byte
 ; DATA: AnimTickCounter: workspace: set by AnimateTiles at run time; zero initially
     db 00h
-SnowFrameTick label byte
-; DATA: SnowFrameTick: workspace: set by DrawSpriteObjects at run time; zero initially; read by AnimateTallyPotFlame, BuildEffectDrawList +13
+SpritePassCounter label byte
+; The global frame counter of gameplay, incremented (INC WORD) only by DrawSpriteObjects, once
+; per sprite pass: also by the extra passes of TryCaveTrigger, RunIrisClose, PlayDeathBounce,
+; the tally, intro and game-over loops. Read as parity/modulo by gameplay (bursts, bosses,
+; level 5, cell changes, trail, effect sway, shake, proximity triggers) and as a 16-bit time
+; stamp (loc_80F7, loc_8AB1). Cleared per life by ResetLevelState.
+; DATA: SpritePassCounter: workspace: set by DrawSpriteObjects at run time; zero initially; read by AnimateTallyPotFlame, BuildEffectDrawList +13
     db 00h, 00h, 00h, 00h
 ScrollFollowGate label byte
 ; DATA: ScrollFollowGate: workspace: set by TryCaveTrigger at run time; zero initially; read by UpdateCameraFollow, UpdateCameraScroll +3
@@ -6419,8 +6724,12 @@ JumpCooldown label byte
 LandingBlockTimer label byte
 ; DATA: LandingBlockTimer: workspace: set by TryCaveTrigger, UpdatePlayer +2 at run time; zero initially; read by GroundTileReleaseLand
     db 00h
-word_6BE2 label word
-; DATA: workspace: set by UpdatePlayer, sub_67D7 at run time; zero initially; read by ProcessPlayerContacts, UpdateObjects
+EnemyTransformTimer label word
+; Frames of the utensil reward (ApplyCollectionRewards sets 294h = 660). While nonzero: enemy
+; child scripts stop and their frames are remapped (UpdateObjects, table ds:A801), an enemy
+; contact destroys the enemy (ProcessPlayerContacts), at 7 ShakeMagnitude = 9. Its low byte is
+; also ORed into ScriptFrameFlags (UpdateObjects). UpdatePlayer counts it down (saturating).
+; DATA: workspace: set by UpdatePlayer, ApplyCollectionRewards at run time; zero initially; read by ProcessPlayerContacts, UpdateObjects
     db 00h, 00h
 RespawnState label byte
 ; DATA: RespawnState: workspace: set by TriggerPlayerRespawnCore, UpdatePlayer at run time; zero initially; read by CheckPlayerBossContact, UpdateHud +2
@@ -6431,10 +6740,13 @@ EndSignal label byte
 LevelEndMode label byte
 ; DATA: LevelEndMode: workspace: set by ProcessPlayerContacts at run time; zero initially; read by UpdateLevelState
     db 00h
-byte_6BE7 label byte
+; FrameKeptPace (byte): 1 when the last WaitSoundTicks advance was exactly 3 ticks (the frame
+; grid was kept), 0 when the grid slipped. Only reader: PresentFrame's dead test.
+FrameKeptPace label byte
 ; DATA: workspace: set by WaitSoundTicks at run time; zero initially; read by PresentFrame
     db 00h
-byte_6BE8 label byte
+UnusedCountdown label byte
+; Decremented (saturating) by UpdatePlayer every frame; nothing sets it nonzero or reads it.
 ; DATA: workspace: set by UpdatePlayer at run time; zero initially
     db 00h, 00h
 ShakeMagnitude label byte
@@ -6450,16 +6762,25 @@ HScrollDir label byte
 VScrollActive label byte
 ; DATA: VScrollActive: workspace: set by UpdateVerticalCamera at run time; zero initially; read by EnterLevelView
     db 00h, 00h, 00h
-word_6BF1 label word
+VScrollTargetRow label word
+; Target screen row (tile rows below CameraRow) chosen by the last dead-zone trigger:
+; 3 or 8 while the player moves vertically, 9/8 (LevelFlags bit 0 clear) or 7/6 (bit 0 set)
+; when still. The follow stops when (PlayerY sar 4) - CameraRow equals it.
 ; DATA: workspace: set by UpdateVerticalCamera at run time; zero initially
     db 00h, 00h
 AirborneFlag label byte
 ; DATA: AirborneFlag: workspace: set by FinishPlayerLanding, GroundTileReleaseLand +4 at run time; zero initially
     db 00h, 00h, 00h
 SnowWind label word
+; Wind strength 0..255 from the level 0Fh wind script (UpdateWindAndFlakes); 0 elsewhere.
+; Gameplay: ApplyWindDrift pushes the player left by SnowWind shr 3; AnimateTiles runs twice
+; as fast while SnowWind >= 14h. Also the number of snow flakes drawn.
 ; DATA: SnowWind: workspace: set by UpdateWindAndFlakes at run time; zero initially; read by AnimateTiles, ApplyWindDrift
     db 00h, 00h
 ShakeRows label word
+; Image shift in pixels for the next frame's CopyRingWindowToPage and DrawSpriteObjects
+; (0 or ShakeMagnitude, written after PresentFrame by UpdateCameraShake). It moves sprites in
+; the visibility test, so it changes drawn flags. Cleared per life by ResetLevelState.
 ; DATA: ShakeRows: workspace: set by CopyRingWindowToPage, RunGameOverScreen +1 at run time; zero initially; read by DrawSpriteObjects
     db 00h, 00h
 PlatformDeltaX label word
@@ -6471,11 +6792,12 @@ PlatformDeltaY label word
 PlayerOnPlatform label byte
 ; DATA: PlayerOnPlatform: workspace: set by TryLandOnTerrainEntity, UpdatePlayerStateJump +1 at run time; zero initially; read by UpdateHorizontalCamera, UpdatePlayerCollision +5
     db 00h
-byte_6BFF label byte
-; DATA: workspace: set by sub_67D7 at run time; zero initially
+BonusCompleteFlag label byte
+; Set to 1 by ApplyCollectionRewards when the five BONUS letters complete; never read.
+; DATA: workspace: set by ApplyCollectionRewards at run time; zero initially
     db 00h
 BonusFlashTimer label byte
-; DATA: BonusFlashTimer: workspace: set by UpdatePlayer, sub_67D7 at run time; zero initially; read by UpdateHud
+; DATA: BonusFlashTimer: workspace: set by UpdatePlayer, ApplyCollectionRewards at run time; zero initially; read by UpdateHud
     db 00h
 FadeOutActive label byte
 ; DATA: FadeOutActive: workspace: set by ProcessPlayerContacts, RunLevelIntroScene +2 at run time; zero initially
@@ -6486,19 +6808,26 @@ FadeInActive label byte
 PaletteFadeStep label byte
 ; DATA: PaletteFadeStep: workspace: set by ProcessPlayerContacts, RunLevelIntroScene +2 at run time; zero initially
     db 00h
-byte_6C04 label byte
+LightsOffFlag label byte
+; 1 = palette darkened by a lights-off item (type B5h), 0 = lights on (type B4h). The exit
+; sequence fades the palette back in when set. Cleared by ResetLevelState.
 ; DATA: workspace: set by ProcessPlayerContacts at run time; zero initially; read by UpdateLevelState
     db 00h
 BossCounter label byte
+; Boss aggression counter (u8, saturating at 0FFh): +1 per damaging hit and per state-1 timeout,
+; +1 every 8th frame of state 1 while the player attacks; -(4 - BossLevelFactor) per contact.
+; State 1: >= 0Ah -> state 3, > 3 -> state 2; state 3 at 0 -> state 7.
 ; DATA: BossCounter: workspace: set by ApplyBossPartContact, IncrementBossCounter +1 at run time; zero initially
     db 00h
 BossVelX label word
+; Boss velocity in 1/16 px per frame (signed); moves only while airborne (zeroed on landing).
 ; DATA: BossVelX: workspace: set by CheckBossHits, UpdateBossFight at run time; zero initially
     db 00h, 00h
 BossVelY label word
 ; DATA: BossVelY: workspace: set by CheckBossHits, UpdateBossFight at run time; zero initially
     db 00h, 00h
-word_6C0A label word
+BossAnimLatch label word
+; The BossAnimPtr value BossAnimCursor was last restarted from (zeroed by ResetLevelState).
 ; DATA: workspace: set by UpdateBossFight at run time; zero initially
     db 00h, 00h
 ExtraLifeBlocks label word
@@ -6511,6 +6840,9 @@ ScoreHigh label word
 ; DATA: ScoreHigh: workspace: set by SpawnDebrisElement, UpdateLevelState at run time; zero initially; read by RenderTallyPanel, UpdateHud
     db 00h, 00h
 ItemTallyCounts label byte
+; Index = tally item type - 39h (types 39h..40h -> 0..7, 4Bh..0A6h -> 12h..6Dh). The tally loop
+; scans 0..70h; ResetItemTally clears 71h bytes. The region runs to ItemTotal (8Ch bytes); the
+; respawn snapshot writes 6C12h..6C9Fh and leaves 6C83h..6C9Dh stale (never read).
 ; DATA: ItemTallyCounts: workspace: set by ProcessPlayerContacts, UpdateLevelState at run time; zero initially
     db 140 dup(0)
 ItemTotal label word
@@ -6534,10 +6866,16 @@ HudCacheBonus label byte
 BonusLetterMask label byte
 ; DATA: BonusLetterMask: workspace: set by ProcessPlayerContacts, ProgramEntry +1 at run time; zero initially; read by UpdateHud
     db 00h
-byte_6CA8 label byte
+SpecialItemMask label byte
+; Bit i set when the player collects pool item frame 2Dh + i (i = 0..5, ProcessPlayerContacts).
+; Only bits 3..5 are read: when all three are set, ApplyCollectionRewards clears them and sets EnemyTransformTimer =
+; 294h (660 ticks). Bits 0..2 have no reader. Reset to 0 at a new game (LevelRestart AX != 0),
+; kept across levels and lives.
 ; DATA: workspace: set by ProcessPlayerContacts, ProgramEntry +1 at run time; zero initially
     db 00h
 FlakeTable label word
+; 256 flake words (6CA9h..6EA8h): byte address in the play field (40 bytes per row, < 1B58h);
+; pixel mask 02h shl ((low byte rol 1) & 3). The 20 firefly records follow at 6EA9h.
 ; DATA: FlakeTable: workspace: set by UpdateWindAndFlakes at run time; zero initially
     db 676 dup(0)
 ; DATA: purpose unknown: no reference found (searched routine accessors); initial bytes 24
@@ -6570,7 +6908,11 @@ SineTable label byte
     db 0D2h, 0D3h, 0D5h, 0D6h, 0D7h, 0D8h, 0D9h, 0DBh, 0DCh, 0DDh, 0DFh, 0E0h
     db 0E1h, 0E3h, 0E4h, 0E6h, 0E7h, 0E8h, 0EAh, 0EBh, 0EDh, 0EEh, 0F0h, 0F1h
     db 0F3h, 0F5h, 0F6h, 0F8h, 0F9h, 0FBh, 0FCh, 0FEh
-byte_7090 label byte
+; 256 signed bytes, 64 * cos(2*pi*i/256) (i = 0 gives 64, i = 64 gives 0), the
+; companion of SineTable (ds:6F90). Readers: RunIrisClose, SetChildOrbitPosition,
+;   UpdateGameOverSprites
+; (creature orbit Y), objects and render orbit code. Only the first 256 bytes are the table.
+CosineTable label byte
 ; DATA: text
     db '@???????>>>==<<;;:998766543210/.-,*)(', 27h, '&$'
 ; DATA: purpose unknown: no reference found (searched routine accessors); initial non-zero bytes
@@ -6593,6 +6935,9 @@ byte_7090 label byte
     db 35h, 36h, 36h, 37h, 38h, 39h, 39h, 3Ah, 3Bh, 3Bh, 3Ch, 3Ch
     db 3Dh, 3Dh, 3Eh, 3Eh, 3Eh, 3Fh, 3Fh, 3Fh, 3Fh, 3Fh, 3Fh, 3Fh
 FrameWidths label byte
+; Sprite frame table: 460 frames x 2 bytes (width in pixels, height in rows), terminated by a zero
+; word at ds:7528; FrameHeights is the odd byte of each pair (ds:7191). Widths are multiples of 8.
+; FrameHotX/FrameHotY (ds:752A/752B) use the same stride. See LoadSpriteSheet.
 ; DATA: FrameWidths: initialized state: read by DrawSpriteObjects, TestHitboxOverlap; no direct writer found; initial bytes 28
     db 28h
 FrameHeights label byte
@@ -6676,7 +7021,9 @@ FrameHeights label byte
     db 10h, 16h, 18h, 17h, 18h, 17h, 18h, 17h, 20h, 17h, 18h, 18h
     db 20h, 18h, 20h, 18h, 20h, 17h, 20h, 1Bh, 20h, 1Bh, 20h, 18h
     db 18h, 18h, 20h, 14h, 30h, 1Ch, 40h, 1Ch, 30h, 1Fh, 30h, 26h
-word_7522 label word
+MapMarkerFrameSize label word
+; Element 457 of FrameWidths/FrameHeights: low byte width 28h px, high byte height 22h rows
+;   (frame 457).
 ; DATA: initialized state: read by ShowWorldMapScrollIn; no direct writer found; initial non-zero bytes
     db 28h, 22h, 20h, 1Ah, 30h, 17h, 00h, 00h
 FrameHotX label byte
@@ -6761,10 +7108,16 @@ FrameHotY label byte
     db 18h, 10h, 18h, 10h, 18h, 10h, 17h, 10h, 1Bh, 10h, 1Bh, 10h
     db 18h, 0Ch, 18h, 10h, 14h, 19h, 1Ch, 20h, 1Bh, 18h, 1Dh, 18h
     db 26h, 14h, 22h, 10h, 1Ah, 17h, 17h, 00h, 00h
-word_78C4 label word
+VScrollDirtyStepPtr label word
+; Step table used while GridDirtyFlag != 0: VScrollCoarseStepTable (image) or VScrollStepTable
+; (RunFrontEnd, CpuClass >= 3, real game only; attract demos before the first game keep the
+; coarse table). Gameplay-observable through the camera position.
 ; DATA: workspace: set by RunFrontEnd at run time; initial bytes 4A 79; read by UpdateVerticalCamera
     db 4Ah, 79h
-byte_78C6 label byte
+VScrollStepTable label byte
+; 132 bytes: pixel distance to target row -> scroll step in pixels (1..16, fine steps).
+; Indexed without a bound: indices >= 132 read VScrollCoarseStepTable, >= 264 read
+; JumpArcVelTable (quirk, reads past).
 ; DATA: initialized state: read by UpdateVerticalCamera; no direct writer found; initial non-zero bytes
     db 01h, 01h, 01h, 01h, 01h, 01h, 02h, 02h, 02h, 02h, 02h, 02h
     db 02h, 02h, 02h, 02h, 02h, 02h, 02h, 02h, 02h, 02h, 02h, 02h
@@ -6777,6 +7130,10 @@ byte_78C6 label byte
     db 0Ch, 0Dh, 0Eh, 10h, 10h, 10h, 10h, 10h, 10h, 10h, 10h, 10h
     db 10h, 10h, 10h, 10h, 10h, 10h, 10h, 10h, 10h, 10h, 10h, 10h
     db 10h, 10h, 10h, 10h, 10h, 10h, 10h, 10h, 10h, 10h, 10h, 10h
+VScrollCoarseStepTable label byte
+; 132 bytes: distance -> step (1..16), larger steps than VScrollStepTable for short distances.
+; Reached through VScrollDirtyStepPtr; indices >= 132 read JumpArcVelTable (reads past).
+; DATA: initialized state: read by UpdateVerticalCamera; no direct writer found; initial non-zero bytes
     db 01h, 01h, 01h, 01h, 02h, 02h, 02h, 02h, 03h, 03h, 04h, 04h
     db 05h, 06h, 07h, 08h, 09h, 09h, 09h, 09h, 0Ah, 0Ah, 0Ah, 0Ah
     db 0Ah, 0Ah, 0Ah, 0Bh, 0Bh, 0Bh, 0Bh, 0Bh, 0Bh, 0Bh, 0Bh, 0Bh
@@ -6820,16 +7177,24 @@ ProjectileKindHandlers label word
     db 00h, 00h, 0Ch, 00h, 0Fh, 00h, 12h, 01h, 08h, 00h, 11h, 00h
     db 10h, 00h, 12h, 01h, 0FAh, 0FFh, 0EFh, 0FFh, 0AAh, 55h, 0D0h, 00h
     db 0E0h, 0FFh, 12h, 01h, 13h, 01h, 14h, 01h, 15h, 01h, 0F8h, 0FFh
-word_7B04 label word
+WeaponOverlayTable label word
+; Weapon records, 4 x 5 bytes indexed by 5 * PlayerWeaponType: +0 word = overlay table pointer
+; (8-byte rows: body frame key, overlay frame, dx, dy; 55AAh ends; a throwing weapon follows it
+; with projectile VelX, VelY and its frame script), +2 WeaponRecoveryTime, +3 WeaponPower,
+; +4 WeaponFlags. Values: w0 79F0h/2/19h/0, w1 7A32h/6/1Eh/0, w2 7A74h/6/14h/1, w3 7ABCh/0Ch/1Eh/3.
 ; DATA: initialized state: read by UpdatePlayerStateAttack, UpdatePlayerStateCharge +4; no direct writer found; initial bytes F0 79
     db 0F0h, 79h
-byte_7B06 label byte
+WeaponRecoveryTime label byte
+; Weapon record +2: AttackRecoveryTimer on the release frame (input forced to none meanwhile).
 ; DATA: initialized state: read by UpdatePlayerStateAttack, UpdatePlayerStateCharge +4; no direct writer found; initial bytes 02
     db 02h
-byte_7B07 label byte
+WeaponPower label byte
+; Weapon record +3: PlayerAttackPower (x4 while ChargeLevel != 0), hit points taken per hit.
 ; DATA: initialized state: read by UpdatePlayerStateAttack, UpdatePlayerStateCharge +4; no direct writer found; initial bytes 19
     db 19h
-byte_7B08 label byte
+WeaponFlags label byte
+; Weapon record +4: bit 0 = throws a projectile, projectile kind = (flags >> 1) & 3
+; (ProjectileKindHandlers: 0 heavy, VelY += 20h; 1 light, VelY -= 10h).
 ; DATA: initialized state: read by UpdatePlayerStateAttack, UpdatePlayerStateCharge +4; no direct writer found; initial non-zero bytes
     db 00h, 32h, 7Ah, 06h, 1Eh, 00h, 74h, 7Ah, 06h, 14h, 01h, 0BCh
     db 7Ah, 0Ch, 1Eh, 03h
@@ -6842,7 +7207,10 @@ PlayerAttackPower label byte
 AltMomentumStep label byte
 ; DATA: AltMomentumStep: workspace: set by UpdatePlayer, UpdatePlayerRenderSlot at run time; initial bytes 03
     db 03h
-word_7B1B label word
+AltPitchFrames label word
+; Alt-mode overlay frames by AltMomentumStep 0..6 (7Ch 7Bh 7Ah 79h 7Dh 7Eh 7Fh), used for pose
+; rows whose frame is >= 79h. The pose table follows at ds:7B29 (6-byte rows: body key word,
+; overlay frame word, dx s8, dy s8; key 0 ends). Read by UpdatePlayerRenderSlot.
 ; DATA: initialized state: read by UpdatePlayerRenderSlot; no direct writer found; initial non-zero bytes
     db 7Ch, 00h, 7Bh, 00h, 7Ah, 00h, 79h, 00h, 7Dh, 00h, 7Eh, 00h
     db 7Fh, 00h, 27h, 00h, 77h, 00h, 0FEh, 0EFh, 28h, 00h, 77h, 00h
@@ -6930,9 +7298,9 @@ SideTileHandlers label word
 GroundTileHandlers label word
     dw offset GroundTileSnapOrFall
     dw offset GroundTileLand
-    dw offset GroundTileLandSlope1
-    dw offset GroundTileLandSlope2
-    dw offset GroundTileLandSlope3
+    dw offset GroundTileLandTraction1
+    dw offset GroundTileLandTraction2
+    dw offset GroundTileLandTraction3
     dw offset GroundTileReleaseLand
     dw offset TriggerPlayerRespawn
 CeilingTileHandlers label word
@@ -6942,12 +7310,17 @@ CeilingTileHandlers label word
 L5Projectile label word
 ; Level-5 projectile records at 7DAFh, 5 records of 11 bytes: +0 word X, +2 word Y, +4 word frame
 ; (FFFFh = free), +6 word Y velocity (>>4 per frame), +8 word drift accumulator, +0Ah byte drift
-; step (negated at +-20h). Mirrored into render slots 55EEh.. by UpdateLevel5Sequence.
+; step (negated at +-20h). Mirrored into render slots 55EEh.. by UpdateLevel5Sequence; +4 is
+; the base frame, and the mirror slot shows +1/+2 while drifting right/left.
 ; DATA: L5Projectile: 55 bytes of workspace; filled with 0FFh by code at MODULE3 2021 (mov di,7DAFh)
     db 55 dup(0)
+; Chain-dot pool at 7DE6h, 20 records of 6 bytes: +0 word anchor X (FFFFh = free), +2 word anchor
+; Y, +4 byte angle index (256 per turn; X uses SineTable, Y uses CosineTable = cosine), +5 byte
+; distance (pixels). UpdateEffectParticles plots one XOR pixel at anchor + distance * (sin, cos)
+; and frees the record in the same frame. Written by SpawnDebrisLine (rope of rope children).
 DebrisRecord label word
 ; Debris pool at 7DE6h, 20 records of 6 bytes: +0 word X (FFFFh = free), +2 word Y, +4 byte kind
-; (AL from SpawnDebrisLine), +5 byte phase. Walked by the effect system (sub_4B8E, bp = 20).
+; (AL from SpawnDebrisLine), +5 byte phase. Walked by the effect system (UpdateEffectParticles, bp = 20).
 ; pre2_port 4.12 names +4 angle and +5 speed; the writer here does not prove that.
 ; DATA: DebrisRecord: 120 bytes of workspace; filled with 0FFh by code at MODULE3 2017 (mov di,7DE6h)
     db 120 dup(0)
@@ -6960,8 +7333,8 @@ GroundTypeTable label byte
 TileFlagsTable label byte
 ; DATA: table: tile flags, 256 x byte (&0Fh handler, 40h foreground, 10h side-solid); filled by LoadLevel from the level file (step 5 copy 7E5Eh..9202h)
     db 256 dup(0)
-LevelPropHeader label word
-; DATA: LevelPropHeader: purpose unknown: read by UpdateVerticalCamera; no direct writer found; zero initially
+CameraBandTopRow label word
+; DATA: CameraBandTopRow: purpose unknown: read by UpdateVerticalCamera; no direct writer found; zero initially
     db 00h, 00h
 LevelStartX label word
 ; DATA: LevelStartX: purpose unknown: read by LoadLevel, ResetRenderSlots; no direct writer found; zero initially
@@ -6969,14 +7342,20 @@ LevelStartX label word
 LevelStartY label word
 ; DATA: LevelStartY: purpose unknown: read by LoadLevel, ResetRenderSlots; no direct writer found; zero initially
     db 00h, 00h
-CameraLeftLimit label word
-; DATA: CameraLeftLimit: workspace: set by TryCaveTrigger at run time; zero initially; read by ScrollViewRight, UpdatePlayer
+CameraRightLimitCol label word
+; DATA: CameraRightLimitCol: workspace: set by TryCaveTrigger at run time; zero initially; read by ScrollViewRight, UpdatePlayer
     db 00h, 00h
 LevelFlags label byte
 ; DATA: LevelFlags: workspace: set by TryCaveTrigger at run time; zero initially; read by EnterLevelView, GroundTileReleaseLand +9
     db 00h
-word_8167 label word
-; DATA: table: word per tile (fg tile graphics index; 652 bytes here); filled by LoadLevel from the level file (step 5 copy 7E5Eh..9202h)
+TileForegroundGraphic label word
+; 256 words, indexed by tile id: 128-byte graphic number in FRONT.SQZ (segment ForegroundTileSegment) used by
+; DrawForegroundTile; meaningful only for tiles with TileFlagsTable bit 40h (other words are
+; editor residue up to FFFDh). The 652-byte db row also spans the 20 cave-trigger records at
+;   8367h
+; (7 bytes: word source tile, word camera col/row, word destination col/row, byte
+;   ScrollFollowGate).
+; DATA: table: word per tile (FRONT.SQZ graphic per tile, used for tiles with flag 40h; 8167h..83F2h also spans the cave-trigger table at 8367h); filled by LoadLevel from the level file (step 5 copy 7E5Eh..9202h)
     db 652 dup(0)
 ; DATA: proximity trigger records, 15 x 10 bytes (+0 map offset, +2 width, +3 rows)
     db 150 dup(0)
@@ -6997,18 +7376,25 @@ TileSolidProps label byte
     db 490 dup(0)
 ; DATA: terrain entity records, 16 x 15 bytes (+4 word X, FFFFh = inactive)
     db 240 dup(0)
-word_91F7 label word
+BossMinX label word
+; Boss level data (template 9203h -> 815Eh): BossMinX..BossMaxX bound BossX (signed; a move
+; outside is dropped, the velocity kept). Level 2: 0C70h..0FD0h, level 8: 0680h..08C0h.
 ; DATA: purpose unknown: read by UpdateBossFight; no direct writer found; zero initially
     db 00h, 00h
-word_91F9 label word
+BossMaxX label word
 ; DATA: purpose unknown: read by UpdateBossFight; no direct writer found; zero initially
     db 00h, 00h
-byte_91FB label byte
+BossLevelFactor label byte
+; Per-level boss factor (level 2: 2, level 8: 3): aimed-jump reach 50h * factor px, and
+; BossCounter loses 4 - factor per player contact.
 ; DATA: purpose unknown: read by ApplyBossPartContact, UpdateBossFight; no direct writer found; zero initially
     db 00h
 BossEnergy label word
 ; DATA: BossEnergy: workspace: set by CheckBossHits at run time; zero initially; read by UpdateBossFight
     db 00h, 00h
+; 0FFh = inactive (UpdateObjects skips the boss); 0 dormant, 1 watch, 2 leap/aimed jump,
+; 3 attack, 4 pound, 5 hit stagger, 6 defeated (BossEnergy went negative), 7 retreat.
+; Loaded from level data (0 on levels 2 and 8, 0FFh elsewhere); restored on respawn.
 BossState label byte
 ; 0FFh = inactive; 0..5 and 7 are active states (not individually named); 6 = defeated (set when
 ; BossEnergy goes below zero).
@@ -7022,45 +7408,61 @@ BossY label word
     db 2 dup(0)
 ; DATA: purpose unknown: zero buffer after BossY; no direct reference found
     db 4261 dup(0)
-byte_A2A8 label byte
+CellChangeMarks label byte
+; 80 bytes, one per cell-change record (8C8Dh). Flood fill of TriggerCellChangeGroup: 1 = revealed
+; in this fill. RestartFromCheckpoint reuses it as a snapshot: 1 = record still pending.
 ; DATA: workspace: set by TriggerCellChangeGroup at run time; zero initially
     db 80 dup(0)
 ; DATA: text
     db 'PRESENT.SQZ', 0
 ; DATA: text
     db 'TITUS.SQZ', 0
-word_A30E label word
+WanderDistSqLow label word
+; Low word of the 32-bit squared child-to-player distance dX*dX + dY*dY (pixels squared), written
+; and read only inside one UpdateWanderingChild call (threat test < 2710h = 100 px).
 ; DATA: workspace: set by UpdateWanderingChild at run time; zero initially
     db 00h, 00h
-word_A310 label word
+WanderDistSqHigh label word
+; High word of the 32-bit squared distance (see WanderDistSqLow).
 ; DATA: workspace: set by UpdateWanderingChild at run time; zero initially
     db 00h, 00h
 FollowerOverlapMode label byte
 ; DATA: FollowerOverlapMode: workspace: set by UpdateFollowerSlots, UpdateLevel5Sequence at run time; initial non-zero bytes; read by TestHitboxOverlap
     db 00h, 00h, 17h, 10h, 10h, 07h, 14h, 04h, 04h, 04h, 00h, 00h
     db 00h, 00h, 00h, 00h, 00h, 00h
-byte_A324 label byte
+Level5HitRecoil label byte
+; Frames of level 5 hit recoil (6 on a hit); at 1 the hit poses are undone; pose steps wait.
 ; DATA: workspace: set by TryCaveTrigger, UpdateLevel5Sequence at run time; zero initially
     db 00h
-byte_A325 label byte
+Level5HitsLeft label byte
+; Hits left in the level 5 phase: 5 for phase 0 (TryCaveTrigger), then 7 per phase.
 ; DATA: workspace: set by TryCaveTrigger, UpdateLevel5Sequence at run time; zero initially
     db 00h
 Level5Phase label word
+; Level 5 tree phase: 0, 1, 2 fighting (targets slot 103, 105, 107), 3 defeated. Outside the
+; respawn template; TryCaveTrigger resets its low byte.
 ; DATA: Level5Phase: workspace: set by TryCaveTrigger, UpdateLevel5Sequence at run time; zero initially; read by SpawnChildOnPlayerBox, UpdateObjects
     db 00h, 00h
-byte_A328 label byte
+Level5PartCFrame label byte
+; Level 5 part C (slot 103, phase 0 only) frame 0..2, advanced every 4th SpritePassCounter.
 ; DATA: workspace: set by TryCaveTrigger, UpdateLevel5Sequence at run time; zero initially
     db 00h
-byte_A329 label byte
+Level5PartBPose label byte
+; Level 5 part B (slots 105/104, phases 0-1) pose 0..2, 3 = hit pose.
 ; DATA: workspace: set by TryCaveTrigger, UpdateLevel5Sequence at run time; zero initially
     db 00h
-byte_A32A label byte
+Level5PartAPose label byte
+; Level 5 part A (slots 107/106) pose 0..2, 3 = hit pose; poses 0 and 2 drop a leaf. Becomes
+; 0FFh after a phase-2 hit at pose 0 (reads past the pose table).
 ; DATA: workspace: set by TryCaveTrigger, UpdateLevel5Sequence at run time; zero initially
     db 00h
-byte_A32B label byte
+Level5StepTimer label byte
+; Frames until the next level 5 pose step (u8, saturating decrement every frame).
 ; DATA: workspace: set by TryCaveTrigger, UpdateLevel5Sequence at run time; zero initially
     db 00h
-byte_A32C label byte
+Level5StepsLeft label byte
+; Level 5 pose steps left before a random rest; reloaded with (random & 0Fh) * 8 (0 wraps to
+; 255 steps).
 ; DATA: workspace: set by TryCaveTrigger, UpdateLevel5Sequence at run time; zero initially
     db 00h, 00h
 LastSpawnedChild label word
@@ -7101,10 +7503,15 @@ ScriptFrameFlags label byte
 ; handlers after the step (UpdateLeapChild, UpdateChargerChild, CullChildAt paths).
 ; DATA: ScriptFrameFlags: workspace: set by UpdateObjects at run time; zero initially; read by UpdateChargerChild, UpdateLeapChild
     db 00h
-word_A341 label word
+PlayerBoxSpawnIndex label word
+; Byte offset 0, 2, .., 0Eh into PlayerBoxSpawnOffsets: the next X offset of an entity kind 10
+; spawn. Advanced by 2 (mod 10h) on every allocation, also when the ground search then fails.
+; Zeroed at level start (LevelRestart path), kept across checkpoint respawns.
 ; DATA: workspace: set by ProgramEntry, SpawnChildOnPlayerBox at run time; zero initially
     db 00h, 00h
-word_A343 label word
+PlayerBoxSpawnOffsets label word
+; 8 signed words: child X = PlayerX + offset for SpawnChildOnPlayerBox, cycled by
+; PlayerBoxSpawnIndex: +120, +100, -90, +110, -120, +40, +80, +60 pixels. Read-only.
 ; DATA: initialized state: read by SpawnChildOnPlayerBox; no direct writer found; initial non-zero bytes
     db 78h, 00h, 64h, 00h, 0A6h, 0FFh, 6Eh, 00h, 88h, 0FFh, 28h, 00h
     db 50h, 00h, 3Ch, 00h
@@ -7115,7 +7522,9 @@ BonusPointTable label word
     db 4Bh, 00h, 50h, 00h, 64h, 00h, 0C8h, 00h, 0F4h, 01h, 20h, 03h
     db 0E8h, 03h, 0D0h, 07h, 0B8h, 0Bh, 70h, 17h, 10h, 27h
 BonusItemClass label byte
-; DATA: BonusItemClass: byte class per tally item index 0..6Fh (word_A3E5 follows)
+; Index = tally item type - 39h; value = class 0..10h into BonusPointTable. Entries 6Eh/6Fh
+; (9Ah) belong to the hazard types 0A7h/0A8h and are never counted.
+; DATA: BonusItemClass: byte class per tally item index 0..6Fh (StompPopupFrames follows)
     db 10h, 0Fh, 0Dh, 0Eh, 0Ch, 0Ch, 0Dh, 0Eh, 00h, 00h, 00h, 00h
     db 00h, 00h, 00h, 00h, 00h, 00h, 03h, 03h, 02h, 02h, 01h, 01h
     db 03h, 02h, 03h, 03h, 03h, 02h, 03h, 00h, 00h, 00h, 00h, 00h
@@ -7126,102 +7535,128 @@ BonusItemClass label byte
     db 04h, 07h, 05h, 04h, 04h, 05h, 07h, 04h, 0Bh, 07h, 03h, 06h
     db 06h, 06h, 06h, 03h, 06h, 0Ah, 07h, 05h, 05h, 0Bh, 0Ah, 08h
     db 09h, 00h, 9Ah, 9Ah
-word_A3E5 label word
+StompPopupFrames label word
+; Popup frames for repeated stomps on one child (count in child +10h bits 2..7): stomps 2, 4, 6,
+; 8, 10 spawn E0h, E1h, 12Dh, 12Eh, 12Fh (words at +2..+0Ah, read unaligned). Word 0 is never
+; read here; its low byte 9Bh is BonusItemClass[70h], read by the tally only with a zero count.
 ; DATA: initialized state: read by ProcessPlayerContacts; no direct writer found; initial non-zero bytes
     db 9Bh, 00h, 0E0h, 00h, 0E1h, 00h, 2Dh, 01h, 2Eh, 01h, 2Fh, 01h
-byte_A3F1 label byte
+KillPopupCounts label byte
+; Score-popup pieces per destroyed child: index (child hit counter +10h >> 3) & 7. 6 entries
+; 1, 2, 3, 4, 6, 8; indices 6 and 7 would read BossStateTimer (unreachable: the counter
+; stays below 30h, see ProcessPlayerContacts).
 ; DATA: debris count table: byte i = pieces for (object phase >> 3) & 7 (6 bytes + 2 zero)
     db 01h, 02h, 03h, 04h, 06h, 08h
 BossStateTimer label word
+; Frames in the current boss state (u16); not reset by level setup.
 ; DATA: BossStateTimer: workspace: set by CheckBossHits, UpdateBossFight at run time; zero initially
     db 00h, 00h
-byte_A3F9 label byte
-; DATA: workspace: set by UpdateBossFight at run time; zero initially; read by sub_93F6
+BossOpByte label byte
+; The current boss animation op byte: op = byte & 0BFh, bit 6 = lowered variant (P1 + 2 px,
+; P2..P4 + 1 px).
+; DATA: workspace: set by UpdateBossFight at run time; zero initially; read by ComputeBossPose
     db 00h
-byte_A3FA label byte
-; DATA: workspace: set by UpdateBossFight at run time; zero initially; read by sub_93F6
+BossMirrored label byte
+; 1 when BossX < PlayerX (unsigned): parts mirrored (joint dx negated, frame bit 15 toggled).
+; DATA: workspace: set by UpdateBossFight at run time; zero initially; read by ComputeBossPose
     db 00h
 BossDistX label word
+; abs(PlayerX - BossX), 16-bit; activity gate 190h, engage/disengage 0FAh.
 ; DATA: BossDistX: workspace: set by UpdateBossFight at run time; zero initially
     db 00h, 00h
-word_A3FD label word
+BossHitTick label word
+; SpritePassCounter of the last damaging hit; hits within 16h ticks are ignored. Never reset
+; (SpritePassCounter is zeroed at each level setup).
 ; DATA: workspace: set by CheckBossHits at run time; zero initially
     db 00h, 00h
-word_A3FF label word
+BossAnimCursor label word
+; Cursor in the boss animation scripts (0A427h..0A484h): ops 00h..7Fh, jumps 80h..FFh.
 ; DATA: workspace: set by UpdateBossFight at run time; initial bytes 27 A4
     db 27h, 0A4h
 BossAnimPtr label word
+; Animation script requested by the boss state machine; a change restarts BossAnimCursor.
 ; DATA: BossAnimPtr: workspace: set by UpdateBossFight at run time; zero initially
     db 00h, 00h
-word_A403 label word
-; DATA: workspace: set by UpdateBossFight at run time; zero initially; read by sub_93F6
+BossPart0X label word
+; Boss pose, five {X, Y, frame} triples P0..P4 at 0A403h (6 bytes each), written by
+; ComputeBossPose; P0 = anchor (BossX, BossY). The *FrameHi labels are the frame words' high
+; bytes (mirror toggles), not separate words.
+; DATA: workspace: set by UpdateBossFight at run time; zero initially; read by ComputeBossPose
     db 00h, 00h
-word_A405 label word
-; DATA: workspace: set by UpdateBossFight at run time; zero initially; read by sub_93F6
+BossPart0Y label word
+; DATA: workspace: set by UpdateBossFight at run time; zero initially; read by ComputeBossPose
     db 00h, 00h
-word_A407 label word
-; DATA: workspace: set by sub_93F6 at run time; zero initially
+BossPart0Frame label word
+; DATA: workspace: set by ComputeBossPose at run time; zero initially
     db 00h
-word_A408 label word
-; DATA: workspace: set by sub_93F6 at run time; zero initially
+BossPart0FrameHi label word
+; DATA: workspace: set by ComputeBossPose at run time; zero initially
     db 00h
-word_A409 label word
-; DATA: workspace: set by sub_93F6 at run time; zero initially
+BossPart1X label word
+; DATA: workspace: set by ComputeBossPose at run time; zero initially
     db 00h, 00h
-word_A40B label word
-; DATA: workspace: set by sub_93F6 at run time; zero initially
+BossPart1Y label word
+; DATA: workspace: set by ComputeBossPose at run time; zero initially
     db 00h, 00h
-word_A40D label word
-; DATA: workspace: set by sub_93F6 at run time; zero initially
+BossPart1Frame label word
+; DATA: workspace: set by ComputeBossPose at run time; zero initially
     db 00h
-word_A40E label word
-; DATA: workspace: set by sub_93F6 at run time; zero initially
+BossPart1FrameHi label word
+; DATA: workspace: set by ComputeBossPose at run time; zero initially
     db 00h
-word_A40F label word
-; DATA: workspace: set by sub_93F6 at run time; zero initially
+BossPart2X label word
+; DATA: workspace: set by ComputeBossPose at run time; zero initially
     db 00h, 00h
-word_A411 label word
-; DATA: workspace: set by sub_93F6 at run time; zero initially
+BossPart2Y label word
+; DATA: workspace: set by ComputeBossPose at run time; zero initially
     db 00h, 00h
-word_A413 label word
-; DATA: workspace: set by sub_93F6 at run time; zero initially
+BossPart2Frame label word
+; DATA: workspace: set by ComputeBossPose at run time; zero initially
     db 00h
-word_A414 label word
-; DATA: workspace: set by sub_93F6 at run time; zero initially
+BossPart2FrameHi label word
+; DATA: workspace: set by ComputeBossPose at run time; zero initially
     db 00h
-word_A415 label word
-; DATA: workspace: set by sub_93F6 at run time; zero initially
+BossPart3X label word
+; DATA: workspace: set by ComputeBossPose at run time; zero initially
     db 00h, 00h
-word_A417 label word
-; DATA: workspace: set by sub_93F6 at run time; zero initially
+BossPart3Y label word
+; DATA: workspace: set by ComputeBossPose at run time; zero initially
     db 00h, 00h
-word_A419 label word
-; DATA: workspace: set by sub_93F6 at run time; zero initially
+BossPart3Frame label word
+; DATA: workspace: set by ComputeBossPose at run time; zero initially
     db 00h
-word_A41A label word
-; DATA: workspace: set by sub_93F6 at run time; zero initially
+BossPart3FrameHi label word
+; DATA: workspace: set by ComputeBossPose at run time; zero initially
     db 00h
-word_A41B label word
-; DATA: workspace: set by sub_93F6 at run time; zero initially
+BossPart4X label word
+; DATA: workspace: set by ComputeBossPose at run time; zero initially
     db 00h, 00h
-word_A41D label word
-; DATA: workspace: set by sub_93F6 at run time; zero initially
+BossPart4Y label word
+; DATA: workspace: set by ComputeBossPose at run time; zero initially
     db 00h, 00h
-word_A41F label word
-; DATA: workspace: set by sub_93F6 at run time; zero initially
+BossPart4Frame label word
+; DATA: workspace: set by ComputeBossPose at run time; zero initially
     db 00h
-word_A420 label word
-; DATA: workspace: set by sub_93F6 at run time; zero initially
+BossPart4FrameHi label word
+; DATA: workspace: set by ComputeBossPose at run time; zero initially
     db 00h
-word_A421 label word
-; DATA: workspace: set by sub_93B2 at run time; zero initially; read by CheckPlayerBossContact
+BossStrikePartSlot label word
+; Render slot (103..107) holding part P4: contact hurts the player.
+; DATA: workspace: set by PlaceBossParts at run time; zero initially; read by CheckPlayerBossContact
     db 00h, 00h
-word_A423 label word
-; DATA: workspace: set by sub_93B2 at run time; zero initially; read by CheckHazardHitsBoss, CheckPlayerBossContact
+BossGuardPartSlot label word
+; Render slot holding part P3: hurts the player; with frame 19Ch/19Dh it blocks weapons.
+; DATA: workspace: set by PlaceBossParts at run time; zero initially; read by CheckHazardHitsBoss, CheckPlayerBossContact
     db 00h, 00h
-word_A425 label word
-; DATA: workspace: set by sub_93B2 at run time; initial non-zero bytes; read by CheckHazardHitsBoss, CheckPlayerBossContact
-    db 00h, 00h, 00h, 00h, 00h, 00h, 00h, 00h, 40h, 40h, 40h, 40h
+BossWeakPartSlot label word
+; Render slot holding part P2: the only part weapons damage; the player bounces on it.
+; The bytes after it are the boss animation scripts (0A427h).
+; DATA: workspace: set by PlaceBossParts at run time; initial non-zero bytes; read by CheckHazardHitsBoss, CheckPlayerBossContact
+    db 00h, 00h
+BossAnimScripts label byte
+; DATA: boss animation scripts: op bytes 00h..7Fh, relative jumps 80h..FFh (12 scripts)
+; DATA: workspace: set by PlaceBossParts at run time; initial non-zero bytes; read by CheckHazardHitsBoss, CheckPlayerBossContact
+    db 00h, 00h, 00h, 00h, 00h, 00h, 40h, 40h, 40h, 40h
     db 40h, 40h, 0F4h, 00h, 00h, 00h, 40h, 40h, 40h, 0FAh, 10h, 50h
     db 10h, 11h, 51h, 11h, 10h, 50h, 10h, 11h, 51h, 11h, 10h, 50h
     db 10h, 11h, 51h, 11h, 00h, 00h, 40h, 40h, 00h, 00h, 40h, 40h
@@ -7229,42 +7664,66 @@ word_A425 label word
     db 0FFh, 07h, 0FFh, 0Dh, 0Dh, 0Dh, 0Eh, 0Eh, 0Eh, 0FAh, 0Dh, 0Dh
     db 0Ch, 0Ch, 0FCh, 0Dh, 0Dh, 0Eh, 0Eh, 0FCh, 12h, 12h, 52h, 12h
     db 0Eh, 0Eh, 4Eh, 0Eh, 0F8h, 05h, 0FFh, 05h, 05h, 0Fh, 0Fh, 0FCh
+Level5PartAPoses label word
+; DATA: level 5 part A poses: 4 rows x 2 {X, Y, frame} (slots 107, 106); row 3 = hit
     db 0A9h, 03h, 0D4h, 07h, 0A4h, 01h, 0D1h, 03h, 0B9h, 07h, 0A5h, 01h
     db 0A2h, 03h, 0A6h, 07h, 0A6h, 01h, 0B4h, 03h, 9Fh, 07h, 0A7h, 01h
     db 96h, 03h, 8Ah, 07h, 0A8h, 01h, 0B6h, 03h, 9Ch, 07h, 0A9h, 01h
     db 0E0h, 03h, 95h, 07h, 0B6h, 01h, 00h, 00h, 00h, 00h, 0FFh, 0FFh
+Level5PartBPoses label word
+; DATA: level 5 part B poses: 4 rows x 2 {X, Y, frame} (slots 105, 104); row 3 = hit
     db 0D5h, 03h, 0C1h, 07h, 0AAh, 01h, 0FAh, 03h, 0B6h, 07h, 0ABh, 01h
     db 0E8h, 03h, 0A8h, 07h, 0ACh, 01h, 0FFh, 03h, 88h, 07h, 0ADh, 01h
     db 0D9h, 03h, 9Bh, 07h, 0AEh, 01h, 0FFh, 03h, 0A8h, 07h, 0AFh, 01h
     db 05h, 04h, 0A9h, 07h, 0B7h, 01h, 00h, 00h, 00h, 00h, 0FFh, 0FFh
+Level5PartCFrames label word
+; DATA: level 5 part C frames: 3 x {X, Y, frame} (slot 103)
     db 0E3h, 03h, 73h, 07h, 0B0h, 01h, 0E4h, 03h, 71h, 07h, 0B1h, 01h
     db 0E4h, 03h, 73h, 07h, 0B2h, 01h
-word_A4F7 label word
+Level9ScheduleCursor label word
+; Next entry of the level 9 schedule at 0A4F9h: {script, repeat count} words; an FFFFh entry
+; holds a relative wrap (FFE8h back to the start).
 ; DATA: workspace: set by RunLevel9Script at run time; initial non-zero bytes
-    db 0F9h, 0A4h, 1Bh, 0A5h, 05h, 00h, 5Ah, 0A5h, 01h, 00h, 1Bh, 0A5h
+    db 0F9h, 0A4h
+Level9Schedule label word
+; DATA: level 9 schedule: 6 x {script, repeat count}, then FFFFh, relative wrap FFE8h
+; DATA: workspace: set by RunLevel9Script at run time; initial non-zero bytes
+    db 1Bh, 0A5h, 05h, 00h, 5Ah, 0A5h, 01h, 00h, 1Bh, 0A5h
     db 03h, 00h, 5Ah, 0A5h, 02h, 00h, 1Bh, 0A5h, 02h, 00h, 40h, 0A5h
     db 01h, 00h, 0FFh, 0FFh, 0E8h, 0FFh
-byte_A515 label byte
+Level9RepeatsLeft label byte
+; Script loop jumps left before the next level 9 schedule entry.
 ; DATA: workspace: set by RunLevel9Script at run time; zero initially
     db 00h
-byte_A516 label byte
+Level9HitCycle label byte
+; Level 9 hit counter mod 4 (starts 3): at 0 the hit plays script 0A540h instead of 0A534h.
 ; DATA: workspace: set by RunLevel9Script at run time; zero initially
     db 00h
 Level9ScriptPtr label word
+; FFFFh = level 9 boss not started (ResetLevelState writes it on every level setup).
 ; Level-9 bytecode cursor (RunLevel9Script). pre2_port conflict M lists this address as the boss
 ; state; the code shows a bytecode cursor (FFh/FEh/FDh opcodes).
 ; DATA: Level9ScriptPtr: workspace: set by ResetLevelState, RunLevel9Script at run time; initial bytes 1B A5
     db 1Bh, 0A5h
-word_A519 label word
+Level9BossEnergy label word
+; Level 9 boss hits left: 18h at start, -1 per frame with a weapon in the window (byte,
+; saturating); 0 = defeated (sparkles emitted once). The bytes after it are the scripts.
 ; DATA: workspace: set by RunLevel9Script at run time; initial non-zero bytes
-    db 00h, 00h, 01h, 01h, 01h, 01h, 01h, 01h, 01h, 01h, 01h, 01h
+    db 00h, 00h
+Level9Scripts label byte
+; DATA: level 9 scripts: glyphs 00h..7Fh, FDh sound, FEh/FFh particles, jumps
+; DATA: workspace: set by RunLevel9Script at run time; initial non-zero bytes
+    db 01h, 01h, 01h, 01h, 01h, 01h, 01h, 01h, 01h, 01h
     db 01h, 01h, 04h, 04h, 04h, 04h, 04h, 04h, 04h, 04h, 04h, 04h
     db 04h, 04h, 0E8h, 03h, 03h, 03h, 0FDh, 03h, 03h, 03h, 03h, 03h
     db 03h, 03h, 0F1h, 00h, 00h, 0FFh, 03h, 03h, 0FEh, 03h, 00h, 00h
     db 00h, 03h, 03h, 03h, 03h, 00h, 0FEh, 00h, 03h, 03h, 03h, 00h
     db 00h, 03h, 03h, 03h, 0E7h, 04h, 04h, 04h, 04h, 04h, 04h, 04h
     db 01h, 01h, 01h, 01h, 01h, 01h, 01h, 00h, 00h, 00h, 0FFh, 00h
-    db 00h, 00h, 00h, 0EAh, 0A2h, 01h, 9Ah, 01h, 95h, 01h, 9Fh, 01h
+    db 00h, 00h, 00h, 0EAh
+BossOpTable label word
+; DATA: boss ops: 13h x {frame words P0..P4, part pointers for slots 103..107}
+    db 0A2h, 01h, 9Ah, 01h, 95h, 01h, 9Fh, 01h
     db 0A0h, 01h, 1Bh, 0A4h, 0Fh, 0A4h, 09h, 0A4h, 03h, 0A4h, 15h, 0A4h
     db 0A2h, 01h, 9Ah, 01h, 96h, 01h, 9Dh, 01h, 0A0h, 01h, 1Bh, 0A4h
     db 0Fh, 0A4h, 09h, 0A4h, 03h, 0A4h, 15h, 0A4h, 0A2h, 01h, 9Ah, 01h
@@ -7296,6 +7755,8 @@ word_A519 label word
     db 97h, 01h, 9Dh, 01h, 9Eh, 81h, 1Bh, 0A4h, 0Fh, 0A4h, 09h, 0A4h
     db 03h, 0A4h, 15h, 0A4h, 0A3h, 01h, 9Ah, 01h, 95h, 01h, 0A0h, 81h
     db 9Dh, 81h, 1Bh, 0A4h, 0Fh, 0A4h, 09h, 0A4h, 15h, 0A4h, 03h, 0A4h
+BossJointTable label word
+; DATA: boss joint table: 46 x {parent frame, child frame, s8 dx, s8 dy}
     db 0A2h, 01h, 99h, 01h, 0F8h, 0E9h, 0A2h, 01h, 9Ah, 01h, 0FBh, 0EBh
     db 0A2h, 01h, 9Bh, 01h, 0F6h, 0E8h, 0A1h, 01h, 99h, 01h, 0F6h, 0DBh
     db 0A1h, 01h, 9Ah, 01h, 01h, 0DDh, 0A1h, 01h, 9Bh, 01h, 0F3h, 0DAh
@@ -7319,6 +7780,11 @@ word_A519 label word
     db 9Ah, 01h, 9Eh, 81h, 29h, 0EAh, 9Ah, 01h, 0A0h, 01h, 09h, 13h
     db 9Bh, 01h, 9Dh, 81h, 1Ah, 0F9h, 9Bh, 01h, 9Eh, 81h, 29h, 0F3h
     db 9Bh, 01h, 0A0h, 01h, 0Ch, 1Eh, 9Ah, 01h, 0A0h, 81h, 0ECh, 16h
+ChildFrameRemapTable label word
+; Transform remap (EnemyTransformTimer != 0): triples (low, high, replacement) in the 138h-based frame
+; space, ascending, ended by a low word FFFFh. A frame in [low, high] is shown as
+; replacement + 35h and the child's script is not advanced (UpdateObjects).
+; DATA: workspace: set by RunLevel9Script at run time; initial non-zero bytes
     db 38h, 01h, 3Ch, 01h, 56h, 00h, 3Eh, 01h, 49h, 01h, 6Fh, 00h
     db 4Ah, 01h, 53h, 01h, 6Dh, 00h, 54h, 01h, 55h, 01h, 5Dh, 00h
     db 56h, 01h, 58h, 01h, 5Ch, 00h, 59h, 01h, 5Ch, 01h, 68h, 00h
@@ -7328,7 +7794,16 @@ word_A519 label word
     db 7Eh, 01h, 81h, 01h, 5Ah, 00h, 82h, 01h, 8Bh, 01h, 51h, 00h
     db 8Ch, 01h, 91h, 01h, 5Eh, 00h, 92h, 01h, 94h, 01h, 0A1h, 00h
     db 0FFh, 0FFh, 91h, 00h, 91h, 00h, 92h, 00h, 92h, 00h, 93h, 00h
-    db 93h, 00h, 0F4h, 0FFh, 01h, 7Dh, 00h, 00h, 28h, 00h, 0FEh, 0FFh
+    db 93h, 00h, 0F4h, 0FFh
+ChildScriptTable label word
+; Child animation scripts. Sections `7D01h, kind` (kind = entity kind & 7Fh); inside a section
+; each entry starts with its key word = ENT_SPRITE - 138h. Words >= 0 are frame commands
+; (bits 0..12 frame - 138h, bits 13..15 event flags), negative words are relative byte jumps,
+; 7D00h separates an entry's live script from its death script (SkipScriptToMarker).
+; UpdateObjects searches from ds:A86Fh + 2 with no bound; a key also matches inside an
+; earlier entry of the same section (the first equal word wins).
+; DATA: workspace: set by RunLevel9Script at run time; initial non-zero bytes
+    db 01h, 7Dh, 00h, 00h, 28h, 00h, 0FEh, 0FFh
     db 26h, 00h, 26h, 00h, 26h, 00h, 26h, 00h, 25h, 00h, 25h, 00h
     db 25h, 00h, 25h, 00h, 27h, 00h, 27h, 00h, 27h, 00h, 27h, 00h
     db 25h, 00h, 25h, 00h, 25h, 00h, 25h, 00h, 0E0h, 0FFh, 00h, 7Dh
@@ -7562,10 +8037,15 @@ word_A519 label word
     db 30h, 08h, 38h, 30h, 08h, 38h, 30h, 08h, 38h, 30h, 08h, 34h
     db 20h, 14h, 34h, 20h, 14h, 34h, 20h, 14h, 34h, 20h, 14h, 00h
     db 00h, 00h, 00h, 00h, 00h, 00h, 00h, 00h, 00h, 00h, 00h
-word_B148 label word
+MapNodeTable label word
+; Map stage nodes: 10 x (x, y) words in pixels for CurrentLevel 0..9, e.g. (5,85) (81,95) ...
+;   (606,80).
+; The marker's top-left is (x & not 7, y - 20h). No bounds check; levels >= 0Ah have no node.
 ; DATA: map stage node table: 10 word pairs (x in pixels, y) for stages 0..9
     db 05h, 00h
-word_B14A label word
+MapNodeTableY label word
+; Field +2 of node 0 (y); ShowWorldMapScrollIn reads it as [bx + MapNodeTable + 2] with bx = 4
+;   * level.
 ; DATA: map stage node table continued from B148h: word pairs (x in pixels, y), stages 0..9
     db 55h, 00h, 51h, 00h, 5Fh, 00h, 78h, 00h, 7Fh, 00h, 98h, 00h
     db 93h, 00h, 0E9h, 00h, 8Ah, 00h, 49h, 01h, 71h, 00h, 0A9h, 01h
@@ -7582,9 +8062,16 @@ word_B14A label word
 ; DATA: text
     db ' EXPERT ', 0
 ExpertFlag label byte
+; Beginner (0) / expert (1) choice, ds:B197h. Written by UpdateModeSelectFrame (arrow keys toggle) and by an
+; accepted ENTER CODE (index >= 10); persists between visits; copied to ExpertMode and DATA[083Dh] by
+; RunFrontEnd's exit tail. ExpertMode is the copy the game reads (CASTLE gate, expert-only entities).
 ; DATA: ExpertFlag: purpose unknown: read by RunFrontEnd; no direct writer found; zero initially
     db 00h
-byte_B198 label byte
+ExpertMode label byte
+; Difficulty of the game in progress: 0 = beginner, 1 = expert. Set only by RunFrontEnd (from
+; ExpertFlag after MODE/ENTER CODE, or from the log byte 083Dh for the attract demo); persists
+; until the next front end. Read by LevelRestart (beginner ends at level 8: CASTLE), UpdateObjects
+; (entity kinds with bit 7 run only when it is 1) and BuildDecorList (password index + 0Ah).
 ; DATA: workspace: set by RunFrontEnd at run time; zero initially; read by BuildDecorList, ProgramEntry +1
     db 00h
 PrevMapScrollX label word
@@ -7609,6 +8096,8 @@ WavePhase label byte
 ; DATA: WavePhase: workspace: set by RunCallbackMapScreen at run time; zero initially
     db 00h
 TextCursorOffset label word
+; Used (by raw address ds:[0B1A6h]) by DrawFontString: map-font text origin / cursor, in bytes of the
+; 40-byte-pitch ring; advanced by TextAdvance before each glyph. The DATA line above is stale.
 ; DATA: TextCursorOffset: padding/unused: no reference found (searched routine accessors)
     db 00h, 00h
 CodeInputCount label word
@@ -7621,6 +8110,8 @@ TextAdvance label byte
 ; DATA: TextAdvance: workspace: set by RunCallbackMapScreen at run time; zero initially
     db 00h
 TextFontBank label word
+; Used (by raw address ds:[0B1ACh]) by DrawFontString: byte offset of the pixel-phase font table, set by
+; AdvanceMapFrame to (old MapScrollX & 7) * 1080h. The DATA line above is stale.
 ; DATA: TextFontBank: padding/unused: no reference found (searched routine accessors) (LEN also covers FrameCallback)
     db 2 dup(?)
 FrameCallback label word
@@ -7643,7 +8134,7 @@ CodeValue label word
 ; DATA: CodeValue: padding/unused: no reference found (searched routine accessors)
     db 2 dup(?)
 ScreenFirstFrame label byte
-; UNKNOWN: not yet classified as code or data
+; DATA: flag: set to 1 when a callback map screen starts, cleared after its first frame (skips one pel-pan write)
     db 1 dup(?)
 DATA ends
 end ProgramEntry

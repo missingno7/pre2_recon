@@ -203,10 +203,10 @@ void RunIrisClose(void)
     uint8_t hi = (uint8_t)((ay >> 8) - borrow);
     ay = (uint16_t)(hi << 8 | lo);
     SET_DW(DS_IrisCenterY, ay);
-    /* word_2DC4 = max(2*ay, 0F0h) unsigned */
+    /* IrisBottomRow = max(2*ay, 0F0h) unsigned */
     uint16_t top = (uint16_t)(ay << 1);
     if (top < 0xF0) top = 0xF0;
-    SET_DW(DS_word_2DC4, top);
+    SET_DW(DS_IrisBottomRow, top);
 
     SET_DW(DS_IrisRadius, 0xE6);
     SET_DW(DS_IrisSpeed, 4);
@@ -216,22 +216,22 @@ void RunIrisClose(void)
         scene_emit(SCENE_GAME_TRANSITION, 7, 1, 0, 230 - DW(DS_IrisRadius), 230, (int16_t)DW(DS_IrisCenterX), (int16_t)DW(DS_IrisCenterY), DW(DS_IrisRadius));
         uint16_t bp = 0;
         uint16_t n = 0;                              /* si in the point tables */
-        SET_DW(DS_word_2DCC, 0x7D0);
+        SET_DW(DS_IrisPrevPointY, 0x7D0);
         SET_DW(DS_IrisAngleIndex, 0);
         for (;;) {                                   /* loc_3204: 65 boundary points */
             uint16_t bx = DW(DS_IrisAngleIndex);
             uint16_t r = DW(DS_IrisRadius);
             /* mul byte ptr IrisRadius: AX = AL * low byte; sar ax, 6 (signed) */
-            uint16_t p = (uint16_t)(DB((uint16_t)(DS_byte_7090 + bx)) * (uint8_t)r);
+            uint16_t p = (uint16_t)(DB((uint16_t)(DS_CosineTable + bx)) * (uint8_t)r);
             uint16_t y = (uint16_t)((int16_t)p >> 6);
             y = (uint16_t)(y + DW(DS_IrisCenterY));
-            if ((int16_t)y < (int16_t)DW(DS_word_2DCC) && (int16_t)y < (int16_t)DW(DS_word_2DC4)) {
-                SET_DW(DS_word_2DCC, y);
-                SET_DW((uint16_t)(DS_word_6B14 + n), y);
+            if ((int16_t)y < (int16_t)DW(DS_IrisPrevPointY) && (int16_t)y < (int16_t)DW(DS_IrisBottomRow)) {
+                SET_DW(DS_IrisPrevPointY, y);
+                SET_DW((uint16_t)(DS_IrisPointY + n), y);
                 uint16_t q = (uint16_t)(DB((uint16_t)(DS_SineTable + bx)) * (uint8_t)r);
                 uint16_t x = (uint16_t)((int16_t)q >> 6);
                 x = (uint16_t)(x + DW(DS_IrisCenterX));
-                SET_DW((uint16_t)(DS_word_6A88 + n), x);
+                SET_DW((uint16_t)(DS_IrisPointX + n), x);
                 n = (uint16_t)(n + 2);
                 bp++;
             }
@@ -239,19 +239,19 @@ void RunIrisClose(void)
             if (DW(DS_IrisAngleIndex) > 0x40) break;   /* jbe loop: unsigned */
         }
         n = 0;
-        SET_DW(DS_word_2DCA, DW(DS_IrisCenterX));
-        SET_DW(DS_word_2DD2, DW(DS_word_2DC4));
+        SET_DW(DS_IrisSpanX, DW(DS_IrisCenterX));
+        SET_DW(DS_IrisScanRow, DW(DS_IrisBottomRow));
         for (;;) {                                   /* loc_3259: one scanline per step */
-            if (DW((uint16_t)(DS_word_6B14 + n)) == DW(DS_word_2DD2)) {
+            if (DW((uint16_t)(DS_IrisPointY + n)) == DW(DS_IrisScanRow)) {
                 bp = (uint16_t)(bp - 1);
                 if ((int16_t)bp < 0) break;          /* js loc_32B0 */
-                SET_DW(DS_word_2DCA, DW((uint16_t)(DS_word_6A88 + n)));
+                SET_DW(DS_IrisSpanX, DW((uint16_t)(DS_IrisPointX + n)));
                 n = (uint16_t)(n + 2);
             }
             SetCpuWriteMode();
             OUT_AX(0x3C4, 0x0F02);
-            uint16_t dx = DW(DS_word_2DD2);
-            uint16_t bxs = DW(DS_word_2DCA);
+            uint16_t dx = DW(DS_IrisScanRow);
+            uint16_t bxs = DW(DS_IrisSpanX);
             uint16_t cx = (uint16_t)(0x140 - bxs);
             BlackoutSpan(bxs, cx, dx);
             uint16_t dy = (uint16_t)((DW(DS_IrisCenterY) << 1) - dx);
@@ -259,8 +259,8 @@ void RunIrisClose(void)
             uint16_t cx2 = (uint16_t)((DW(DS_IrisCenterX) << 1) - bxs);
             BlackoutSpan(0, cx2, dy);
             BlackoutSpan(0, cx2, dx);
-            SET_DW(DS_word_2DD2, (uint16_t)(DW(DS_word_2DD2) - 1));
-            if (DW(DS_word_2DD2) == 0) break;        /* je loc_32B0 */
+            SET_DW(DS_IrisScanRow, (uint16_t)(DW(DS_IrisScanRow) - 1));
+            if (DW(DS_IrisScanRow) == 0) break;        /* je loc_32B0 */
         }
         /* loc_32B0 */
         SET_DW(DS_IrisSpeedCounter, (uint16_t)(DW(DS_IrisSpeedCounter) + 1));
@@ -514,7 +514,7 @@ int ScrollViewRight(void)
 {
     uint16_t ax = (uint16_t)((int16_t)DW(DS_PlayerX) >> 4);
     ax = (uint16_t)(ax - 0x14);
-    if ((int16_t)DW(DS_CameraLeftLimit) >= (int16_t)ax) ax = DW(DS_CameraLeftLimit);
+    if ((int16_t)DW(DS_CameraRightLimitCol) >= (int16_t)ax) ax = DW(DS_CameraRightLimitCol);
     else ax = 0xEC;
     if (pre2_view.variant) ax=(uint16_t)pre2_view.camera_max_col;
     if (DW(DS_CameraCol) >= ax) return 1;
@@ -657,7 +657,7 @@ void AnimateTiles(void)
 
 void DrawForegroundTile(uint16_t ax, uint16_t bx)
 {
-    uint16_t seg = DW(DS_word_003B);
+    uint16_t seg = DW(DS_ForegroundTileSegment);
     uint16_t si = (uint16_t)(rd16(DATA_SEG, (uint16_t)(FG_TILE_TABLE + (bx << 1))) << 7);
     uint8_t row = (uint8_t)((ax >> 8) - DB(DS_CameraRow));
     uint8_t col = (uint8_t)(ax - DB(DS_CameraCol));
@@ -783,7 +783,7 @@ uint8_t NextWindRandom(void)
 void UpdateWindAndFlakes(void)
 {
     SET_DW(DS_ScriptFrameCounter, (uint16_t)(DW(DS_ScriptFrameCounter) + 1));
-    if ((DB(DS_SnowFrameTick) & 3) == 0) {
+    if ((DB(DS_SpritePassCounter) & 3) == 0) {
         uint16_t ax = DW(DS_ScriptFrameCounter);
         uint16_t bx = DW(DS_ScriptPointer);
         if (DW(bx) != 0xFFFF) {
@@ -881,7 +881,7 @@ void FlipDisplayPage(void)
     SET_DW(DS_DrawPage, old);
 }
 
-/* PresentFrame (cs:44FB): the byte_6BE7 test has identical branches (no effect). */
+/* PresentFrame (cs:44FB): the FrameKeptPace test has identical branches (no effect). */
 void PresentFrame(void)
 {
     FlipDisplayPage();
@@ -997,7 +997,7 @@ uint16_t LoadLevelTileSet(void)
 }
 
 /* UploadSpriteTiles (cs:4389): TileIndexTable words >= 100h take the sprite-sheet graphic
- * (w - 100h) * 8 paragraphs past SpriteSheetSegment, four planes, into the cache slot. */
+ * (w - 100h) * 8 paragraphs past TileSheetSegment, four planes, into the cache slot. */
 void UploadSpriteTiles(void)
 {
     pre2_tile_cache.generation++;
@@ -1007,7 +1007,7 @@ void UploadSpriteTiles(void)
     for (uint16_t bx = TILE_INDEX_TABLE; bx < 0x27CE; bx = (uint16_t)(bx + 2)) {
         uint16_t w = DW(bx);
         if (w >= 0x100) {
-            uint16_t sseg = (uint16_t)(((uint16_t)(w - 0x100) << 3) + DW(DS_SpriteSheetSegment));
+            uint16_t sseg = (uint16_t)(((uint16_t)(w - 0x100) << 3) + DW(DS_TileSheetSegment));
             uint16_t si = 0;
             uint8_t al = 1;
             do {
@@ -1074,24 +1074,24 @@ void BuildAnimatedTileTables(void)
     uint16_t bx = 0;
     do {
         if (!(DB((uint16_t)(DS_TileFlagsTable + bx)) & 0x80)) {
-            SET_DB((uint16_t)(DS_byte_6688 + bx), (uint8_t)bx);
-            SET_DB((uint16_t)(DS_byte_6788 + bx), (uint8_t)bx);
-            SET_DB((uint16_t)(DS_byte_6888 + bx), (uint8_t)bx);
+            SET_DB((uint16_t)(DS_AnimPhase0Table + bx), (uint8_t)bx);
+            SET_DB((uint16_t)(DS_AnimPhase1Table + bx), (uint8_t)bx);
+            SET_DB((uint16_t)(DS_AnimPhase2Table + bx), (uint8_t)bx);
             SET_DB((uint16_t)(DS_AnimTileFlags + bx), 0);
         } else {
             dl = 1;
             uint8_t t = (uint8_t)bx, t1 = (uint8_t)(t + 1), t2 = (uint8_t)(t + 2);
-            SET_DB((uint16_t)(DS_byte_6688 + bx), t);
-            SET_DB((uint16_t)(DS_byte_678A + bx), t);
-            SET_DB((uint16_t)(DS_byte_6889 + bx), t);
-            SET_DB((uint16_t)(DS_byte_6689 + bx), t1);
-            SET_DB((uint16_t)(DS_byte_6788 + bx), t1);
-            SET_DB((uint16_t)(DS_byte_688A + bx), t1);
-            SET_DB((uint16_t)(DS_byte_668A + bx), t2);
-            SET_DB((uint16_t)(DS_byte_6789 + bx), t2);
-            SET_DB((uint16_t)(DS_byte_6888 + bx), t2);
+            SET_DB((uint16_t)(DS_AnimPhase0Table + bx), t);
+            SET_DB((uint16_t)(DS_AnimPhase1At2 + bx), t);
+            SET_DB((uint16_t)(DS_AnimPhase2At1 + bx), t);
+            SET_DB((uint16_t)(DS_AnimPhase0At1 + bx), t1);
+            SET_DB((uint16_t)(DS_AnimPhase1Table + bx), t1);
+            SET_DB((uint16_t)(DS_AnimPhase2At2 + bx), t1);
+            SET_DB((uint16_t)(DS_AnimPhase0At2 + bx), t2);
+            SET_DB((uint16_t)(DS_AnimPhase1At1 + bx), t2);
+            SET_DB((uint16_t)(DS_AnimPhase2Table + bx), t2);
             SET_DB((uint16_t)(DS_AnimTileFlags + bx), 1);
-            SET_DW((uint16_t)(DS_word_6989 + bx), 0x101);
+            SET_DW((uint16_t)(DS_AnimTileFlagsTail + bx), 0x101);
             bx = (uint16_t)(bx + 2);
         }
         bx = (uint16_t)(bx + 1);
@@ -1177,7 +1177,7 @@ void ApplySecretTilePatches(void)
         wr8(lseg, bx, al);
         SET_DB((uint16_t)(si + 1), old);
     }
-    SET_DW(DS_CollectTotalMain, (uint16_t)(DW(DS_CollectTotalMain) + dx));
+    SET_DW(DS_SecretCellTotal, (uint16_t)(DW(DS_SecretCellTotal) + dx));
 }
 
 /* RebaseEntitySpriteRefs (cs:4182): entity X values move between the sprite bank windows
@@ -1292,7 +1292,7 @@ void BuildDecorList(void)
         }
     } while (dx != 0);
     uint8_t al = DB(DS_CurrentLevel);
-    if (DB(DS_byte_B198) != 0) al = (uint8_t)(al + 0x0A);
+    if (DB(DS_ExpertMode) != 0) al = (uint8_t)(al + 0x0A);
     uint16_t code = ComputePasswordCode((uint16_t)(int16_t)(int8_t)al);
     si = 0x6A88;
     while (bp != 0) {                                    /* loc_4122: one group of four */
@@ -1342,15 +1342,15 @@ int LoadLevel(uint16_t ax)
     uint8_t level = (uint8_t)ax;
     SET_DB(DS_CurrentLevel, level);
     if (level > 0x0A) {
-        SET_DW(DS_CollectTotalDecor, (uint16_t)(DW(DS_CollectTotalDecor) >> 1));
-        SET_DW(DS_CollectTotalMain, (uint16_t)(DW(DS_CollectTotalMain) >> 1));
+        SET_DW(DS_LevelItemTotal, (uint16_t)(DW(DS_LevelItemTotal) >> 1));
+        SET_DW(DS_SecretCellTotal, (uint16_t)(DW(DS_SecretCellTotal) >> 1));
     } else {
-        SET_DW(DS_CollectTotalDecor, 0);
-        SET_DW(DS_CollectTotalMain, 0);
-        SET_DW(DS_word_2A7A, 0);
-        SET_DW(DS_word_2A76, 0);
+        SET_DW(DS_LevelItemTotal, 0);
+        SET_DW(DS_SecretCellTotal, 0);
+        SET_DW(DS_LevelItemsCollected, 0);
+        SET_DW(DS_SecretCellsRevealed, 0);
     }
-    SET_DB(DS_BackFileChar, DB((uint16_t)(DS_byte_2D96 + level)));
+    SET_DB(DS_BackFileChar, DB((uint16_t)(DS_BackFileCharTable + level)));
     uint8_t c = (uint8_t)(level + 0x31);
     if (c > 0x39) c = (uint8_t)(c + 7);                  /* '9' then 'A' */
     SET_DB(DS_LevelFileChar, c);
@@ -1408,7 +1408,7 @@ int LoadLevel(uint16_t ax)
     if (e) return e;
     uint16_t sprites = (DB((uint16_t)(DS_ResourceFlags + 7)) & 0x08) ? lseg
                                                                   : (uint16_t)(lseg + 0x105B);
-    SET_DW(DS_SpriteSheetSegment, sprites);
+    SET_DW(DS_TileSheetSegment, sprites);
     SET_DW(DS_NextFreeSegment, sprites);
     UploadSpriteTiles();
     SET_DW(DS_NextFreeSegment, nfs);
@@ -1475,18 +1475,18 @@ int LoadLevel(uint16_t ax)
         if (w > 0x75) continue;
         decor++;
     }
-    SET_DW(DS_CollectTotalDecor, (uint16_t)(DW(DS_CollectTotalDecor) + decor));
+    SET_DW(DS_LevelItemTotal, (uint16_t)(DW(DS_LevelItemTotal) + decor));
     uint8_t lv2 = DB(DS_CurrentLevel);
     if (lv2 < 0x0A && DB((uint16_t)(DS_WarpLevelTable + lv2)) != 0xFF) {
-        SET_DW(DS_CollectTotalDecor, (uint16_t)(DW(DS_CollectTotalDecor) << 1));
-        SET_DW(DS_CollectTotalMain, (uint16_t)(DW(DS_CollectTotalMain) << 1));
+        SET_DW(DS_LevelItemTotal, (uint16_t)(DW(DS_LevelItemTotal) << 1));
+        SET_DW(DS_SecretCellTotal, (uint16_t)(DW(DS_SecretCellTotal) << 1));
     }
     scene_emit(SCENE_GAME_LEVEL, 0);
     return 0;
 }
 
-/* unused_443E (cs:443E): a bare RET with no callers. */
-void unused_443E(void) { }
+/* DeadVgaReturn (cs:443E): a bare RET with no callers. */
+void DeadVgaReturn(void) { }
 
 
 /* ---- differential-test adapters (register contract -> C arguments) -------------------- */
@@ -1537,4 +1537,4 @@ EXPORT int c_ScrollEffectSources(Regs *r) { ScrollEffectSources(); r->ds = DATA_
 EXPORT int c_SavePristineTriggerRows(Regs *r) { SavePristineTriggerRows(); r->ds = DATA_SEG; return 0; }
 EXPORT int c_BuildDecorList(Regs *r) { BuildDecorList(); r->ds = DATA_SEG; return 0; }
 EXPORT int c_LoadLevel(Regs *r) { int st = LoadLevel(r->ax); r->ds = DATA_SEG; return st; }
-EXPORT int c_unused_443E(Regs *r) { (void)r; unused_443E(); return 0; }
+EXPORT int c_DeadVgaReturn(Regs *r) { (void)r; DeadVgaReturn(); return 0; }

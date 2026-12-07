@@ -22,7 +22,7 @@ int main(int argc,char **argv)
     rt_boot(arg_assets(argc,argv),1995,6,1);
     pre2_view_region_policy=pre2_region_policy;
     assert(!pre2_view_configure(640));
-    SET_DB(DS_byte_2879,0); SET_DB(DS_CurrentLevel,0);
+    SET_DB(DS_DemoPlayback,0); SET_DB(DS_CurrentLevel,0);
     pre2_view_begin_level(); ResetRenderSlots();
     SET_DW(DS_CameraCol,10); SET_DW(DS_CameraRow,10);
     assert(!IsInCameraWindow(8*16,8*16));
@@ -72,7 +72,7 @@ int main(int argc,char **argv)
     ProcessPlayerContacts(); assert(DB(DS_LevelEndMode)==0xFF);
     /* A run's demo geometry is selected before level entry, independently of
      * its configured width. No host presentation option can activate it. */
-    SET_DB(DS_byte_2879,1); pre2_view_begin_level();
+    SET_DB(DS_DemoPlayback,1); pre2_view_begin_level();
     assert(!pre2_view.variant && pre2_view.width_px==320 && pre2_pool_count(PRE2_POOL_CHILD)==12);
     puts("wide_geometry: PASS activation/drawn edges, 16 extension exit contacts, warp contact, demo exclusion");
     return 0;

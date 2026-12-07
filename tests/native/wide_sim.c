@@ -154,7 +154,7 @@ static void input_service(void)
     uint64_t now=rt_now();
     if(!selected && !strcmp(pre2_phase,"ShowWorldMapScrollIn()")) {
         SET_DB(DS_CurrentLevel,target_level<10?target_level:0);
-        SET_DB(DS_byte_B198,1); selected=1;
+        SET_DB(DS_ExpertMode,1); selected=1;
     }
     if(!strcmp(pre2_phase,"MainFrameLoop") && !first_game_ns) first_game_ns=now;
     if(target_level>=10 && selected==1 && first_game_ns && now-first_game_ns>1800000000ull) {

@@ -34,8 +34,8 @@ static void mix_channel(Audio *a, uint16_t ch)
     if (pos == 0xFFFFu) return;                                /* silent (loc_227B) */
 
     uint16_t rec = (uint16_t)(CHW(ChannelInstrument, ch) << 4);
-    uint16_t sample_seg = REC_W(word_0BDC, rec);
-    uint16_t si = (uint16_t)(REC_W(word_0BDA, rec) + pos);
+    uint16_t sample_seg = REC_W(InstrumentSampleSegment, rec);
+    uint16_t si = (uint16_t)(REC_W(InstrumentSampleOffset, rec) + pos);
     uint16_t cx = (uint16_t)(CHW(ChannelEnd, ch) - pos);
     uint16_t phase = CHW(ChannelPhase, ch);
     uint16_t vrow = (uint16_t)(vol_row + VOLUME_TABLE);
@@ -57,12 +57,12 @@ static void mix_channel(Audio *a, uint16_t ch)
         si = (uint16_t)(si + (uint16_t)adv);
         if (si > limit) {                                      /* MixChannelWrap */
             SET_DW(DS_MixSavedVolumeRow, vrow);
-            uint16_t looplen = REC_W(word_0BD8, rec);
+            uint16_t looplen = REC_W(InstrumentLoopLength, rec);
             if (looplen <= 2) {                                /* MixChannelOneShotFade */
                 one_shot_fade(a, &di, &count);
                 break;
             }
-            si = REC_W(word_0BD6, rec);                        /* raw loop start (quirk) */
+            si = REC_W(InstrumentLoopStart, rec);                        /* raw loop start (quirk) */
             /* stray store: ChannelEnd array indexed by the instrument's record offset */
             SET_DW((uint16_t)(DS_ChannelEnd + rec), (uint16_t)(looplen + si));
             continue;                                          /* jmp loc_21E6: CX unchanged */
@@ -72,15 +72,15 @@ static void mix_channel(Audio *a, uint16_t ch)
 
     /* MixChannelStore */
     SET_CHW(ChannelPhase, ch, phase);
-    si = (uint16_t)(si - REC_W(word_0BDA, rec));
+    si = (uint16_t)(si - REC_W(InstrumentSampleOffset, rec));
     if (CHW(ChannelEnd, ch) > si) {                            /* loc_2277 */
         SET_CHW(ChannelPos, ch, si);
         return;
     }
     si = 0xFFFFu;
-    uint16_t looplen = REC_W(word_0BD8, rec);
+    uint16_t looplen = REC_W(InstrumentLoopLength, rec);
     if (looplen > 2) {
-        si = REC_W(word_0BD6, rec);
+        si = REC_W(InstrumentLoopStart, rec);
         SET_CHW(ChannelEnd, ch, (uint16_t)(looplen + si));
     }
     SET_CHW(ChannelPos, ch, si);

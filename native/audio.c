@@ -44,7 +44,7 @@ Audio *audio_create(AudioPcm output, void *user) {
     memcpy(a->data+0x2301,pre2_image+0x9ff0+0x2301,0xc0);
     uint16_t start=0;
     for (unsigned i=0;i<11;i++) {
-        SET_DW(DS_word_1009+i*4,start); SET_DW(DS_word_100B+i*4,sfx_lengths[i]);
+        SET_DW(DS_SfxStart+i*4,start); SET_DW(DS_SfxLength+i*4,sfx_lengths[i]);
         start=(uint16_t)(start+sfx_lengths[i]);
     }
     return a;
@@ -64,8 +64,8 @@ int audio_command(Audio *a, const AudioCmd *cmd, uint64_t now) {
     case AUDIO_SFX:
         if (a->device) {
             uint16_t i=(uint16_t)(cmd->id<<2);
-            SET_DW(DS_SfxPlayPos,DW((uint16_t)(DS_word_1009+i)));
-            SET_DW(DS_SfxBytesLeft,DW((uint16_t)(DS_word_100B+i)));
+            SET_DW(DS_SfxPlayPos,DW((uint16_t)(DS_SfxStart+i)));
+            SET_DW(DS_SfxBytesLeft,DW((uint16_t)(DS_SfxLength+i)));
         }
         break;
     case AUDIO_SONG_BEGIN: a->ready=0; break;

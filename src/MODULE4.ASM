@@ -4,18 +4,25 @@ public RunCallbackMapScreen
 public RunGameOverScreen
 public ShowWorldMapScrollIn
 DATA segment word public 'DATA'
-extrn byte_27E8:byte
-extrn byte_2879:byte
 extrn CameraCol:word
 extrn CameraRow:word
 extrn CodeEntryState:byte
 extrn CodeInputCount:word
 extrn CurrentLevel:byte
+extrn DemoPlayback:byte
 extrn DrawPage:word
 extrn EndSignal:byte
 extrn FineScroll:byte
+extrn FontSheetSegment:word
 extrn FrameCallback:word
+extrn GameOverAnimFrame:word
+extrn InputFire:byte
 extrn LastScanCode:byte
+extrn MapMarkerFrameOffset:word
+extrn MapMarkerFrameSegment:word
+extrn MapMarkerFrameSize:word
+extrn MapNodeTable:word
+extrn MapNodeTableY:word
 extrn MapScrollX:word
 extrn MapScrollY:word
 extrn NextFreeSegment:word
@@ -26,16 +33,10 @@ extrn ScreenExitRequested:byte
 extrn ScreenFirstFrame:byte
 extrn ScreenStartOffset:word
 extrn ShakeRows:word
-extrn SnowFrameTick:byte
+extrn SlowTickCount:word
+extrn SpritePassCounter:byte
 extrn TextAdvance:byte
 extrn WavePhase:byte
-extrn word_003D:word
-extrn word_1F18:word
-extrn word_27F0:word
-extrn word_5088:word
-extrn word_62DA:word
-extrn word_667A:word
-extrn word_7522:word
 DATA ends
 ; end module interface
 include RECORDS.INC
@@ -57,26 +58,29 @@ extrn SetCpuWriteMode:near
 extrn SetLatchCopyMode:near
 ; end module interface
 
-; World map (stage select) scroll-in. Called at MODULE1 01A8 when CurrentLevel < 0Ah, unless
-; CurrentLevel is 8 or 9 and byte_B198 is 0 (that case takes the castle load path). Stamps the
-; stage marker sprite into
-; the map buffer at the stage's node, then copies the map into VRAM one byte column per 8 px
-; while MapScrollX runs 8 -> 640 (+1 per frame), holds 70 more frames, then fades (sub_9286).
-; In: CurrentLevel (0..9). word_2875 = map buffer segment: 4 planes of 80 x 200 bytes, plane
-;     stride 3E80h. word_62DA = marker sprite offset, word_667A = its segment; word_7522 =
-;     marker size, low byte width in pixels, high byte rows.
-;     Marker layout: mask plane (w*h bytes) then 4 colour planes (w*h each). Mask 1 = opaque.
-; Out: nothing. CurrentLevel unchanged. LastScanCode = 0 and byte_6BE5 = 0 on return.
-; Clobbers: all registers, DS, ES.
-; Notes: Video is blanked (sub_3042) for setup and enabled (sub_3034) before the frame loop.
-;   The video mode is not set here (see R1). DAC entries 0..15 loaded from ds:B0E8h.
-;   Node position: column = x/8, row = (y - 20h) using only the low byte (mul ah, ah = 50h).
-;   Frame loop: CRTC start = MapScrollY*28h + MapScrollX/8, masked to 13 bits (1FFFh);
-;   pel pan (attribute 13h) = MapScrollX & 7.
-;   Each frame: sti, sub_0DC1 (input sample), sub_990D (next retrace), cli.
-;   Exit: byte_27E8 nonzero (action, from sub_0DC1) ends the scroll or the hold early.
-;   The scroll copies a byte column (200 rows; source stride 50h, destination stride 28h) and
-;   masks both offsets with 1FFFh. Exact ring semantics: see the report, not verified.
+; World map (stage select) scroll-in; called by LevelRestart for CurrentLevel 0..9 only (never
+;   0Ah..0Fh),
+; also during the attract demo. The castle test (levels 8/9 in beginner mode) runs before it.
+; MAP.SQZ (slot 5) is a 640 x 200 EGA picture: 4 planes x 16000 bytes (80-byte rows, MSB left,
+;   plane stride 3E80h). The not/and/or loop stamps sprite frame 457 (MapMarkerFrame*, 40 x 34 px:
+;   mask block then 4 colour blocks) into that buffer at node MapNodeTable[level]:
+; byte column x / 8, row (y - 20h) & FFh. Then MapScrollX runs 8 .. 639 shown, +1 per retrace frame
+;   (pel pan =
+; MapScrollX & 7, CRTC start = MapScrollX / 8): whenever the old MapScrollX is a multiple of
+;   8, byte column
+; MapScrollX/8 - 1 (200 rows, all planes) is copied into the 40-byte-pitch VRAM ring (masked
+;   1FFFh), so the
+; picture slides left through a 312-pixel window: window pixel (p, r) shows map pixel
+;   (MapScrollX - 320 + p, r + 1), so the last frame (639) shows columns 319..630.
+; Holds 70 retraces, then FadeOutPaletteToBlack.
+; In: CurrentLevel (0..9, unchecked). DAC 0..15 from ds:B0E8h; music slot 2 (CARTE.TRK, no-op
+;   in demo).
+; Out: LastScanCode = 0, EndSignal = 0 (a key pressed during the map is swallowed, also in
+;   demo).
+; Notes: ends early only when InputFire (button) is set, polled once per frame and per hold
+;   iteration.
+;   PollInputState records these frames in the demo log. 632 scroll frames (~9 s) + 70 hold
+;   (~1 s).
 ShowWorldMapScrollIn:
     mov ax, seg DATA
     mov ds, ax
@@ -93,22 +97,22 @@ ShowWorldMapScrollIn:
     xor bh, bh
     shl bx, 1
     shl bx, 1
-    mov dx, word ptr [bx-4EB8h]
+    mov dx, word ptr [bx+MapNodeTable]
     shr dx, 1
     shr dx, 1
     shr dx, 1
-    mov ax, word ptr [bx-4EB6h]
+    mov ax, word ptr [bx+MapNodeTableY]
     sub ax, 20h
     mov ah, 50h
     mul ah
     add ax, dx
     mov di, ax
-    mov dx, word ptr word_7522
+    mov dx, word ptr MapMarkerFrameSize
     shr dl, 1
     shr dl, 1
     shr dl, 1
-    mov si, word ptr word_62DA
-    mov ds, word ptr word_667A
+    mov si, word ptr MapMarkerFrameOffset
+    mov ds, word ptr MapMarkerFrameSegment
     mov cl, dl
     xor ch, ch
     mov bp, cx
@@ -238,7 +242,7 @@ loc_9682:
     mov ax, seg DATA
     mov ds, ax
 loc_969C:
-    cmp byte ptr ds:byte_27E8, 0
+    cmp byte ptr ds:InputFire, 0
     jne loc_96C1
     cmp word ptr ds:MapScrollX, 280h
     jae loc_96AE
@@ -249,7 +253,7 @@ loc_96AE:
 loc_96B2:
     call WaitNextVerticalRetrace
     call PollInputState
-    cmp byte ptr ds:byte_27E8, 0
+    cmp byte ptr ds:InputFire, 0
     jne loc_96C1
     loop loc_96B2
 loc_96C1:
@@ -261,25 +265,24 @@ loc_96C1:
     mov byte ptr EndSignal, 0
     ret
 
-; Runs the map screen until ScreenExitRequested is nonzero. Used for the MODE choice and the
-; ENTER CODE entry. Each frame: wait for retrace start, set the CRTC start and pel pan, call
-; FrameCallback with interrupts disabled, then copy VRAM to scroll the view.
-; In: DX = near offset (CS) of the frame callback: 991Fh (mode select) or 9985h (code entry).
-;     word_2875 = map buffer segment; word_003D = segment of the shift-table source.
-; Out: nothing. The callback leaves CurrentLevel / ExpertFlag set; fades (sub_9286) at the end.
-; Clobbers: all registers, DS, ES.
-; Notes: FrameCallback is stored at word_B1AE; the callback runs with IF = 0 and GC write
-;   mode 0 (sub_452B before the call). Afterwards sub_453B sets write mode 1 and map mask 0Fh.
-;   This loop does not call sub_0DC1, so byte_27E8 is not refreshed here; the callbacks read
-;   the keyboard flags 282Dh/2810h directly.
-;   Before the loop: copies the first 8000 bytes of each plane of word_2875 into VRAM (raw copy,
-;   meaning not established), then builds 8 pixel-shifted tables (phase 0..7, 1050h bytes each)
-;   into word_2875 from offset 0. Each phase reads 0x560 words from word_003D:1FE0h, byte-swaps
-;   each, shifts it right by the phase and writes the word plus the bits shifted out (one byte);
-;   then 30h zero words follow.
-;   Palette: 16 DAC entries from ds:B118h. ScreenFirstFrame skips the pel-pan write once.
-;   Column copy when bit 3 of MapScrollX changes; row copy by MapScrollY - PrevMapScrollY.
-;   Quirk: the loop relies on BP = 1FFFh after the callback; AdvanceMapFrame sets it.
+; Scrolling pattern screen with a frame callback; runs until ScreenExitRequested is nonzero.
+;   Used for
+; the MODE choice (UpdateModeSelectFrame) and ENTER CODE (UpdateCodeEntryFrame).
+; In: DX = frame callback (near code offset). Music slot 1 (CODE.TRK); MOTIF.SQZ (slot 6) at
+;   NextFreeSegment: its first two 8000-byte planes become VRAM planes 0 and 1 (pattern); eight
+;   pixel-phase font tables (1080h bytes each: 43 glyph records of 60h bytes + a blank) are
+;   then built
+;   over it from the ALLFONTS segment FontSheetSegment offset 1FE0h (0560h words per phase).
+; Per retrace frame: CRTC start = (MapScrollY * 40 + MapScrollX / 8) & 1FFFh, pel pan =
+;   MapScrollX & 7
+;   (skipped on the first frame), callback with interrupts disabled, then one byte column when
+;   bit 3 of
+;   MapScrollX changed and (MapScrollY - PrevMapScrollY) rows (41 bytes) are copied inside VRAM.
+;   CRTC regs 11h/17h/01h = 24h/E2h/26h: 39 visible byte columns (312 px). DAC 0..15 from
+;   ds:B118h.
+; Out: FadeOutPaletteToBlack at the end (stale FadeEntryCount). The callback leaves the result
+;   in
+;   CurrentLevel / ExpertFlag. Quirk: the loop relies on BP = 1FFFh left by AdvanceMapFrame.
 RunCallbackMapScreen:
     mov ax, seg DATA
     mov ds, ax
@@ -319,7 +322,7 @@ loc_9717:
     mov ax, seg DATA
     mov ds, ax
     mov es, word ptr NextFreeSegment
-    mov ds, word ptr word_003D
+    mov ds, word ptr FontSheetSegment
     mov dh, 0
     xor di, di
 loc_9736:
@@ -439,7 +442,7 @@ loc_9836:
     js loc_984D
     mov si, word ptr ScreenStartOffset
     dec si
-    lea di, [si+word_1F18]
+    lea di, [si+1F18h]
     jmp short loc_9860
 loc_984D:
     neg dx
@@ -472,18 +475,22 @@ loc_9881:
     call FadeOutPaletteToBlack
     ret
 
-; Draws a string of glyphs at the current text position, erasing the previous cell first.
-; The string at DS:BX ends at the first byte below '0' other than space (NUL, '-', ...).
-; In: BX = offset (DS) of the string. ES = A000h (VRAM). DS = DATA. TextCursorOffset = x cursor
-;     (byte offset in a row), TextAdvance = cell advance in bytes, TextFontBank = glyph bank,
-;     word_2875 = font segment, ScreenStartOffset / PrevScreenStartOffset = current / previous.
-; Out: BX = offset after the terminator. TextCursorOffset advanced by TextAdvance per glyph.
-; Clobbers: AX, CX, SI, DI, DX, flags (BP must be 1FFFh; the callers set it).
-; Notes: Glyph index = char - '0' (digits 0..9); other chars: letters index = char - 37h; space
-;   uses glyph 2Bh. Glyph record = 60h bytes. Erase pass: 3 bytes x 12 rows at the previous
-;   origin, planes 2 and 3 only (map mask 0Ch). Draw pass: rows at the current origin, planes
-;   2 then 3 (masks 4, 8), with the second plane read 0Ch bytes after the first (layout to be
-;   verified). Row pitch 28h. Text origin = start + cursor + 50h.
+; Draws a string with the map font. The string at DS:BX ends at the first byte below '0' other
+;   than
+; space (NUL, '-', ...). Glyph index: space = 2Bh (blank), '0'..'9' = 0..9, other bytes = char
+;   - 37h
+; ('A' = 10 .. 'Z' = 35, '[' = 36 = empty box; bytes between '9' and 'A' alias).
+; In: BX = string offset, ES = A000h, DS = DATA, BP = 1FFFh, TextCursorOffset (word at
+;   ds:B1A6h) = origin,
+;   TextAdvance = cell advance in bytes, TextFontBank = phase * 1080h, NextFreeSegment = font
+;   tables,
+;   ScreenStartOffset / PrevScreenStartOffset (ring start now / last frame).
+; Out: BX after the terminator; the cursor was advanced by TextAdvance before each glyph is
+;   drawn.
+; Per glyph: erase 3 bytes x 12 rows in map planes 2,3 at the previous frame's origin, then
+;   draw 3 x 12 in
+; plane 2 then plane 3 from TextFontBank + index * 60h + 6 (plane 3 data 12 bytes further on).
+; Row pitch 40, each row address masked with BP. Clobbers AX, CX, SI, DI, DX, flags.
 DrawFontString:
     mov al, byte ptr [bx]
     inc bx
@@ -578,14 +585,16 @@ loc_9912:
     pop ax
     ret
 
-; FrameCallback for the MODE (BEGINNER / EXPERT) choice. Advances the map, draws "MODE" and the
-; current choice, then reads input.
-; In: ExpertFlag, LastScanCode (set by the keyboard ISR), byte 282Dh and byte 2810h (keys).
-; Out: ExpertFlag toggled by a make code of 48h (up), 4Bh (left), 4Dh (right) or 50h (down).
-;      ScreenExitRequested incremented if 282Dh or 2810h is nonzero (fire / confirm).
-; Notes: Break codes (bit 7 of LastScanCode) are ignored. Other make codes are consumed
-;   (LastScanCode = 0) before the arrow test; the exit path leaves the scan code in place.
-;   Draws with TextAdvance = 4 at 0C38h ("MODE") and TextAdvance = 3 at 1185h (choice).
+; FrameCallback of the MODE screen: AdvanceMapFrame, draws "MODE" (advance 4, origin 0C38h)
+;   and the
+; choice "BEGINNER" / " EXPERT " (advance 3, origin 1185h) from ExpertFlag (ds:B197h).
+; Input: when LastScanCode is a make code: Space or Enter held (KeyDownSpace | KeyDownEnter) ->
+;   ScreenExitRequested++ (scan code left in place); otherwise LastScanCode = 0 and make codes
+;   48h/4Bh/
+;   4Dh/50h (arrows) toggle ExpertFlag. Break codes are ignored. The flags are levels: a key
+;   still held
+;   when the screen opens ends it after one frame. ExpertFlag persists between visits (0 at
+;   start).
 UpdateModeSelectFrame:
     call AdvanceMapFrame
     mov byte ptr ds:[0B1ABh], 4
@@ -628,18 +637,22 @@ loc_9984:
 ; In: CurrentLevel = 0FFh (set by the caller; stays 0FFh if the entry is cancelled).
 ; Out: on acceptance CurrentLevel = level mod 10 and ExpertFlag = level >= 10.
 ;      ScreenExitRequested is incremented at once on cancel, one frame after acceptance.
-; States: 0 typing; 1 wrong code, CodeErrorTimer counts to 8Ch then the boxes reset;
-;   2 accepted, next frame exits and resets the boxes.
-; Input: 282Dh or 2810h nonzero cancels typing. Break codes are ignored. A make code is looked up
-;   in the scan table ds:B068h (1..0 for keys 02h..0Bh, 'A'..'F' for some letter keys, '-' =
-;   ignored). Each digit adds its low nibble to CodeValue (16-bit, four nibbles).
-; Check: after 4 digits, accepted if (a) CodeHistory0..2 and CodeValue-1 satisfy the hash
-;   (36C8h, 8BD1h, 8E71h) with CodeValue-1 <= 13h, giving level CodeValue-1; or (b) CodeValue
-;   equals sub_932F(i) for some i in 0..12h, giving level i. Otherwise CodeEntryState = 1 and the
-;   history shifts (CodeHistory0 <- CodeHistory1 <- CodeHistory2 <- CodeValue).
-; Notes: sub_932F hashes machine ROM bytes (F000:FFF0.., C000 option ROMs) into word_A333, so the
-;   table codes depend on the machine's ROM (translation-critical). Scan table quirks: keys 10h
-;   and 1Eh both give 'A'; 2Ch gives '-' (ignored); 2Eh gives 'C'; 30h gives 'B'.
+; States: 0 typing; 1 wrong code: CodeErrorTimer counts 8Ch (140) frames, then the boxes reset
+;   (keys typed meanwhile stay in LastScanCode); 2 accepted, next frame exits.
+; Input (state 0, once per frame): KeyDownSpace or KeyDownEnter held cancels. Otherwise a make
+;   code in LastScanCode (break codes ignored) is consumed and looked up in the scan table
+;   ds:B068h: '0'..'9' from keys 02h..0Bh, 'A' from 10h and 1Eh (Q/A, so both AZERTY and QWERTY
+;   'A' work), 'B' 30h, 'C' 2Eh, 'D' 20h, 'E' 12h, 'F' 21h, '-' (ignored) for all others incl.
+;   code 0 (no key). CodeValue = (CodeValue << 4) | nibble: after 4 digits it is the code.
+; Check: (a) cheat: the last three rejected codes, oldest first CodeHistory0, 1, 2, hash to
+;   (AX, BX, DX) = (36C8h, 8BD1h, 8E71h) - only DEAD C0DE F00D and ADDE C0DE F00D do - and
+;   CodeValue - 1 <= 13h: level = CodeValue - 1 (0001h..0014h select index 0..13h; 0014h is
+;   expert stage 9, which has no table code). (b) CodeValue == ComputePasswordCode(i) for the
+;   first i in 0..12h: level = i. Otherwise rejected: the history shifts (CodeHistory0 <- 1 <-
+;   2 <- CodeValue), state 1. Accepted codes and cancels leave the history unchanged.
+; Notes: the history is never reset; before three rejections it holds the uninitialised bytes
+;   beyond the file image. Quirk: the key that opened the screen ('2', 03h) is still the last
+;   make code if it was not released before the first frame, and is then typed as a '2'.
 UpdateCodeEntryFrame:
     call AdvanceMapFrame
     mov byte ptr ds:[0B1ABh], 3
@@ -776,12 +789,14 @@ loc_9AC8:
 loc_9ADF:
     ret
 
-; Per-frame update used by both callbacks. Scrolls the map view and advances the wave phase.
-; MapScrollX -= 4 (old value kept in PrevMapScrollX); WavePhase += 1;
-; if cs:cvar_0005 is nonzero, MapScrollY += (byte ds:[6F90h + WavePhase]) sar 4 (old value kept
-; in PrevMapScrollY); TextFontBank = (old MapScrollX & 7) * 1080h.
-; In: DS = DATA. Out: BP = 1FFFh (the callers rely on it), AX, BX, CL, SI, flags.
-; Notes: The wave term is 0..1 row per frame with the table values seen (0..23).
+; Per-frame scroll update shared by both callbacks. PrevMapScrollX = MapScrollX; MapScrollX -=
+;   4;
+; WavePhase += 1; if CpuClass != 0: PrevMapScrollY = MapScrollY and MapScrollY +=
+;   SineTable[WavePhase]
+; sar 4 (signed bytes, so -4..+4 rows per frame, period 256 frames); TextFontBank = (old
+;   MapScrollX & 7)
+; * 1080h (selects the pixel-phase font table; only phases 0 and 4 occur).
+; In: DS = DATA. Out: BP = 1FFFh (callers and the loop rely on it), AX, BX, CL, SI, flags.
 AdvanceMapFrame:
     mov bp, 1FFFh
     mov ax, word ptr ds:[0B19Dh]
@@ -808,26 +823,37 @@ loc_9B14:
     mov word ptr ds:[0B1ACh], ax
     ret
 
-; GAME OVER screen. The backdrop scrolls sideways while the letters of "GAMEOVER" fall in and
-; three objects move on sine tables. Ends after 630 timer ticks (word_27F0) or on action
-; (byte_27E8 nonzero, sampled by sub_0DC1). Returns at once if byte_2879 is nonzero (gameplay).
-; In: byte_2879 = 0. word_2875 = backdrop segment, 4 planes of 8000 bytes. Each plane is copied
-;     to VRAM offset 5E80h (off-screen). The clear starts at 3F40h, but DI is not reset after it.
-; Out: nothing. Fades via sub_9286. word_27F0 holds the timeout (incremented by the timer ISR).
-; Notes: Entered from sub_4C69 (loc_5063 path, byte_6BE5 == 1), after sub_509D, sub_25C7 and
-;   sub_02CC(AX = 11h); the picture load by sub_02CC is inferred. Afterwards the caller sets
-;   CurrentLevel = 0, the stage counter word_4F20 = 0Dh and calls sub_51DF.
-;   Palette: 16 DAC entries from ds:AFE8h. Calls sub_0492 with CX = 0Bh.
-;   Object records (stride 12h): 116 records from 4F0Ah get [+4] = 0FFFFh (inactive);
-;   8 letters at 4F1Ch (frame id = byte at ds:B018h + 0B0h), 3 items at 5138h, 514Ah, 515Ch,
-;   whose path pointers are B020h, B032h, B054h; archive records at 4FD0h and 4FE2h.
-;   Text: 'GAMEOVER' at ds:B018h. The record field meanings are partly inferred; see the report.
+; GAME OVER screen. Returns at once (no fade) when DemoPlayback != 0 (attract demo).
+; Setup: PageInResource(0Bh) GAMEOVER.SQZ (4 planes x 8000 bytes); 8000 zero bytes are written
+;   at VRAM
+; 3F40h..5E7Fh, then each plane is copied to 5E80h (DI is not reset after the clear: quirk,
+;   the picture sits
+; below the black block). DAC 0..15 from ds:AFE8h. Render slots 0..115: frame = FFFFh. Slots
+;   1..8 = the
+; letters of "GAMEOVER" (ds:B018h): X = 2Ch + 18h*i (+30h after the 4th), Y = 0E0h, frame =
+;   ASCII + 0B0h,
+; velocity (+0Eh) = NextWindRandom & 7 (first four forced to 1 when 0). Slots 19..22 = static
+;   decor
+; (X 150, Y 309/264/289/281, frames 64h/1C4h/68h/62h; slot 21's frame is GameOverAnimFrame).
+;   Slots 31..33 =
+; three orbiting creatures (phase +8 = 0, 55h, 0AAh; paths B020h, B032h, B054h). Slots 11, 12
+;   receive the
+; front-half copies (see UpdateGameOverSprites).
+; Loop (one PresentFrame = 3 timer ticks per frame): UpdateGameOverSprites, CopyBackdropStrip,
+;   DrawSpriteObjects, PresentFrame, PollInputState, WaitNextVerticalRetrace. Exit when
+;   SlowTickCount >= 276h
+;   (630 ticks, 34.6 s) or InputFire (button; no release wait, so a button held from play ends
+;   it after
+;   one frame). Then FadeOutPaletteToBlack. SlowTickCount is zeroed at the start.
+; Callers: GameOverPath, after TryShowIntroKeyed and ActivateResourceSlot(11h); the caller
+;   then resets
+;   CurrentLevel, score, ExtraLifeBlocks and returns AX = 1 to LevelRestart (front end).
 RunGameOverScreen:
     mov ax, seg DATA
     mov ds, ax
     mov es, ax
     xor ax, ax
-    cmp byte ptr byte_2879, al
+    cmp byte ptr DemoPlayback, al
     je loc_9B35
     jmp near ptr loc_9C86
 loc_9B35:
@@ -939,30 +965,32 @@ loc_9BD4:
     mov byte ptr [di+8], 0AAh
     mov word ptr [di+0Ch], 0B054h
     add di, 12h
-    mov word ptr word_27F0, 0
+    mov word ptr SlowTickCount, 0
 loc_9C62:
 ; The frame loop: FineScroll, sprites, the copy, the input sample, the retrace wait; ends
-; on the 630-tick timeout or byte_27E8 (see RunGameOverScreen).
+; on the 630-tick timeout or InputFire (see RunGameOverScreen).
     call UpdateGameOverSprites
     call CopyBackdropStrip
     call DrawSpriteObjects
     call PresentFrame
     call PollInputState
     call WaitNextVerticalRetrace
-    cmp word ptr ds:word_27F0, 276h
+    cmp word ptr ds:SlowTickCount, 276h
     jae loc_9C83
-    cmp byte ptr ds:byte_27E8, 0
+    cmp byte ptr ds:InputFire, 0
     je loc_9C62
 loc_9C83:
     call FadeOutPaletteToBlack
 loc_9C86:
     ret
 
-; Copies the 176-row backdrop window (7040 bytes = 176 * 40) inside VRAM from offset
-; 3F40h + 28h * FineScroll to offset word_2DD8, all four planes at once.
-; In: FineScroll (0..0B9h), word_2DD8 = destination offset. Out: none; all registers kept.
-; Notes: Uses write mode 1 (latched copy, sub_453B) and leaves it set; RunGameOverScreen does
-;   not restore mode 0. The source offset (3F40h and up) is above the 8K display ring.
+; Copies 1B80h bytes (176 rows x 40) inside VRAM, all four planes at once (latch copy), from
+; 3F40h + 28h * FineScroll to DrawPage. All registers are preserved.
+; Notes: leaves write mode 1 set. The source starts in the black block (3F40h..5E7Fh) and runs
+;   into the
+;   picture (5E80h..7DBFh); FineScroll 0..185 therefore scrolls the picture up from black. At
+;   185 the
+;   strip shows 15 black rows then picture rows 0..160. The old text naming DrawPage is wrong.
 CopyBackdropStrip:
     push ax
     push bx
@@ -999,15 +1027,30 @@ CopyBackdropStrip:
     pop ax
     ret
 
-; One GAME OVER animation step: FineScroll += 1 up to 0B9h; the 8 letter records: y (+2) +=
-; velocity (+0Eh), the velocity steps +1 per frame through -7..7 and wraps; the 3 item records:
-; x and y from the sine-like tables ds:6F90h and ds:7090h (phase +8 += 2 per frame), sprite id
-; from the path list at +0Ch (negative word = relative jump); items sorted by y (non-increasing);
-; an item with y >= 135h is copied to an archive record and deactivated.
-; In: records as set up by RunGameOverScreen. Out: records and FineScroll updated.
-; Notes: word_5088 cycles 68h..6Dh every 4 frames (byte_6BD5 & 3 == 0), used by the item frames.
-;   Quirk: each item pass writes 0FFFFh to ds:(item - 164h) + 4, i.e. the archive records at
-;   4FD4h, 4FE6h and 4FF8h, which the archive copy then reuses.
+; One GAME OVER animation step. FineScroll += 1 up to 0B9h. Every 4th frame (SpritePassCounter & 3
+;   == 0)
+; GameOverAnimFrame cycles 68h..6Dh. Letters (slots 1..8): v = v + 1, if signed v >= 8 then v
+;   = 1 - v
+; (8 -> -7), Y += v (period 15, a 28 px hop). Creatures (slots 31..33): slot(n - 164h).frame =
+;   FFFFh
+; (clears the archive slots 11, 12, 13); X = 150 + (SineTable[ph] * 41h >> 6); dy =
+;   CosineTable[ph] * 0Ah >> 6;
+; Y = 135h + dy; +6 = dy; ph += 2; frame = path script word + 138h (negative script word =
+;   relative jump back)
+; with the mirror bit set when dy < 0.
+; Depth sort: bubble sort of the three records into strictly decreasing Y (slot 31 largest):
+;   if next.Y >=
+; current.Y swap and restart. Equal Y would never terminate (swap test is >=), but the three
+;   phases 0, 55h,
+; 0AAh (+2 per frame) never give equal Y with the shipped CosineTable.
+; Archive: for the first two sorted records with Y >= 135h (front half of the orbit, dy >= 0)
+;   the record is
+; copied to 4FD0h / 4FE2h and the original gets frame FFFFh. DrawSpriteObjects draws high
+;   addresses first, so
+; back creatures (31..33) are behind the decor (19..22), front copies (11, 12) in front,
+;   letters last.
+; In: records as set up by RunGameOverScreen. Out: records and FineScroll updated. Preserves
+;   registers.
 UpdateGameOverSprites:
     push ax
     push bx
@@ -1019,16 +1062,16 @@ UpdateGameOverSprites:
     jae loc_9CD1
     inc byte ptr FineScroll
 loc_9CD1:
-    test byte ptr SnowFrameTick, 3
+    test byte ptr SpritePassCounter, 3
     jne loc_9CEA
-    mov ax, word ptr word_5088
+    mov ax, word ptr GameOverAnimFrame
     and ah, 1Fh
     inc ax
     cmp ax, 6Eh
     jb loc_9CE7
     mov ax, 68h
 loc_9CE7:
-    mov word ptr word_5088, ax
+    mov word ptr GameOverAnimFrame, ax
 loc_9CEA:
     mov si, 4F1Ch
     mov cx, 8

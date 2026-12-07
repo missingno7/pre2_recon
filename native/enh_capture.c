@@ -334,7 +334,7 @@ void enh_capture_surface_iris(FrameGameView pages[2], uint16_t page, int cx, int
     if(top<240) top=240;
     int count=0;
     for(unsigned angle=0;angle<=64;angle++) {
-        uint16_t product=(uint16_t)(DB(DS_byte_7090+angle)*(uint8_t)radius);
+        uint16_t product=(uint16_t)(DB(DS_CosineTable+angle)*(uint8_t)radius);
         uint16_t y=(uint16_t)(((int16_t)product>>6)+cy);
         if((int16_t)y<(int16_t)lowest && (int16_t)y<(int16_t)top) {
             lowest=y; ys[count]=y;
@@ -344,7 +344,7 @@ void enh_capture_surface_iris(FrameGameView pages[2], uint16_t page, int cx, int
     }
     /* The point after the newly written table is stale. The original equality
      * test can consume it and exit; capture it before this step overwrites rows. */
-    uint16_t sentinel=DW(DS_word_6B14+count*2);
+    uint16_t sentinel=DW(DS_IrisPointY+count*2);
     int next=0; uint16_t boundary=(uint16_t)cx,y=top;
     for(unsigned guard=0;guard<65536;guard++) {
         if(y==(next<count?ys[next]:sentinel)) {
@@ -507,7 +507,7 @@ void enh_capture_view(FrameGameView *v)
     v->fine_scroll = DB(DS_FineScroll); v->level_flags = DB(DS_LevelFlags);
     v->room = DB(DS_ScrollFollowGate);
     v->foreground_enabled = !!(CW(CS_OptionBits) & 2);
-    v->camera_limit_column = DW(DS_CameraLeftLimit); v->camera_limit_row = (uint16_t)(o->asset.rows > 11 ? o->asset.rows - 11 : 0);
+    v->camera_limit_column = DW(DS_CameraRightLimitCol); v->camera_limit_row = (uint16_t)(o->asset.rows > 11 ? o->asset.rows - 11 : 0);
     if (pre2_view.variant) memset(v->paint, 0, sizeof v->paint);
     else for (int y = 0; y < 12; y++) for (int x = 0; x < 20; x++) {
         FrameTilePaint *p = &v->paint[y * 20 + x];

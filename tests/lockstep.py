@@ -94,7 +94,7 @@ def boss_case(title, n, seed, x, y, energy):
         m.wb(m.data('Lives'), 5); m.wb(m.data('BossEnergy'), energy)
         m.call('EnterLevelView', budget=400_000_000)
         tick = m.rw(m.code('TimerTickCount'), seg=CODE_SEG)
-        m.ww(m.data('word_27EE'), (tick - 3) & 0xFFFF)
+        m.ww(m.data('LastFrameTick'), (tick - 3) & 0xFFFF)
         oracle_script(m, frames)
     return Case(f'lockstep: {title} ({n} frames, seed {seed})', 'MainFrameLoop', 'c_MainFrameLoop',
                 regs={'CX': n}, setup=s, files=True, budget=n * 12_000_000, tick_model=True,
@@ -129,7 +129,7 @@ def placed_case(title, level, n, seed, x, y, jump_rate, lives=9):
         m.wb(m.data('Lives'), lives)
         m.call('EnterLevelView', budget=400_000_000)
         tick = m.rw(m.code('TimerTickCount'), seg=CODE_SEG)
-        m.ww(m.data('word_27EE'), (tick - 3) & 0xFFFF)
+        m.ww(m.data('LastFrameTick'), (tick - 3) & 0xFFFF)
         oracle_script(m, frames)
     return Case(f'lockstep: {title} ({n} frames, seed {seed})', 'MainFrameLoop', 'c_MainFrameLoop',
                 regs={'CX': n}, setup=s, files=True, budget=n * 15_000_000, tick_model=True,

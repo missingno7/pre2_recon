@@ -528,13 +528,13 @@ static void draw_object(uint16_t si)
     uint16_t bx = (uint16_t)(fw << 1);
 
     /* Blink countdown, saturating at 0 (sub byte [..],1; adc byte [..],0). The record is
-     * drawn when the countdown is zero or SnowFrameTick (low bits) is 0. */
+     * drawn when the countdown is zero or SpritePassCounter (low bits) is 0. */
     uint8_t blink = DB(si + 0x11);
     uint8_t cnt = (uint8_t)(blink - 1);
     if (blink == 0) cnt = (uint8_t)(cnt + 1);
     SET_DB(si + 0x11, cnt);
     uint8_t pass;
-    if (cnt == 0 || (DB(DS_SnowFrameTick) & 3) == 0) {
+    if (cnt == 0 || (DB(DS_SpritePassCounter) & 3) == 0) {
         pass = (bx & 0x8000u) ? 0x10 : 1;               /* flash: all planes */
     } else {
         pass = 0;                                       /* blinking off: clear only */
@@ -597,7 +597,7 @@ static void draw_object(uint16_t si)
     if ((int16_t)top >= 0xB0) return;                   /* jl: top < 176 */
     SET_CW(CS_SpriteTopRow, top);
 
-    uint8_t sh = CB(CS_cvar_0000);                      /* 3: pixels to bytes */
+    uint8_t sh = CB(CS_PixelsToBytesShift);                      /* 3: pixels to bytes */
     uint8_t vb = sh < 8 ? (uint8_t)(w >> sh) : 0;       /* shr dl, cl */
     SET_CB(CS_SpriteVisibleBytes, vb);
     SET_CB(CS_SpriteRowBytes, vb);
@@ -673,7 +673,7 @@ static void draw_object(uint16_t si)
 void DrawSpriteObjects(void)
 {
     scene_emit(SCENE_GAME_SPRITES_BEGIN, 0);
-    SET_DW(DS_SnowFrameTick, (uint16_t)(DW(DS_SnowFrameTick) + 1));
+    SET_DW(DS_SpritePassCounter, (uint16_t)(DW(DS_SpritePassCounter) + 1));
     if (pre2_view.variant) {
         /* Descending role order, including each role's extension at its own
          * position in the original painter order. Point records are separate. */

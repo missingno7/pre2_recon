@@ -15,7 +15,7 @@ void ShowLateYearCredits(void);
 /* Credits screen when the key gate passes (W held; no other key, Ctrl or Alt). Returns CF. */
 int TryShowCredits(void);
 
-/* Unused in the binary: credits screen with a timed wait (word_27F0 up to 168h). */
+/* Unused in the binary: credits screen with a timed wait (SlowTickCount up to 168h). */
 void ShowCreditsTimed(void);
 
 /* Clears the text page and draws the credit lines. Mode 0Dh must already be set. */

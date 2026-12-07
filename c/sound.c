@@ -74,8 +74,8 @@ void MixChannel(uint16_t ch, uint16_t entry_sp)
     if (pos == 0xFFFFu) return;                                /* silent (loc_227B) */
 
     uint16_t rec = (uint16_t)(CHW(ChannelInstrument, ch) << 4);
-    uint16_t sample_seg = REC_W(word_0BDC, rec);
-    uint16_t si = (uint16_t)(REC_W(word_0BDA, rec) + pos);
+    uint16_t sample_seg = REC_W(InstrumentSampleSegment, rec);
+    uint16_t si = (uint16_t)(REC_W(InstrumentSampleOffset, rec) + pos);
     uint16_t cx = (uint16_t)(CHW(ChannelEnd, ch) - pos);
     uint16_t phase = CHW(ChannelPhase, ch);
     uint16_t vrow = (uint16_t)(vol_row + VOLUME_TABLE);
@@ -97,12 +97,12 @@ void MixChannel(uint16_t ch, uint16_t entry_sp)
         si = (uint16_t)(si + (uint16_t)adv);
         if (si > limit) {                                      /* MixChannelWrap */
             SET_DW(DS_MixSavedVolumeRow, vrow);
-            uint16_t looplen = REC_W(word_0BD8, rec);
+            uint16_t looplen = REC_W(InstrumentLoopLength, rec);
             if (looplen <= 2) {                                /* MixChannelOneShotFade */
                 one_shot_fade(&di, &count);
                 break;
             }
-            si = REC_W(word_0BD6, rec);                        /* raw loop start (quirk) */
+            si = REC_W(InstrumentLoopStart, rec);                        /* raw loop start (quirk) */
             /* stray store: ChannelEnd array indexed by the instrument's record offset */
             SET_DW((uint16_t)(DS_ChannelEnd + rec), (uint16_t)(looplen + si));
             continue;                                          /* jmp loc_21E6: CX unchanged */
@@ -113,15 +113,15 @@ void MixChannel(uint16_t ch, uint16_t entry_sp)
     /* MixChannelStore */
     SET_ES(DATA_SEG);                                          /* mov ax, ds; mov es, ax (the silent return keeps ES) */
     SET_CHW(ChannelPhase, ch, phase);
-    si = (uint16_t)(si - REC_W(word_0BDA, rec));
+    si = (uint16_t)(si - REC_W(InstrumentSampleOffset, rec));
     if (CHW(ChannelEnd, ch) > si) {                            /* loc_2277 */
         SET_CHW(ChannelPos, ch, si);
         return;
     }
     si = 0xFFFFu;
-    uint16_t looplen = REC_W(word_0BD8, rec);
+    uint16_t looplen = REC_W(InstrumentLoopLength, rec);
     if (looplen > 2) {
-        si = REC_W(word_0BD6, rec);
+        si = REC_W(InstrumentLoopStart, rec);
         SET_CHW(ChannelEnd, ch, (uint16_t)(looplen + si));
     }
     SET_CHW(ChannelPos, ch, si);
@@ -231,7 +231,7 @@ void ProcessChannelCell(uint16_t es, uint16_t si, uint16_t ch)
         SET_CHW(ChannelInstrument, ch, idx);
         SET_CHW(ChannelPos, ch, 0);
         SET_CHW(ChannelEnd, ch, REC_W(InstrumentTable, rec));
-        SET_CHW(ChannelVolume, ch, REC_W(word_0BD4, rec));
+        SET_CHW(ChannelVolume, ch, REC_W(InstrumentVolume, rec));
         SET_CHW(ChannelPhase, ch, 0);
     }
     uint16_t note = w0 & 0x7FFFu;
@@ -284,20 +284,20 @@ void TrackerTick(void)
 /* ---- sound timing (moved from render.c: cs:1C65, MODULE1) ------------------------------ */
 
 /* WaitSoundTicks (MODULE1 cs:1C6F): busy-wait until TimerTickCount is 3 or more away from
- * word_27EE (|difference| in 16 bits), then store the count. byte_6BE7 counts the advances
+ * LastFrameTick (|difference| in 16 bits), then store the count. FrameKeptPace counts the advances
  * of exactly 3. The wait polls platform_poll(); a host that never advances the tick loops
  * forever, as the original does. */
 void WaitSoundTicks(void)
 {
-    SET_DB(DS_byte_6BE7, 0);
+    SET_DB(DS_FrameKeptPace, 0);
     for (;;) {
-        uint16_t ax = (uint16_t)(DW(DS_word_27EE) - CW(CS_TimerTickCount));
+        uint16_t ax = (uint16_t)(DW(DS_LastFrameTick) - CW(CS_TimerTickCount));
         if (ax & 0x8000) ax = (uint16_t)(-ax);            /* jns / neg */
         if (ax < 3) { platform_tick_wait(); continue; }
-        if (ax == 3) SET_DB(DS_byte_6BE7, (uint8_t)(DB(DS_byte_6BE7) + 1));
+        if (ax == 3) SET_DB(DS_FrameKeptPace, (uint8_t)(DB(DS_FrameKeptPace) + 1));
         break;
     }
-    SET_DW(DS_word_27EE, CW(CS_TimerTickCount));
+    SET_DW(DS_LastFrameTick, CW(CS_TimerTickCount));
 }
 
 /* StartSbBlock (cs:214E): start the first 168-byte block from PlayDmaRecord without mixing:

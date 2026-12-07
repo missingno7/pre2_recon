@@ -8,7 +8,7 @@ the level's own list or a synthetic one at 8489h.
 
 Coverage: every routine of the region directly (adapters), every child kind in several states
 (near and far from the player, owner flags), every entity kind spawning or refusing, the full
-and empty child pools, the disable bit with byte_B198 0 and 1, far culls, deaths and re-arming,
+and empty child pools, the disable bit with ExpertMode 0 and 1, far culls, deaths and re-arming,
 the boss states and hazard hits, the level-5 and level-9 sequences, multi-frame sequences on
 the real levels, seeded random placements, and the static copies of routines outside the region.
 """
@@ -155,7 +155,7 @@ def reset_boss(m, state=0xFF):
     m.ww(m.data('BossVelX'), 0); m.ww(m.data('BossVelY'), 0)
     m.ww(m.data('BossEnergy'), 0x0064); m.wb(m.data('BossCounter'), 0)
     m.ww(m.data('BossStateTimer'), 0); m.ww(m.data('BossAnimPtr'), 0xA427)
-    m.ww(m.data('word_564C'), 0xFFFF)
+    m.ww(m.data('BossSlot103Frame'), 0xFFFF)
 
 def table_sprite(m, kind):
     """A sprite id the spawn lookup (ds:A86Fh) finds for entity kind `kind`, or None."""
@@ -328,7 +328,7 @@ def player_for_box(m):
     the scan of its ldxlat column (LevelSegment, table ds:7F5Eh) on the loaded level."""
     seg = m.rw(m.data('LevelSegment'))
     rows = m.rb(m.data('MapRows'))
-    off = m.rw(m.data('word_A343') + 4)            # word_A341 is 4 in the cases that use this
+    off = m.rw(m.data('PlayerBoxSpawnOffsets') + 4)            # PlayerBoxSpawnIndex is 4 in the cases that use this
     solid = lambda r, c: m.rb(((r << 8) | c) & 0xFFFF, seg) != 0 and         m.rb(m.data('GroundTypeTable') + m.rb(((r << 8) | c) & 0xFFFF, seg)) != 0
     gt = lambda r, c: m.rb(m.data('GroundTypeTable') + m.rb(((r << 8) | c) & 0xFFFF, seg))
     for c in range(4, 200):
@@ -371,7 +371,7 @@ def entity_cases():
                     put_entity(m, ENT, k, sprite=table_sprite(m, k) or 0x0100, flags=0, period=0,
                                timer=0, X=px, Y=ey, params=(0x20, 0x10, 0x10, 0x18, 0x03, 0x20, 0x40))
                 m.ww(m.data('LastSpawnedChild'), 0)
-                m.ww(m.data('word_A341'), 4)
+                m.ww(m.data('PlayerBoxSpawnIndex'), 4)
                 m.wb(m.data('SpawnSideToggle'), 0)
             cs.append(case(f'{label}: entity kind {kind}, {mode}', label, f'c_{label}', level=4, setup=s,
                            regs={'SI': ENT}, out_regs=('CF',)))
@@ -391,7 +391,7 @@ def boss_cases():
                     m.ww(m.data('BossVelX'), 0x0030 if state == 4 else 0)
                     m.ww(m.data('BossVelY'), 0x0010 if state == 6 else 0)
                     m.ww(m.data('BossStateTimer'), 0x58 if state == 2 else 0x20)
-                    m.wb(m.data('byte_91FB'), 2)
+                    m.wb(m.data('BossLevelFactor'), 2)
                     if p == 'near': near(m, 0x0500, 0x0400, rnd)
                     else: far(m, 0x0500, 0x0400)
                     m.ww(m.data('PlayerVelY'), 0)
@@ -404,23 +404,23 @@ def boss_cases():
                    'UpdateBossFight', 'c_UpdateBossFight', level=4,
                    setup=lambda m: (reset_boss(m, 6), m.ww(m.data('BossVelY'), 0x0010),
                                     set_player(m, 0x0500, 0x0400), m.wb(m.data('CurrentLevel'), 4))))
-    # hazard hits: the body part at word_A425 and the part at word_A423 frame 19Dh
+    # hazard hits: the body part at BossWeakPartSlot and the part at BossGuardPartSlot frame 19Dh
     for slot_frame, lab in [(0x2000 | 0x019D, 'part frame 19Dh'), (0x2000 | 0x0150, 'other frame'),
                             (0x2000 | 0x019C, 'part frame 19Ch')]:
         def sh(m, fr=slot_frame):
             reset_boss(m, 2)
             set_player(m, 0x0500, 0x0400)
             m.wb(m.data('PlayerAttackPower'), 0x20)
-            m.ww(m.data('SnowFrameTick'), 0x0100)
-            m.ww(m.data('word_A3FD'), 0)
-            # part records at 5648h.. (sub_93B2 layout); pointers select the parts
+            m.ww(m.data('SpritePassCounter'), 0x0100)
+            m.ww(m.data('BossHitTick'), 0)
+            # part records at 5648h.. (PlaceBossParts layout); pointers select the parts
             for k in range(5):
                 rec = 0x5648 + 12 * k
                 m.ww(rec, 0x0500 + 0x10 * k); m.ww(rec + 2, 0x0400); m.ww(rec + 4, 0x2000 | 0x10)
                 m.wb(rec + 5, 0x20)
-            m.ww(m.data('word_A423'), 0x5648 + 12 * 1)
-            m.ww(m.data('word_A421'), 0x5648 + 12 * 2)
-            m.ww(m.data('word_A425'), 0x5648 + 12 * 0)
+            m.ww(m.data('BossGuardPartSlot'), 0x5648 + 12 * 1)
+            m.ww(m.data('BossStrikePartSlot'), 0x5648 + 12 * 2)
+            m.ww(m.data('BossWeakPartSlot'), 0x5648 + 12 * 0)
             m.ww(0x5648 + 12 * 1 + 4, fr)
             m.ww(m.data('RenderSlots') + 4, 0x2100)
             m.ww(m.data('RenderSlots') + 0x12 * 2 + 4, 0x2100)
@@ -435,13 +435,13 @@ def boss_cases():
     cs.append(case('CheckPlayerBossContact: contact with the body part, landing', 'CheckPlayerBossContact',
                    'c_CheckPlayerBossContact', level=4,
                    setup=lambda m: (reset_boss(m, 2), set_player(m, 0x0500, 0x03F0, vy=0x0040),
-                                    m.ww(m.data('word_A425'), 0x5648),
-                                    m.ww(m.data('word_A421'), 0x5648 + 12), m.ww(m.data('word_A423'), 0x5648 + 24),
+                                    m.ww(m.data('BossWeakPartSlot'), 0x5648),
+                                    m.ww(m.data('BossStrikePartSlot'), 0x5648 + 12), m.ww(m.data('BossGuardPartSlot'), 0x5648 + 24),
                                     m.wb(m.data('LandingFlag'), 0), m.wb(m.data('RespawnState'), 0),
                                     m.ww(0x5648 + 4, 0x2000 | 0x40), m.wb(0x5648 + 5, 0x20),
                                     m.ww(0x5648 + 12 + 4, 0x2000 | 0x40), m.wb(0x5648 + 12 + 5, 0x20),
                                     m.ww(0x5648 + 24 + 4, 0x2000 | 0x40), m.wb(0x5648 + 24 + 5, 0x20),
-                                    m.wb(m.data('byte_27EA'), 1), m.wb(m.data('CurrentLevel'), 4),
+                                    m.wb(m.data('InputUp'), 1), m.wb(m.data('CurrentLevel'), 4),
                                     m.ww(0x5648, 0x0500), m.ww(0x5648 + 2, 0x03F0))))
     cs.append(case('SetGaugeSprites: count 0', 'SetGaugeSprites', 'c_SetGaugeSprites', level=4,
                    setup=lambda m: None, regs={'CX': 0}))
@@ -459,13 +459,13 @@ def level5_cases():
                 rnd = random.Random(0x5000 + ph * 10 + len(lab))
                 m.wb(m.data('CurrentLevel'), 5)
                 m.ww(m.data('Level5Phase'), ph)
-                m.wb(m.data('byte_A324'), tm[0]); m.wb(m.data('byte_A325'), tm[1])
-                m.wb(m.data('byte_A328'), tm[2]); m.wb(m.data('byte_A329'), tm[3])
-                m.wb(m.data('byte_A32A'), tm[4]); m.wb(m.data('byte_A32B'), 0x03)
-                m.wb(m.data('byte_A32C'), 0x02)
+                m.wb(m.data('Level5HitRecoil'), tm[0]); m.wb(m.data('Level5HitsLeft'), tm[1])
+                m.wb(m.data('Level5PartCFrame'), tm[2]); m.wb(m.data('Level5PartBPose'), tm[3])
+                m.wb(m.data('Level5PartAPose'), tm[4]); m.wb(m.data('Level5StepTimer'), 0x03)
+                m.wb(m.data('Level5StepsLeft'), 0x02)
                 m.wb(m.data('LevelFlags'), 0)
                 m.wb(m.data('RespawnState'), 0)
-                m.ww(m.data('SnowFrameTick'), 0x0010)
+                m.ww(m.data('SpritePassCounter'), 0x0010)
                 reset_boss(m, 0xFF)
                 set_player(m, 0x0400 + rnd.randrange(0x40), 0x0500 + rnd.randrange(0x40))
                 m.ww(m.data('PlayerX'), 0x0400 + 0x10 * ph)
@@ -501,9 +501,9 @@ def level9_cases():
             else:
                 m.write(DATA_SEG, SCR, bytes(b) + b'\x00')
                 m.ww(m.data('Level9ScriptPtr'), SCR)
-                m.ww(m.data('word_A519'), 0x0010)
-                m.wb(m.data('byte_A515'), 0)
-                m.ww(m.data('word_A4F7'), 0xA4F9)
+                m.ww(m.data('Level9BossEnergy'), 0x0010)
+                m.wb(m.data('Level9RepeatsLeft'), 0)
+                m.ww(m.data('Level9ScheduleCursor'), 0xA4F9)
         cs.append(case(f'RunLevel9Script: {lab}', 'RunLevel9Script', 'c_RunLevel9Script', level=9, setup=s))
     for panel_row in (0x00, 0x02, 0x07, 0x0C):
         cs.append(case(f'DrawLevel9Panel: row {panel_row:02X}', 'DrawLevel9Panel', 'c_DrawLevel9Panel',
@@ -565,8 +565,8 @@ def copies_cases():
                    level=4, setup=lambda m: (clear_pool(m), m.ww(m.data('EffectOriginX'), 0x0200),
                                               m.ww(m.data('EffectOriginY'), 0x0100))))
     for k in (0, 1, 7):
-        cs.append(case(f'sub_93B2: animation op {k}', 'sub_93B2', 'c_sub_93B2', level=4,
-                       setup=lambda m, kk=k: (m.wb(m.data('byte_A3FA'), kk & 1), m.wb(m.data('byte_A3F9'), 0x40 if kk & 2 else 0),
+        cs.append(case(f'PlaceBossParts: animation op {k}', 'PlaceBossParts', 'c_PlaceBossParts', level=4,
+                       setup=lambda m, kk=k: (m.wb(m.data('BossMirrored'), kk & 1), m.wb(m.data('BossOpByte'), 0x40 if kk & 2 else 0),
                                               m.ww(m.data('BossX'), 0x0500), m.ww(m.data('BossY'), 0x0400)),
                        regs={'SI': 0xA571 + 0x14 * k}))
     return cs
@@ -612,7 +612,7 @@ def synthetic_cases():
                 rnd = random.Random(0x5EED + nb * 2 + bb)
                 base(m)
                 level_state(m, 4)
-                m.wb(m.data('byte_B198'), bb)
+                m.wb(m.data('ExpertMode'), bb)
                 m.wb(m.data('CurrentLevel'), 4)
                 px, py = 0x0500, 0x0400
                 set_player(m, px, py)
@@ -621,7 +621,7 @@ def synthetic_cases():
                 addr = ENTITY_LIST
                 for k in range(13):
                     sprite = table_sprite(m, k) or 0x0100
-                    # kind bit 7 (80h) disables the entity while byte_B198 != 1
+                    # kind bit 7 (80h) disables the entity while ExpertMode != 1
                     kind = k | 0x80 if (k == 12 and bb == 0) else k
                     put_entity(m, addr, kind, sprite=sprite, flags=0, period=0, timer=k % 3,
                                X=px + rnd.randrange(-0x20, 0x21), Y=py + 0x08 + rnd.randrange(-0x20, 0x21),
@@ -749,7 +749,7 @@ def child_sweep(kind, state, variant, seed, over=None):
         m.wb(m.data('AttackAnimLock'), rnd.randrange(2))
         m.wb(m.data('ShakeMagnitude'), rnd.choice((0, 0, 4)))
         m.wb(m.data('CurrentLevel'), rnd.choice((4, 5)))
-        m.ww(m.data('SnowFrameTick'), rnd.randrange(0x10))
+        m.ww(m.data('SpritePassCounter'), rnd.randrange(0x10))
         m.ww(m.data('RandomSeed'), rnd.randrange(0x10000))
         clear_debris(m)
         for k, v in (over or {}).items():          # targeted overrides after the random draws
@@ -764,7 +764,7 @@ def child_sweep(kind, state, variant, seed, over=None):
             elif k == 'oparam': m.wb(OWN + 0x0D + v[0], v[1])
             elif k == 'frame': m.ww(POOL + 4, v)
             elif k == 'sff': m.wb(m.data('ScriptFrameFlags'), v)
-            elif k == 'tick': m.ww(m.data('SnowFrameTick'), v)
+            elif k == 'tick': m.ww(m.data('SpritePassCounter'), v)
             elif k == 'level': m.wb(m.data('CurrentLevel'), v)
             elif k == 'shake': m.wb(m.data('ShakeMagnitude'), v)
             elif k == 'lock': m.wb(m.data('AttackAnimLock'), v)
@@ -974,12 +974,12 @@ def helper_cases():
     for v in (0, 1, 0xFE, 0xFF):
         cs.append(case(f'IncrementBossCounter: counter {v:02X}', 'IncrementBossCounter', 'c_IncrementBossCounter',
                        level=4, setup=lambda m, vv=v: m.wb(m.data('BossCounter'), vv)))
-    cs.append(case('unused_81B0: stc; ret (no caller)', 'unused_81B0', 'c_unused_81B0', level=4,
+    cs.append(case('DeadStcReturn: stc; ret (no caller)', 'DeadStcReturn', 'c_DeadStcReturn', level=4,
                    setup=lambda m: None, out_regs=('CF',)))
     return cs
 
 # -- boss part contacts and hazard hits: parameter sweeps -------------------------------------------
-BP = lambda k: 0x5648 + 0x12 * k          # boss part records (word_A421/A423/A425 point at three of them)
+BP = lambda k: 0x5648 + 0x12 * k          # boss part records (BossStrikePartSlot/A423/A425 point at three of them)
 HAZ = (0x4F0A, 0x4F2E, 0x4F40, 0x4F52, 0x4F64)       # CheckBossHits slots, in scan order
 
 def frame_box(m, frame, w=0x20, h=0x20, hot=0x10):
@@ -1005,13 +1005,13 @@ def boss_contact_scene(seed, forced=None):
         vy = forced.get('vy', rnd.choice((0, 0x40, 0x7F, 0x80, 0x100, 0xFF80)))
         set_player(m, px, py, vy=vy)
         m.ww(m.data('BossX'), forced.get('bossx', rnd.choice((0x04F0, 0x0500, 0x0510))))
-        m.wb(m.data('byte_91FB'), rnd.choice((0, 1, 2, 3, 4, 5)))
+        m.wb(m.data('BossLevelFactor'), rnd.choice((0, 1, 2, 3, 4, 5)))
         m.wb(m.data('BossCounter'), rnd.choice((0, 1, 3, 4, 0x7F, 0x80, 0xFB, 0xFF)))
         m.wb(m.data('Energy'), rnd.choice((0, 1, 3, 8)))
-        m.wb(m.data('byte_6BC9'), rnd.choice((0, 1, 2, 5, 0xFF)))
+        m.wb(m.data('EnergyPieces'), rnd.choice((0, 1, 2, 5, 0xFF)))
         m.wb(m.data('Lives'), rnd.choice((0, 2)))
         m.wb(m.data('RespawnState'), forced.get('respawn', rnd.choice((0, 0, 0, 1))))
-        m.wb(m.data('byte_27EA'), forced.get('b27ea', rnd.randrange(2)))
+        m.wb(m.data('InputUp'), forced.get('b27ea', rnd.randrange(2)))
         m.wb(m.data('PlayerAirFlags'), rnd.choice((0, 1, 2)))
         m.wb(m.data('LandingFlag'), rnd.randrange(2))
         m.wb(m.data('FollowerOverlapMode'), 0)
@@ -1024,13 +1024,13 @@ def boss_contact_scene(seed, forced=None):
             elif kind == 'miss': part_rec(m, k, px + 0x200, py, frame)
             elif kind == 'undrawn': part_rec(m, k, px + dx, py + dy, frame, drawn=False)
             else: part_rec(m, k, px, py, 0x1FFF); m.ww(BP(k) + 4, 0xFFFF)
-        m.ww(m.data('word_A421'), BP(0)); m.ww(m.data('word_A423'), BP(1)); m.ww(m.data('word_A425'), BP(2))
+        m.ww(m.data('BossStrikePartSlot'), BP(0)); m.ww(m.data('BossGuardPartSlot'), BP(1)); m.ww(m.data('BossWeakPartSlot'), BP(2))
         m.wb(m.data('CurrentLevel'), 4)
         clear_pool(m)
     return s
 
 def boss_hit_scene(seed, forced=None):
-    """Hazard slots against the parts at word_A423 (frames 19Ch/19Dh free the slot) and word_A425
+    """Hazard slots against the parts at BossGuardPartSlot (frames 19Ch/19Dh free the slot) and BossWeakPartSlot
     (the body: a hit damages the boss), with random cooldown, attack power and energy."""
     forced = forced or {}
     def s(m):
@@ -1043,13 +1043,13 @@ def boss_hit_scene(seed, forced=None):
         m.ww(m.data('BossEnergy'), forced.get('energy', rnd.choice((0x0001, 0x0003, 0x0010, 0x0040, 0x0064))))
         m.wb(m.data('PlayerAttackPower'), forced.get('power', rnd.choice((1, 2, 3, 0x14, 0x15, 0x20, 0xFF))))
         m.ww(m.data('BossVelY'), forced.get('bvy', rnd.choice((0, 0x40, 0xFFC0, 0xFF00))))
-        m.ww(m.data('SnowFrameTick'), 0x0100)
-        m.ww(m.data('word_A3FD'), forced.get('last', rnd.choice((0x0100, 0x00EA, 0x00E9, 0x00FF, 0x0116, 0x0117, 0x0200))))
+        m.ww(m.data('SpritePassCounter'), 0x0100)
+        m.ww(m.data('BossHitTick'), forced.get('last', rnd.choice((0x0100, 0x00EA, 0x00E9, 0x00FF, 0x0116, 0x0117, 0x0200))))
         m.wb(m.data('PlayerAltModeFlag'), rnd.randrange(2))
         m.wb(m.data('BossCounter'), rnd.choice((0, 5, 0xFF)))
         for a in (0x564D, 0x565F, 0x5671, 0x5683, 0x5695): m.wb(a, rnd.randrange(256))
         # body part at A425 and hazard part at A423
-        m.ww(m.data('word_A425'), BP(2)); m.ww(m.data('word_A423'), BP(1)); m.ww(m.data('word_A421'), BP(0))
+        m.ww(m.data('BossWeakPartSlot'), BP(2)); m.ww(m.data('BossGuardPartSlot'), BP(1)); m.ww(m.data('BossStrikePartSlot'), BP(0))
         part_rec(m, 2, bx_, by_, 0x40)
         pf = rnd.choice((0x19D, 0x19C, 0x40, 0x19E))
         part_rec(m, 1, bx_ + rnd.choice((0, 0x10, 0x80)), by_, pf)
@@ -1086,7 +1086,7 @@ def boss_direct_cases():
         for en in (0, 1, 3):
             for lives, full in ((2, False), (0, False), (2, True)):
                 def sdr(m, b=b6c9, e=en, l=lives, f=full):
-                    m.wb(m.data('byte_6BC9'), b); m.wb(m.data('Energy'), e); m.wb(m.data('Lives'), l)
+                    m.wb(m.data('EnergyPieces'), b); m.wb(m.data('Energy'), e); m.wb(m.data('Lives'), l)
                     m.wb(m.data('RespawnState'), 0)
                     set_player(m, 0x0500, 0x0400)
                     clear_pool(m)
@@ -1134,18 +1134,18 @@ def boss_fight_scene(state, seed, lv, forced=None):
             return forced.get(key, v)
         reset_boss(m, state)
         if lv == 4:
-            m.ww(m.data('word_91F7'), 0x0300); m.ww(m.data('word_91F9'), 0x0900)
+            m.ww(m.data('BossMinX'), 0x0300); m.ww(m.data('BossMaxX'), 0x0900)
             bx = rnd.choice((0x0300, 0x0480, 0x0900))
             by = 0x0400
         else:
-            lo, hi = m.rw(m.data('word_91F7')), m.rw(m.data('word_91F9'))
+            lo, hi = m.rw(m.data('BossMinX')), m.rw(m.data('BossMaxX'))
             bx = rnd.choice((lo, lo + 0x10, (lo + hi) // 2, hi - 0x10, hi))
             by = m.rw(m.data('BossY')) + rnd.choice((0, 0, 0x10, -0x10))
         vx = pick('vx', (0, 0, 0x30, -0x30, 0x50, -0x50, 0x1000, -0x1000))
         vy = pick('vy', (0, 0, 0x10, 0xE0, 0xE1, -0x10, -0x60, 0x40, 0x100))
         m.ww(m.data('BossX'), bx); m.ww(m.data('BossY'), by)
         m.ww(m.data('BossVelX'), vx & 0xFFFF); m.ww(m.data('BossVelY'), vy & 0xFFFF)
-        lo, hi = m.rw(m.data('word_91F7')), m.rw(m.data('word_91F9'))
+        lo, hi = m.rw(m.data('BossMinX')), m.rw(m.data('BossMaxX'))
         sx = bx + sar4(vx)
         if 0 <= sx and lo <= sx <= hi: bx2 = sx
         else: bx2 = bx
@@ -1167,22 +1167,22 @@ def boss_fight_scene(state, seed, lv, forced=None):
         m.wb(m.data('BossCounter'), pick('counter', (0, 2, 3, 4, 9, 0x0A, 0x0B, 0xFF)))
         m.ww(m.data('BossEnergy'), pick('energy', (1, 0x18, 0x27, 0x28, 0x29, 0x32, 0x3B, 0x3C, 0x3D, 0x4B, 0x63, 0x64, 0x65, 0x96)))
         m.wb(m.data('AttackAnimLock'), forced.get('lock', rnd.randrange(2)))
-        m.ww(m.data('SnowFrameTick'), forced.get('tick', rnd.randrange(0x20)))
-        m.wb(m.data('byte_91FB'), pick('b91fb', (0, 1, 2, 3, 4, 5)))
-        m.ww(m.data('word_564C'), rnd.choice((0xFFFF, 0x2035, 0x0035, 0x2000)))
+        m.ww(m.data('SpritePassCounter'), forced.get('tick', rnd.randrange(0x20)))
+        m.wb(m.data('BossLevelFactor'), pick('b91fb', (0, 1, 2, 3, 4, 5)))
+        m.ww(m.data('BossSlot103Frame'), rnd.choice((0xFFFF, 0x2035, 0x0035, 0x2000)))
         anim = pick('anim', BOSS_ANIMS)
         m.ww(m.data('BossAnimPtr'), anim)
-        m.ww(m.data('word_6C0A'), anim if rnd.randrange(2) else 0)
-        m.ww(m.data('word_A3FF'), forced.get('a3ff', rnd.randrange(0xA427, 0xA490)))
+        m.ww(m.data('BossAnimLatch'), anim if rnd.randrange(2) else 0)
+        m.ww(m.data('BossAnimCursor'), forced.get('a3ff', rnd.randrange(0xA427, 0xA490)))
         m.wb(m.data('RespawnState'), rnd.choice((0, 0, 1)))
         m.wb(m.data('Energy'), rnd.choice((0, 3, 8)))
-        m.wb(m.data('byte_6BC9'), rnd.choice((0, 1, 5)))
+        m.wb(m.data('EnergyPieces'), rnd.choice((0, 1, 5)))
         m.wb(m.data('Lives'), 2)
         m.wb(m.data('PlayerAttackPower'), rnd.choice((1, 2, 0x14, 0x15, 0x20)))
-        m.ww(m.data('word_A3FD'), rnd.choice((0x0000, 0x0100, 0x1000)))
+        m.ww(m.data('BossHitTick'), rnd.choice((0x0000, 0x0100, 0x1000)))
         m.wb(m.data('LandingFlag'), 0)
         m.wb(m.data('ShakeMagnitude'), 0)
-        m.wb(m.data('byte_27EA'), rnd.randrange(2))
+        m.wb(m.data('InputUp'), rnd.randrange(2))
         m.ww(m.data('PlayerVelY'), rnd.choice((0, 0x40, 0x100)))
         clear_pool(m)
         # hazard slots on the boss body (the animation op places the parts around BossX/BossY)
@@ -1263,20 +1263,20 @@ def level5_scene(seed, forced=None):
         m.wb(m.data('LevelFlags'), 0)
         reset_boss(m, 0xFF)
         m.ww(m.data('Level5Phase'), pick('phase', (0, 0, 1, 1, 2, 2, 3)))
-        m.wb(m.data('byte_A324'), pick('a324', (0, 0, 1, 2, 6)))
-        m.wb(m.data('byte_A325'), pick('a325', (1, 2, 7)))
-        m.wb(m.data('byte_A328'), pick('a328', (0, 1, 2)))
-        m.wb(m.data('byte_A329'), pick('a329', (0, 1, 2, 3)))
-        m.wb(m.data('byte_A32A'), pick('a32a', (0, 1, 2, 3)))
-        m.wb(m.data('byte_A32B'), pick('a32b', (0, 0, 1, 5, 0x40)))
-        m.wb(m.data('byte_A32C'), pick('a32c', (1, 1, 2, 0x10)))
-        m.ww(m.data('SnowFrameTick'), forced.get('tick', rnd.randrange(8)))
+        m.wb(m.data('Level5HitRecoil'), pick('a324', (0, 0, 1, 2, 6)))
+        m.wb(m.data('Level5HitsLeft'), pick('a325', (1, 2, 7)))
+        m.wb(m.data('Level5PartCFrame'), pick('a328', (0, 1, 2)))
+        m.wb(m.data('Level5PartBPose'), pick('a329', (0, 1, 2, 3)))
+        m.wb(m.data('Level5PartAPose'), pick('a32a', (0, 1, 2, 3)))
+        m.wb(m.data('Level5StepTimer'), pick('a32b', (0, 0, 1, 5, 0x40)))
+        m.wb(m.data('Level5StepsLeft'), pick('a32c', (1, 1, 2, 0x10)))
+        m.ww(m.data('SpritePassCounter'), forced.get('tick', rnd.randrange(8)))
         m.wb(m.data('RespawnState'), pick('respawn', (0, 0, 0, 1)))
         m.wb(m.data('Energy'), rnd.choice((0, 3, 8)))
-        m.wb(m.data('byte_6BC9'), rnd.choice((0, 1, 5)))
+        m.wb(m.data('EnergyPieces'), rnd.choice((0, 1, 5)))
         m.wb(m.data('Lives'), 2)
         m.wb(m.data('LandingFlag'), rnd.randrange(2))
-        m.wb(m.data('byte_27EA'), rnd.randrange(2))
+        m.wb(m.data('InputUp'), rnd.randrange(2))
         m.wb(m.data('ShakeMagnitude'), 0)
         px = forced.get('px', 0x03C0 + rnd.choice((-0x30, -0x10, 0, 0x10, 0x30)))
         py = forced.get('py', rnd.choice((0x0790, 0x07A0, 0x07BB, 0x07BC, 0x07C0, 0x0500)))
@@ -1336,7 +1336,7 @@ def level5_sweep_cases():
     return cs
 
 # -- RunLevel9Script: bytecode at SCR with the repeat counter set (the cursor is not reloaded from the
-# table at word_A4F7 while byte_A515 != 0), hits on the window at (B9h, 1Eh), and real-data frame runs
+# table at Level9ScheduleCursor while Level9RepeatsLeft != 0), hits on the window at (B9h, 1Eh), and real-data frame runs
 L9_SCRIPTS = (
     (0x11, 0x12, 0x13, 0xFD, 0xFC),                 # sound, jump back 4: lands on a group end
     (0xFF, 0xFF, 0x05, 0x00),                       # two drift particles, group end
@@ -1360,10 +1360,10 @@ def level9_scene(seed, forced=None):
         m.write(DATA_SEG, SCR, bytes(script) + b'\x00' * 8)
         start = pick('start', (0, 0, 1, 3))
         m.ww(m.data('Level9ScriptPtr'), SCR + start)
-        m.wb(m.data('byte_A515'), pick('a515', (1, 2, 5, 0xFF)))
-        m.wb(m.data('byte_A516'), pick('a516', (0, 1, 2, 3)))
-        m.ww(m.data('word_A519'), pick('a519', (0x0001, 0x0002, 0x0010, 0x0018, 0x0100)))
-        m.ww(m.data('word_A4F7'), 0xA4F9)
+        m.wb(m.data('Level9RepeatsLeft'), pick('a515', (1, 2, 5, 0xFF)))
+        m.wb(m.data('Level9HitCycle'), pick('a516', (0, 1, 2, 3)))
+        m.ww(m.data('Level9BossEnergy'), pick('a519', (0x0001, 0x0002, 0x0010, 0x0018, 0x0100)))
+        m.ww(m.data('Level9ScheduleCursor'), 0xA4F9)
         set_player(m, 0x0400, 0x0400)
         m.wb(m.data('RespawnState'), 0)
         clear_pool(m)
@@ -1394,13 +1394,13 @@ def level9_gap_cases():
                            'c_RunLevel9Script', level=9,
                            setup=level9_scene(0x19200000 + a519, {'a519': a519, hit: 'in'})))
     for a516 in (0, 1, 2, 3):
-        cs.append(case(f'RunLevel9Script: hit with byte_A516 = {a516}', 'RunLevel9Script', 'c_RunLevel9Script',
+        cs.append(case(f'RunLevel9Script: hit with Level9HitCycle = {a516}', 'RunLevel9Script', 'c_RunLevel9Script',
                        level=9, setup=level9_scene(0x19300000 + a516, dict(a516=a516, a519=0x10, slot0='in'))))
     # the table's end marker (FFFFh, relative -18h) wraps the table cursor back to its start
     for a515 in (0, 1):
         def sw(m, a=a515):
             level9_scene(0x19400000, dict(a515=a, slot0='free', slot1='free', slot2='free', slot3='free'))(m)
-            m.ww(m.data('word_A4F7'), 0xA511)
+            m.ww(m.data('Level9ScheduleCursor'), 0xA511)
         cs.append(case(f'RunLevel9Script: table end marker, repeat counter {a515}', 'RunLevel9Script',
                        'c_RunLevel9Script', level=9, setup=sw))
     # real data: n frames of the shipped script (table at A4F9h, relative wrap FFFF/FFE8), then the compared frame
@@ -1410,7 +1410,7 @@ def level9_gap_cases():
             set_player(m, 0x0400, 0x0400)
             m.wb(m.data('RespawnState'), 0)
             clear_pool(m)
-            m.ww(m.data('word_A519'), 0x0018)
+            m.ww(m.data('Level9BossEnergy'), 0x0018)
             for _ in range(nb): m.call('RunLevel9Script', budget=400_000_000)
         cs.append(case(f'RunLevel9Script: real script, after {n} frames', 'RunLevel9Script', 'c_RunLevel9Script',
                        level=9, setup=sr))
@@ -1452,7 +1452,7 @@ def real_boss_cases():
                 bx, by = m.rw(m.data('BossX')), m.rw(m.data('BossY'))
                 for k, sl in enumerate(HAZ[:3]):
                     m.ww(sl, bx + 8 * k); m.ww(sl + 2, by - 0x20); m.ww(sl + 4, 0x0050)
-                m.ww(m.data('SnowFrameTick'), 0x0100)
+                m.ww(m.data('SpritePassCounter'), 0x0100)
             cs.append(frames_case(f'UpdateObjects: boss level {lv}, hazard slots on the boss, after {n} frames',
                                   lv, prep, n))
     return cs
@@ -1466,8 +1466,8 @@ def real_level5_cases():
                 set_player(m, px_, py_)
                 set_cam(m, row=max(0, (py_ >> 4) - 8), col=max(0, (px_ >> 4) - 10))
                 m.wb(m.data('RespawnState'), 0)
-                m.wb(m.data('byte_A324'), 0); m.wb(m.data('byte_A325'), 7)
-                m.wb(m.data('byte_A32B'), 0x10); m.wb(m.data('byte_A32C'), 3)
+                m.wb(m.data('Level5HitRecoil'), 0); m.wb(m.data('Level5HitsLeft'), 7)
+                m.wb(m.data('Level5StepTimer'), 0x10); m.wb(m.data('Level5StepsLeft'), 3)
                 m.ww(m.data('Level5Phase'), 0)
             cs.append(frames_case(f'UpdateObjects: level 5 sequence active ({lab}), after {n} frames', 5, prep, n))
     for ph in (1, 2, 3):
@@ -1484,8 +1484,8 @@ def real_level9_cases():
         def prep(m, nb=n):
             set_player(m, 0x0200, 0x0100)
             m.wb(m.data('RespawnState'), 0)
-            m.ww(m.data('word_A519'), 1)
-            m.wb(m.data('byte_A515'), 1)
+            m.ww(m.data('Level9BossEnergy'), 1)
+            m.wb(m.data('Level9RepeatsLeft'), 1)
             m.ww(m.data('Level9ScriptPtr'), 0xA51B)
             frame_box(m, 0x50)
             sl = 0x4F2E
@@ -1495,7 +1495,7 @@ def real_level9_cases():
     return cs
 
 def transform_cases():
-    """word_6BE2 != 0 remaps child frames through the table at A801h (ranges of dx = frame + 138h)."""
+    """EnemyTransformTimer != 0 remaps child frames through the table at A801h (ranges of dx = frame + 138h)."""
     cs = []
     raws = [0x0000, 0x0004, 0x0005, 0x0006, 0x0011, 0x0012, 0x001A, 0x001B, 0x0021, 0x0022, 0x0050, 0x0054,
             0x0055, 0x0059, 0x005A, 0x0060, 0x0064, 0x0065, 0x006A, 0x0073, 0x0074, 0x007A, 0x007B, 0x1000,
@@ -1505,7 +1505,7 @@ def transform_cases():
             def s(m, t=timer, g=grp):
                 level_state(m, 4)
                 m.wb(m.data('CurrentLevel'), 4)
-                m.ww(m.data('word_6BE2'), t)
+                m.ww(m.data('EnemyTransformTimer'), t)
                 m.wb(m.data('ShakeMagnitude'), 0)
                 set_player(m, 0x0500, 0x0400)
                 set_cam(m, row=0x0018, col=0x0026)

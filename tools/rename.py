@@ -1,12 +1,14 @@
 """Rename a symbol everywhere in src/ and include/, then refresh module interfaces.
 
-    python tools/rename.py OLD NEW [OLD2 NEW2 ...]
+    python tools/rename.py [--all] OLD NEW [OLD2 NEW2 ...]
 
 Matches whole identifiers outside comments and string literals, case-insensitively
 (TASM symbols are case-insensitive). Refuses a NEW name that already exists.
 An address-carrying placeholder (sub_/loc_/unused_/cvar_/tbl_/dtbl_/byte_/word_/dword_XXXX)
 names one thing only, so it is also replaced in ASM comments and in every consumer of the
 labels: c/, native/, host/, tests/, tools/ and docs/ (as NAME, DS_NAME, CS_NAME, c_NAME).
+--all treats every pair that way (for distinctive non-placeholder names whose C functions,
+DS_/CS_ constants and documentation mentions must follow).
 Run tools/verify.py and tools/cbuild.py afterwards.
 """
 from common import *
@@ -26,7 +28,7 @@ def split_code(line):
 PLACEHOLDER = re.compile(r'^(sub|loc|unused|cvar|tbl|dtbl|byte|word|dword)_[0-9A-F]{4}$', re.I)
 CONSUMERS = ('c', 'native', 'host', 'tests', 'tools', 'docs')
 
-def rename_all(pairs):
+def rename_all(pairs, everywhere=False):
     paths = main_sources() + sorted((ROOT/'include').glob('*.INC'))
     texts = {p: p.read_text(encoding='latin-1') for p in paths}
     every = set()
@@ -47,7 +49,7 @@ def rename_all(pairs):
             out.append(code + comment)
         new = '\n'.join(out)
         if new != t: p.write_text(new, encoding='latin-1')
-    placeholders = {o.upper(): n for o, n in pairs if PLACEHOLDER.match(o)}
+    placeholders = {o.upper(): n for o, n in pairs if everywhere or PLACEHOLDER.match(o)}
     if placeholders:
         alt = '|'.join(re.escape(o) for o in placeholders)
         pat2 = re.compile(r'(?<![\w@?$])(DS_|CS_|c_)?(' + alt + r')(?![\w@?$])', re.I)
@@ -67,6 +69,8 @@ def rename_all(pairs):
 
 if __name__ == '__main__':
     a = sys.argv[1:]
+    everywhere = '--all' in a
+    a = [x for x in a if x != '--all']
     if not a or len(a) % 2: raise SystemExit(__doc__)
-    rename_all(list(zip(a[::2], a[1::2])))
+    rename_all(list(zip(a[::2], a[1::2])), everywhere)
     print('renamed', len(a)//2)

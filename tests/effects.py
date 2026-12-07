@@ -46,10 +46,10 @@ def free_all(m):
     for k in range(80): m.ww(CELL(k) + 3, 0xFFFF)
     for k in range(70): m.ww(SRC(k) + 4, 0xFFFF)
     m.wb(m.data('PlayerAltModeFlag'), 0)
-    m.ww(m.data('word_6BE2'), 0)
-    m.wb(m.data('byte_6C04'), 0)
-    m.wb(m.data('byte_27EA'), 0)
-    m.wb(m.data('byte_6BC9'), 0)
+    m.ww(m.data('EnemyTransformTimer'), 0)
+    m.wb(m.data('LightsOffFlag'), 0)
+    m.wb(m.data('InputUp'), 0)
+    m.wb(m.data('EnergyPieces'), 0)
     m.wb(m.data('LandingFlag'), 0)
     m.wb(m.data('FollowerOverlapMode'), 0)
 
@@ -151,14 +151,14 @@ add(lcase('SpawnEffectBurst: negative velocity seed, odd count', 'SpawnEffectBur
           extra=burst_setup(9, free=[0, 1, 2, 4, 5, 9, 31]), regs=dict(AX=0xFFA0, DX=0x7000, CX=7),
           out_regs=('AX', 'CX', 'DX')))
 add(lcase('SpawnPlayerBurst: no charge (6*0 + phase 0): no-op', 'SpawnPlayerBurst', 'c_SpawnPlayerBurst', lv=0,
-          extra=lambda m: (player(m, 0x140, 0x90, energy=0), m.wb(m.data('byte_6BC9'), 0))))
+          extra=lambda m: (player(m, 0x140, 0x90, energy=0), m.wb(m.data('EnergyPieces'), 0))))
 add(lcase('SpawnPlayerBurst: energy 3, phase 2 (20 particles)', 'SpawnPlayerBurst', 'c_SpawnPlayerBurst', lv=0,
-          extra=lambda m: (player(m, 0x140, 0x90, energy=3), m.wb(m.data('byte_6BC9'), 2))))
+          extra=lambda m: (player(m, 0x140, 0x90, energy=3), m.wb(m.data('EnergyPieces'), 2))))
 add(lcase('SpawnPlayerBurst: energy 128, phase 7 (6*128 low byte 0, count 7+0x300)', 'SpawnPlayerBurst',
           'c_SpawnPlayerBurst', lv=4, extra=lambda m: (player(m, 0x140, 0x90, energy=128),
-                                                       m.wb(m.data('byte_6BC9'), 7))))
+                                                       m.wb(m.data('EnergyPieces'), 7))))
 add(lcase('SpawnPlayerBurst: energy 0, phase 9 (count 9)', 'SpawnPlayerBurst', 'c_SpawnPlayerBurst', lv=9,
-          extra=lambda m: (player(m, 0x140, 0x90, energy=0), m.wb(m.data('byte_6BC9'), 9))))
+          extra=lambda m: (player(m, 0x140, 0x90, energy=0), m.wb(m.data('EnergyPieces'), 9))))
 for lv, rnd in ((0, 0x11), (4, 0x80), (9, 0x00)):
     add(lcase(f'SpawnFourDebrisParticles: level {lv}, origin set, debris unrelated', 'SpawnFourDebrisParticles',
               'c_SpawnFourDebrisParticles', lv=lv,
@@ -290,7 +290,7 @@ def follower_scan(title, lv, alt=0, vy=0, hit=True, cells=False):
             # a cell record next to the follower (row 4, column 5) and one more to chain from it
             m.ww(CELL(0) + 3, 0x0405); m.wb(CELL(0) + 1, 0x77); m.wb(CELL(0) + 2, 0)
             m.ww(CELL(1) + 3, 0x0406); m.wb(CELL(1) + 1, 0x78); m.wb(CELL(1) + 2, 0x40)
-            m.ww(m.data('SnowFrameTick'), 20); m.ww(m.data('LastEffectTick'), 0)
+            m.ww(m.data('SpritePassCounter'), 20); m.ww(m.data('LastEffectTick'), 0)
     # ES = 3000h on entry: TriggerCellChangeGroup leaves ES = DATA (the ES model is compared)
     return lcase(title, 'UpdateFollowerSlots', 'c_UpdateFollowerSlots', lv=lv, extra=e,
                  regs=dict(ES=0x3000), out_regs=(), ranges=())
@@ -305,7 +305,7 @@ def draw_list(title, lv, tick, cam=(0x0003, 0x0003), n=70, spread=8):
     """Sources on a grid around the camera: some inside the window (column offset 0..16h, row
     offset 0..2Bh), some outside. Sway bytes cover the signed range so the wrap path runs."""
     def e(m):
-        m.ww(m.data('SnowFrameTick'), tick)
+        m.ww(m.data('SpritePassCounter'), tick)
         m.ww(m.data('CameraCol'), cam[0]); m.ww(m.data('CameraRow'), cam[1])
         for k in range(n):
             col = cam[0] + (k % spread) * 3 - 4
@@ -328,7 +328,7 @@ def apply_case(title, lv, cell, cam, tile=0x2F):
         m.ww(CELL(9) + 3, cell); m.wb(CELL(9) + 1, tile); m.wb(CELL(9) + 2, 0x33)
         m.ww(m.data('PrevCameraCol'), 0x1111)
         m.wb(m.data('AnimVisibleFlag'), 0); m.wb(m.data('GridDirtyFlag'), 0)
-        m.ww(m.data('word_2A76'), 5)
+        m.ww(m.data('SecretCellsRevealed'), 5)
     return Case(title, 'ApplyCellChangeRecord', 'c_ApplyCellChangeRecord', regs=dict(DI=CELL(9)),
                 setup=level_setup(lv, e), out_regs=('CF',), files=True, ranges=LEVEL_RANGE)
 
@@ -346,7 +346,7 @@ def tick_case(title, lv, flags2, ticks=(0x40, 0x3A), last=0x30, level=None, popu
     def e(m):
         if level is not None: m.wb(m.data('CurrentLevel'), level)
         m.ww(m.data('PopupRingHead'), popup)
-        m.ww(m.data('SnowFrameTick'), ticks[0]); m.ww(m.data('LastEffectTick'), last)
+        m.ww(m.data('SpritePassCounter'), ticks[0]); m.ww(m.data('LastEffectTick'), last)
         m.wb(m.data('PlayerFacing'), 0)
         m.ww(m.data('PlayerFacing'), 0xFFFF if flags2 & 0x2000 else 0)
         m.ww(m.data('CameraCol'), cam[0]); m.ww(m.data('CameraRow'), cam[1])
@@ -380,7 +380,7 @@ def group_case(title, lv, fx, fy, recs, tick=(0x40, 0x3A), cam=(0x00, 0x00), lev
     def e(m):
         m.ww(si + 4, 0x0040); m.ww(si, fx); m.ww(si + 2, fy)
         if level is not None: m.wb(m.data('CurrentLevel'), level)
-        m.ww(m.data('SnowFrameTick'), tick[0]); m.ww(m.data('LastEffectTick'), tick[1])
+        m.ww(m.data('SpritePassCounter'), tick[0]); m.ww(m.data('LastEffectTick'), tick[1])
         m.ww(m.data('CameraCol'), cam[0]); m.ww(m.data('CameraRow'), cam[1])
         for k, (cell, flags2, tile) in enumerate(recs):
             m.ww(CELL(k) + 3, cell); m.wb(CELL(k) + 1, tile); m.wb(CELL(k) + 2, flags2)
@@ -426,9 +426,9 @@ def contact(title, lv, extra, vy=0, air=0, energy=3, lives=3, hurt=0, x=0x80, y=
     def e(m):
         player(m, x, y, vy=vy, air=air, energy=energy, lives=lives, hurt=hurt)
         m.wb(m.data('PlayerAltModeFlag'), alt)
-        if byte4f2b is not None: m.wb(0x4F2B, byte4f2b)     # byte_4F2B is PlayerVelY's high byte
-        m.wb(m.data('byte_27EA'), byte27ea)
-        m.ww(m.data('word_6BE2'), word6be2)
+        if byte4f2b is not None: m.wb(0x4F2B, byte4f2b)     # PlayerVelYHigh is PlayerVelY's high byte
+        m.wb(m.data('InputUp'), byte27ea)
+        m.ww(m.data('EnemyTransformTimer'), word6be2)
         extra(m)
     return lcase(title, 'ProcessPlayerContacts', 'c_ProcessPlayerContacts', lv=lv, extra=e)
 
@@ -474,9 +474,9 @@ add(contact('ProcessPlayerContacts: stomp with PlayerVelY 20h (not a stomp: 0FFA
 for cnt in (0x00, 0x04, 0x08, 0x0C, 0x2C, 0x30):
     add(contact(f'ProcessPlayerContacts: landing with no air flags, counter {cnt:02X}', 0,
                 slot_at_player(0, cnt=cnt), vy=0x100, air=0))
-add(contact('ProcessPlayerContacts: landing with byte_27EA set (0FF20h)', 0, slot_at_player(0, cnt=0x00),
+add(contact('ProcessPlayerContacts: landing with InputUp set (0FF20h)', 0, slot_at_player(0, cnt=0x00),
             vy=0x0, air=0, byte27ea=1))
-add(contact('ProcessPlayerContacts: word_6BE2 set destroys the slot object', 0, slot_at_player(0, flags=0x20),
+add(contact('ProcessPlayerContacts: EnemyTransformTimer set destroys the slot object', 0, slot_at_player(0, flags=0x20),
             word6be2=1))
 add(contact('ProcessPlayerContacts: slot not contactable (10h) or dead (state FFh) or inactive', 0,
             lambda m: (slot_at_player(0, sd=SD1)(m), slot_at_player(1, st=0xFF)(m), slot_at_player(2, flags=0)(m))))
@@ -492,8 +492,8 @@ POOL_FRAMES = [
     (0x0042, 'key 0Dh: weapon 0'), (0x00EB, 'key B6h: weapon 1'), (0x0061, 'key 2Ch: weapon 2'),
     (0x0115, 'key E0h: weapon 3'), (0x003A, 'key 05h: energy/ring'), (0x0049, 'key 14h: <=14h path'),
     (0x0055, 'key 20h: bonus letter'), (0x005B, 'key 26h: below 27h'), (0x005C, 'key 27h: bonus bit 0'),
-    (0x0060, 'key 2Bh: bonus bit 4'), (0x0062, 'key 2Dh: byte_6CA8 bit 0'), (0x0063, 'key 2Eh: loop 70 sources'),
-    (0x0067, 'key 32h: byte_6CA8 bit 5 (wide shift)'), (0x006A, 'key 35h: sway/speed 8582'),
+    (0x0060, 'key 2Bh: bonus bit 4'), (0x0062, 'key 2Dh: SpecialItemMask bit 0'), (0x0063, 'key 2Eh: loop 70 sources'),
+    (0x0067, 'key 32h: SpecialItemMask bit 5 (wide shift)'), (0x006A, 'key 35h: sway/speed 8582'),
     (0x0075, 'key 40h: 8582 end'), (0x0076, 'key 41h: alt mode'), (0x007F, 'key 4Ah: alt mode end'),
     (0x0080, 'key 4Bh: item index 12h'), (0x00DB, 'key A6h: item'), (0x00DC, 'key A7h: lethal'),
     (0x00DD, 'key A8h: lethal'), (0x00DE, 'key A9h: destroy objects'), (0x00DF, 'key AAh: debris at objects'),
@@ -512,8 +512,8 @@ add(contact('ProcessPlayerContacts: key 8582 with [si+0Eh] small (item path)', 0
             pool_at_player(0, 0x006A, e0e=0x0020), vy=0))
 add(contact('ProcessPlayerContacts: alt-mode key 41h with alt mode already on', 0,
             pool_at_player(0, 0x0076), alt=1))
-add(contact('ProcessPlayerContacts: key B5h while byte_6C04 is set', 0, pool_at_player(0, 0x00EA)))
-add(contact('ProcessPlayerContacts: key B4h while byte_6C04 is set', 0, pool_at_player(0, 0x00E9)))
+add(contact('ProcessPlayerContacts: key B5h while LightsOffFlag is set', 0, pool_at_player(0, 0x00EA)))
+add(contact('ProcessPlayerContacts: key B4h while LightsOffFlag is set', 0, pool_at_player(0, 0x00E9)))
 add(contact('ProcessPlayerContacts: key 1CAh with energy 0 (respawn, no burst)', 0,
             pool_at_player(0, 0x01CA), energy=0, lives=2))
 add(contact('ProcessPlayerContacts: key 1CBh with energy 1 (hurt burst)', 0,
@@ -565,28 +565,28 @@ add(pw('ComputePasswordCode: ROM and option ROM 55AAh at C000:0, CpuClass 3', No
        rom=bytes((0x5A + 7 * i) & 0xFF for i in range(16)),
        opt=bytes([0x55, 0xAA, 0x04] + [0x3C + i for i in range(0x7D)] + [0x00] * 0x7F + [0x11]) * 1))
 
-# ---- sub_94DC / sub_93F6 / sub_93B2 (SQZ-table helpers) ---------------------------------------
-def sq_table(title, w5, sign, adj, out_regs=('SI',), fn='sub_93F6', regs=None):
+# ---- FindBossJointOffset / ComputeBossPose / PlaceBossParts (SQZ-table helpers) ---------------------------------------
+def sq_table(title, w5, sign, adj, out_regs=('SI',), fn='ComputeBossPose', regs=None):
     ptrs = [0xA415, 0xA41B, 0xA40F, 0x9FC0, 0x9FC4]
     def e(m):
         for k, w in enumerate(w5): m.ww(0x9F80 + 2 * k, w)
         for k, w in enumerate(ptrs): m.ww(0x9F8A + 2 * k, w)
-        m.wb(m.data('byte_A3FA'), sign)
-        m.wb(m.data('byte_A3F9'), adj)
-        m.ww(m.data('word_A403'), 0x0010 + sign); m.ww(m.data('word_A405'), 0x0006)
+        m.wb(m.data('BossMirrored'), sign)
+        m.wb(m.data('BossOpByte'), adj)
+        m.ww(m.data('BossPart0X'), 0x0010 + sign); m.ww(m.data('BossPart0Y'), 0x0006)
         for k in range(10): m.ww(0x9FC0 + 2 * k, 0x0A0A + k)
     return lcase(title, fn, 'c_' + fn, lv=0, extra=e, regs=regs or dict(SI=0x9F80), out_regs=out_regs)
-add(sq_table('sub_93F6: chain 1A2h/199h then 19Ch..19Eh (A3FAh=0, A3F9h=0)', [0x01A2, 0x0199, 0x019C, 0x019D, 0x019E], 0, 0))
-add(sq_table('sub_93F6: chain with sign flip (A3FAh=1)', [0x01A2, 0x0199, 0x019C, 0x019D, 0x019E], 1, 0))
-add(sq_table('sub_93F6: bit 40h in A3F9h (A40Bh/A411h/A41Dh/A417h adjusted)', [0x01A1, 0x019A, 0x019C, 0x019D, 0x019E], 0, 0x40))
-add(sq_table('sub_93F6: chain 1A1h/19Ah with sign and bit 40h', [0x01A1, 0x019A, 0x019C, 0x019D, 0x019E], 1, 0x40))
-add(sq_table('sub_93B2: table entries pointing at A415h, A41Bh, A40Fh', [0x01A2, 0x0199, 0x019C, 0x019D, 0x019E],
-             0, 0, fn='sub_93B2', regs=dict(SI=0x9F80, ES=0x3000), out_regs=('SI', 'DI')))
-add(sq_table('sub_93B2: with sign flip and bit 40h', [0x01A1, 0x019A, 0x019C, 0x019D, 0x019E], 1, 0x40,
-             fn='sub_93B2', regs=dict(SI=0x9F80, ES=0x3000), out_regs=('SI', 'DI')))
-add(lcase('sub_94DC: key 1A2h,199h returns E9F8h', 'sub_94DC', 'c_sub_94DC', lv=4,
+add(sq_table('ComputeBossPose: chain 1A2h/199h then 19Ch..19Eh (A3FAh=0, A3F9h=0)', [0x01A2, 0x0199, 0x019C, 0x019D, 0x019E], 0, 0))
+add(sq_table('ComputeBossPose: chain with sign flip (A3FAh=1)', [0x01A2, 0x0199, 0x019C, 0x019D, 0x019E], 1, 0))
+add(sq_table('ComputeBossPose: bit 40h in A3F9h (A40Bh/A411h/A41Dh/A417h adjusted)', [0x01A1, 0x019A, 0x019C, 0x019D, 0x019E], 0, 0x40))
+add(sq_table('ComputeBossPose: chain 1A1h/19Ah with sign and bit 40h', [0x01A1, 0x019A, 0x019C, 0x019D, 0x019E], 1, 0x40))
+add(sq_table('PlaceBossParts: table entries pointing at A415h, A41Bh, A40Fh', [0x01A2, 0x0199, 0x019C, 0x019D, 0x019E],
+             0, 0, fn='PlaceBossParts', regs=dict(SI=0x9F80, ES=0x3000), out_regs=('SI', 'DI')))
+add(sq_table('PlaceBossParts: with sign flip and bit 40h', [0x01A1, 0x019A, 0x019C, 0x019D, 0x019E], 1, 0x40,
+             fn='PlaceBossParts', regs=dict(SI=0x9F80, ES=0x3000), out_regs=('SI', 'DI')))
+add(lcase('FindBossJointOffset: key 1A2h,199h returns E9F8h', 'FindBossJointOffset', 'c_FindBossJointOffset', lv=4,
           regs=dict(DX=0x01A2, AX=0x0199), out_regs=('AX', 'DX')))
-add(lcase('sub_94DC: last table key 0093h,FFF4h returns 7D01h', 'sub_94DC', 'c_sub_94DC', lv=4,
+add(lcase('FindBossJointOffset: last table key 0093h,FFF4h returns 7D01h', 'FindBossJointOffset', 'c_FindBossJointOffset', lv=4,
           regs=dict(DX=0x0093, AX=0xFFF4), out_regs=('AX', 'DX')))
 
 # ---- RestoreBackdropToDrawPage (cs:9071), SetPictureCopyPointers (cs:926E) ---------------------
@@ -608,7 +608,7 @@ add(lcase('SetPictureCopyPointers: LevelSegment 0FFD0h wraps to 0000h+30h', 'Set
 # ---- Extra: contact pass and cell-change timer with the popup ring and level map ------------
 add(lcase('TickCellChangeTimer: popup ring head at its last record (ring wraps to 4FBEh)',
           'TickCellChangeTimer', 'c_TickCellChangeTimer', lv=4,
-          extra=lambda m: (m.ww(m.data('PopupRingHead'), 0x4F76), m.ww(m.data('SnowFrameTick'), 0x40),
+          extra=lambda m: (m.ww(m.data('PopupRingHead'), 0x4F76), m.ww(m.data('SpritePassCounter'), 0x40),
                            m.ww(m.data('LastEffectTick'), 0x30), m.ww(CELL(4) + 3, 0x0A0B),
                            m.wb(CELL(4) + 2, 0x00), m.wb(CELL(4) + 1, 0x52)),
           regs=dict(DI=CELL(4), SI=FOLLOW(0)), out_regs=('CF',)))
@@ -625,9 +625,9 @@ def pc_sweep(seed):
         player(m, 0x80, 0x60, vy=vy, air=rnd.choice((0, 1)), energy=rnd.choice((0, 1, 3)), lives=rnd.choice((0, 2)),
                hurt=rnd.choice((0, 0, 0, 0, 5)), vx=rnd.choice((0, 0x30, 0xFFD0)))
         m.wb(m.data('PlayerAltModeFlag'), rnd.choice((0, 0, 1)))
-        m.wb(m.data('byte_27EA'), rnd.randrange(2))
-        m.ww(m.data('word_6BE2'), rnd.choice((0, 0, 0, 0, 1)))
-        m.wb(m.data('byte_6BC9'), rnd.choice((0, 1, 5)))
+        m.wb(m.data('InputUp'), rnd.randrange(2))
+        m.ww(m.data('EnemyTransformTimer'), rnd.choice((0, 0, 0, 0, 1)))
+        m.wb(m.data('EnergyPieces'), rnd.choice((0, 1, 5)))
         for i in range(rnd.randrange(1, 5)):
             obj(m, SLOT(i), 0x80 + rnd.choice((0, 2, -2)), 0x60 + rnd.choice((0, 0x0C, -0x0C, 0x18, -8, 0x20)),
                 0x0123, flags=0x20, sd=rnd.choice((SD0, SD0, SD1)), st=rnd.choice((0, 0, 0xFF)),
@@ -647,7 +647,7 @@ def slot_react(title, vy, air, dy=0, cnt=0, b27=0, lives=3, energy=3, alt=0, vx=
     def e(m):
         sdef(m, SD0, 0x00, 3)
         player(m, 0x80, 0x60, vy=vy, air=air, energy=energy, lives=lives, vx=vx)
-        m.wb(m.data('PlayerAltModeFlag'), alt); m.wb(m.data('byte_27EA'), b27)
+        m.wb(m.data('PlayerAltModeFlag'), alt); m.wb(m.data('InputUp'), b27)
         frame_dims(m, 0x0123, 0x20, 0x20, 0x10)
         obj(m, SLOT(0), 0x80, 0x60 + dy, 0x0123, flags=0x20, sd=SD0, hp=4, cnt=cnt)
     add(lcase(f'ProcessPlayerContacts: {title}', 'ProcessPlayerContacts', 'c_ProcessPlayerContacts', lv=4, extra=e))
@@ -657,13 +657,13 @@ for dy in (0, 0x08, 0x10, 0x14, 0x1F, 0x30):
         slot_react(f'slot {dy:#x} below, PlayerVelY {vy:04X}, grounded, 27EAh', vy, 0, dy=dy, b27=1)
 for cnt in (0, 4, 0x2C, 0x28, 0x30):
     slot_react(f'landing on the ground, counter {cnt:02X}', 0x0100, 0, cnt=cnt)
-slot_react('landing with byte_27EA set (0FF20h), grounded', 0x0100, 0, b27=1)
+slot_react('landing with InputUp set (0FF20h), grounded', 0x0100, 0, b27=1)
 slot_react('stomp (dl 2) with PlayerVelY positive: velocity from the player, record left of the player', 0x0100, 1, cnt=2)
 slot_react('hurt with alt mode set (energy kept)', 0x0000, 0, alt=1, dy=-0x10)
 slot_react('hurt with energy 0 (respawn core)', 0x0000, 0, energy=0, dy=-0x10)
 slot_react('hurt with PlayerVelX', 0x0000, 0, vx=0x30, dy=-0x10)
 
-# pool items with their side effects on the effect sources, energy, byte_6C04 and the level exits
+# pool items with their side effects on the effect sources, energy, LightsOffFlag and the level exits
 def src_rec(m, k, frame4, x=0x40, y=0x40):
     m.ww(SRC(k), x); m.ww(SRC(k) + 2, y); m.ww(SRC(k) + 4, frame4)
 
@@ -681,22 +681,22 @@ item_case('key E4h checkpoint turns 118h into 119h and decrements the owner link
           lambda m: (src_rec(m, 3, 0x0118), src_rec(m, 69, 0x0118), src_rec(m, 8, 0x0116),
                      obj(m, SLOT(2), 0, 0, 0x0200)))
 for b6c9, en in ((5, 2), (5, 3), (4, 2), (0, 0), (5, 0)):
-    item_case(f'key 05h energy ring with byte_6BC9 {b6c9} and energy {en}', 0x003A,
-              lambda m, b=b6c9: m.wb(m.data('byte_6BC9'), b), energy=en)
+    item_case(f'key 05h energy ring with EnergyPieces {b6c9} and energy {en}', 0x003A,
+              lambda m, b=b6c9: m.wb(m.data('EnergyPieces'), b), energy=en)
 for en in (3, 2, 0):
-    item_case(f'key 14h energy ring, energy {en}', 0x0049, lambda m: m.wb(m.data('byte_6BC9'), 5), energy=en)
+    item_case(f'key 14h energy ring, energy {en}', 0x0049, lambda m: m.wb(m.data('EnergyPieces'), 5), energy=en)
 for lvn in (0, 1, 2, 3, 6, 0x0D, 0x0F, 0x0C, 0x0E):
     item_case(f'key E2h level exit on CurrentLevel {lvn:02X}', 0x0117,
               lambda m, l=lvn: m.wb(m.data('CurrentLevel'), l), y=0x60)
 for k6c04 in (0, 1):
-    item_case(f'key B5h fade out with byte_6C04 = {k6c04}', 0x00EA, lambda m, v=k6c04: m.wb(m.data('byte_6C04'), v))
-    item_case(f'key B4h fade in with byte_6C04 = {k6c04}', 0x00E9, lambda m, v=k6c04: m.wb(m.data('byte_6C04'), v))
+    item_case(f'key B5h fade out with LightsOffFlag = {k6c04}', 0x00EA, lambda m, v=k6c04: m.wb(m.data('LightsOffFlag'), v))
+    item_case(f'key B4h fade in with LightsOffFlag = {k6c04}', 0x00E9, lambda m, v=k6c04: m.wb(m.data('LightsOffFlag'), v))
 for mask in (0x00, 0x0F, 0x1F):
     for frame in (0x005C, 0x005D, 0x005E, 0x005F, 0x0060, 0x005B, 0x0061):
         item_case(f'BONUS letter frame {frame:04X}, mask {mask:02X}', frame, lambda m, v=mask: m.wb(m.data('BonusLetterMask'), v))
 for pre in (0x00, 0x07, 0x1F):
     for frame in (0x0062, 0x0063, 0x0064, 0x0065, 0x0066, 0x0067, 0x0068):
-        item_case(f'key item frame {frame:04X}, byte_6CA8 {pre:02X}', frame, lambda m, v=pre: m.wb(m.data('byte_6CA8'), v))
+        item_case(f'key item frame {frame:04X}, SpecialItemMask {pre:02X}', frame, lambda m, v=pre: m.wb(m.data('SpecialItemMask'), v))
 for frame in (0x00DB, 0x00DC, 0x00DD, 0x00DE, 0x00DF):
     for linked in (SLOT(2), 0xFFFF):
         add(contact(f'ProcessPlayerContacts: lethal/destroy frame {frame:04X}, owner link {linked:04X}', 4,
@@ -709,9 +709,9 @@ for frame in (0x00DB, 0x00DC, 0x00DD, 0x00DE, 0x00DF):
                     hurt=5))
 
 # ---- TickCellChangeTimer: the tick running behind LastEffectTick, and a record owned by the 4F0Ah slot ----------
-add(tick_case('TickCellChangeTimer: SnowFrameTick behind LastEffectTick (|difference| >= 6)', 4, 0x00,
+add(tick_case('TickCellChangeTimer: SpritePassCounter behind LastEffectTick (|difference| >= 6)', 4, 0x00,
               ticks=(0x30, 0x40), last=0x40, cam=(0x0A, 0x0B)))
-add(tick_case('TickCellChangeTimer: SnowFrameTick just behind (|difference| 5, no change)', 4, 0x00,
+add(tick_case('TickCellChangeTimer: SpritePassCounter just behind (|difference| 5, no change)', 4, 0x00,
               ticks=(0x30, 0x35), last=0x35))
 for facing in (0x0000, 0x2000):
     add(tick_case(f'TickCellChangeTimer: record for the 4F0Ah slot, PlayerFacing {"set" if facing else "clear"}',
@@ -730,7 +730,7 @@ def l9_finale_state(m, which, py_off=0):
     m.wb(m.data('CurrentLevel'), 9)
     player(m, 0x0200, 0x0100)
     m.wb(m.data('RespawnState'), 0)
-    m.ww(m.data('word_A519'), 1); m.wb(m.data('byte_A515'), 1); m.ww(m.data('Level9ScriptPtr'), 0xA51B)
+    m.ww(m.data('Level9BossEnergy'), 1); m.wb(m.data('Level9RepeatsLeft'), 1); m.ww(m.data('Level9ScriptPtr'), 0xA51B)
     frame_dims(m, 0x0050)
     m.ww(0x4F2E, 0xBA); m.ww(0x4F30, 0x20); m.ww(0x4F32, 0x0050)
     m.call('UpdateObjects', budget=400_000_000)
@@ -753,26 +753,26 @@ add(lcase('ProcessPlayerContacts: level 9 finale, player away from the sparks (n
           extra=lambda m: (l9_finale_state(m, 0), player(m, 0x0300, 0x0200)), budget=400_000_000))
 
 def transform_state(m, preset=0x00, n_items=3):
-    """Pool items 30h, 31h, 32h (frames 65h..67h) on the player set byte_6CA8 bits 3..5 in one contact pass;
-    sub_67D7 then clears them and arms the 660-frame timer word_6BE2 = 294h."""
+    """Pool items 30h, 31h, 32h (frames 65h..67h) on the player set SpecialItemMask bits 3..5 in one contact pass;
+    ApplyCollectionRewards then clears them and arms the 660-frame timer EnemyTransformTimer = 294h."""
     sdef(m, SD0, 0x00, 3)
-    m.wb(m.data('byte_6CA8'), preset)
+    m.wb(m.data('SpecialItemMask'), preset)
     player(m, 0x80, 0x60)
     for k, frame in enumerate((0x0065, 0x0066, 0x0067)[:n_items]):
         pool_at_player(k, frame, owner=0xFFFF)(m)
     m.call('ProcessPlayerContacts', budget=100_000_000)
     _quiet(m)
 
-add(lcase('ProcessPlayerContacts: three key items 30h..32h set byte_6CA8 bits 3..5', 'ProcessPlayerContacts',
+add(lcase('ProcessPlayerContacts: three key items 30h..32h set SpecialItemMask bits 3..5', 'ProcessPlayerContacts',
           'c_ProcessPlayerContacts', lv=4,
           extra=lambda m: (sdef(m, SD0, 0x00, 3), player(m, 0x80, 0x60),
                            [pool_at_player(k, f, owner=0xFFFF)(m) for k, f in enumerate((0x0065, 0x0066, 0x0067))])))
 for n_items in (2, 3):
     def ts(m, n=n_items):
         transform_state(m, n_items=n)
-        m.call('sub_67D7', budget=100_000_000)
+        m.call('ApplyCollectionRewards', budget=100_000_000)
         _quiet(m)
-        assert m.rw(m.data('word_6BE2')) == (0x294 if n == 3 else 0), hex(m.rw(m.data('word_6BE2')))
+        assert m.rw(m.data('EnemyTransformTimer')) == (0x294 if n == 3 else 0), hex(m.rw(m.data('EnemyTransformTimer')))
         # slots in contact with the player while the timer runs: every touched object is destroyed
         sdef(m, SD1, 0x00, 5)
         for i in range(3): slot_at_player(i, sd=SD1, hp=3)(m)

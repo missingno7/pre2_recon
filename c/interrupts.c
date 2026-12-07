@@ -27,9 +27,9 @@ void platform_chain_int08(uint16_t seg, uint16_t off)
 /* loc_17C0: BIOS tick body. The 40h segment is the BIOS data area (linear 400h). */
 void loc_17C0(void)
 {
-    uint32_t t27f0 = (uint32_t)DW(DS_word_27F0) + 1;          /* add word_27F0, 1 */
-    SET_DW(DS_word_27F0, (uint16_t)t27f0);
-    SET_DW(DS_word_27F2, (uint16_t)(DW(DS_word_27F2) + (t27f0 >> 16)));   /* adc word_27F2, 0 */
+    uint32_t t27f0 = (uint32_t)DW(DS_SlowTickCount) + 1;          /* add SlowTickCount, 1 */
+    SET_DW(DS_SlowTickCount, (uint16_t)t27f0);
+    SET_DW(DS_SlowTickCountHigh, (uint16_t)(DW(DS_SlowTickCountHigh) + (t27f0 >> 16)));   /* adc SlowTickCountHigh, 0 */
 
     if (DOS_FLAG) {                         /* DOS busy: the BIOS vector does the tick */
         /* dword slot: offset word first, then segment word */
@@ -57,8 +57,8 @@ void loc_17C0(void)
 void loc_07AD(void)
 {
     SET_CW(CS_TimerTickCount, (uint16_t)(CW(CS_TimerTickCount) + 1));
-    uint8_t div = (uint8_t)((CB(CS_cvar_1D6B) + 1) & 3);      /* inc byte; and 3 */
-    SET_CB(CS_cvar_1D6B, div);
+    uint8_t div = (uint8_t)((CB(CS_SlowTickDivider) + 1) & 3);      /* inc byte; and 3 */
+    SET_CB(CS_SlowTickDivider, div);
     if (div != 0) {
         port_out8(0x20, 0x20);                 /* EOI, IRET */
         return;
@@ -104,8 +104,8 @@ void SampleTimerIsr(void)
     }
     port_out8(0x40, 0x8E);                     /* PIT ch0 = 142 (about 8.4 kHz) */
     port_out8(0x40, 0x00);
-    uint16_t n = (uint16_t)((CW(CS_cvar_1D69) + 1) & 0x7F);   /* inc word; and 7Fh */
-    SET_CW(CS_cvar_1D69, n);
+    uint16_t n = (uint16_t)((CW(CS_SampleTickDivider) + 1) & 0x7F);   /* inc word; and 7Fh */
+    SET_CW(CS_SampleTickDivider, n);
     if (n == 0) {                              /* every 128th call: tick path */
         loc_07AD();
         return;

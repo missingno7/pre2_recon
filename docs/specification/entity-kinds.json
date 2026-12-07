@@ -1,0 +1,353 @@
+{
+ "_doc": "Entity kinds 0..12 of Prehistorik 2 (SC-ENT). Spawner = EntityHandlerTable[kind], child = ChildHandlerTable[kind]. Offsets are hex byte offsets in the entity record. Flags hex. 'respawns' = live flags include 02h (keep). levels = shipped level index -> record count; expert_only = records with kind bit 7. See docs/specification/entities.md and enemies.md.",
+ "kinds": [
+  {
+   "kind": 0,
+   "spawner": "SpawnDropOverPlayer",
+   "child_handler": "UpdateGroundChild",
+   "stride": "0D",
+   "position": "tile_box",
+   "trigger": "player tile inside box; no period",
+   "flags_at_spawn": "07",
+   "respawns_after_kill": true,
+   "params": {},
+   "behaviour": "drops 176 px above the player, 192 px to alternating sides; falls with terrain after the period; walks at 20h",
+   "levels": {
+    "3": 2,
+    "4": 1,
+    "7": 3
+   },
+   "expert_only": {}
+  },
+  {
+   "kind": 1,
+   "spawner": "SpawnChildWhenVisible",
+   "child_handler": "CullChildOnly",
+   "stride": "0D",
+   "position": "point",
+   "trigger": "entity point in camera window",
+   "flags_at_spawn": "17",
+   "respawns_after_kill": true,
+   "params": {},
+   "behaviour": "passive animated sprite; not contactable",
+   "levels": {
+    "0": 3,
+    "1": 13,
+    "2": 4,
+    "4": 6,
+    "5": 3,
+    "6": 3,
+    "7": 5,
+    "8": 7
+   },
+   "expert_only": {}
+  },
+  {
+   "kind": 2,
+   "spawner": "SpawnFixedChild",
+   "child_handler": "UpdateBobChild",
+   "stride": "0F",
+   "position": "point",
+   "trigger": "entity point in camera window",
+   "flags_at_spawn": "05",
+   "respawns_after_kill": false,
+   "params": {
+    "0D": "depth px (s8, signed-byte compare)",
+    "0E": "speed px/frame (s8, <<4)"
+   },
+   "behaviour": "bobs on a rope between anchor and anchor+depth",
+   "levels": {
+    "0": 2,
+    "1": 4,
+    "2": 2,
+    "4": 9,
+    "5": 1,
+    "6": 4,
+    "7": 1,
+    "8": 3
+   },
+   "expert_only": {
+    "1": 4
+   }
+  },
+  {
+   "kind": 3,
+   "spawner": "SpawnChildLatchState37",
+   "child_handler": "UpdateWalkerChild",
+   "stride": "0E",
+   "position": "point",
+   "trigger": "entity point in camera window",
+   "flags_at_spawn": "37 (->27 on trigger, ->6F on landing)",
+   "respawns_after_kill": true,
+   "params": {
+    "0D": "trigger range, tiles from the entity X"
+   },
+   "behaviour": "waits (period), lowers on a rope at 2 px/frame, walks at 30h and climbs walls",
+   "levels": {
+    "1": 7,
+    "2": 1,
+    "4": 1,
+    "5": 2,
+    "6": 3,
+    "7": 1,
+    "8": 3
+   },
+   "expert_only": {
+    "1": 4,
+    "2": 1,
+    "5": 1,
+    "6": 2,
+    "7": 1
+   }
+  },
+  {
+   "kind": 4,
+   "spawner": "SpawnChildResetCounters",
+   "child_handler": "UpdateOrbitChild",
+   "stride": "11",
+   "position": "point",
+   "trigger": "entity point in camera window; spawner zeroes +0F/+10",
+   "flags_at_spawn": "05",
+   "respawns_after_kill": false,
+   "params": {
+    "0D": "rope length r px (u8)",
+    "0E": "swing amplitude (angle units, 256/turn)",
+    "0F": "angle (state)",
+    "10": "angular rate (state)"
+   },
+   "behaviour": "lowers 2 px/frame to r, swings out, then pendulum about straight down",
+   "levels": {
+    "0": 2,
+    "1": 9,
+    "2": 1,
+    "4": 6,
+    "5": 2,
+    "6": 4,
+    "7": 8,
+    "8": 10
+   },
+   "expert_only": {
+    "1": 2,
+    "4": 1,
+    "5": 1
+   }
+  },
+  {
+   "kind": 5,
+   "spawner": "SpawnChildLatched",
+   "child_handler": "UpdatePounceChild",
+   "stride": "10",
+   "position": "point",
+   "trigger": "entity point in camera window",
+   "flags_at_spawn": "05",
+   "respawns_after_kill": false,
+   "params": {
+    "0D": "X range tiles",
+    "0E": "Y range tiles",
+    "0F": "speed (u8, <<4, zero-extended)"
+   },
+   "behaviour": "dives down-diagonally to the player's height, then runs",
+   "levels": {
+    "2": 2,
+    "6": 2,
+    "8": 1
+   },
+   "expert_only": {
+    "2": 2
+   }
+  },
+  {
+   "kind": 6,
+   "spawner": "SpawnChildLatched",
+   "child_handler": "UpdateWanderingChild",
+   "stride": "15",
+   "position": "point",
+   "trigger": "entity point in camera window",
+   "flags_at_spawn": "05",
+   "respawns_after_kill": false,
+   "params": {
+    "0D": "trigger range tiles",
+    "0E": "X vel 1/8 px (state)",
+    "0F": "Y vel 1/8 px (state)",
+    "10": "re-plan countdown (state)",
+    "11": "X accumulator word, 1/8 px",
+    "13": "Y accumulator word, 1/8 px"
+   },
+   "behaviour": "random flight near the player, flees attacks within 100 px",
+   "levels": {
+    "8": 5,
+    "13": 2
+   },
+   "expert_only": {}
+  },
+  {
+   "kind": 7,
+   "spawner": "SpawnChildLatched",
+   "child_handler": "UpdateLeaperChild",
+   "stride": "0F",
+   "position": "point",
+   "trigger": "entity point in camera window",
+   "flags_at_spawn": "05",
+   "respawns_after_kill": false,
+   "params": {
+    "0D": "X range tiles",
+    "0E": "speed (s8, <<4) for both axes"
+   },
+   "behaviour": "straight 45-degree dive",
+   "levels": {
+    "2": 2,
+    "4": 2
+   },
+   "expert_only": {
+    "4": 2
+   }
+  },
+  {
+   "kind": 8,
+   "spawner": "SpawnChildLatched",
+   "child_handler": "UpdateHopChild",
+   "stride": "11",
+   "position": "point",
+   "trigger": "entity point in camera window",
+   "flags_at_spawn": "05 (->2D while hopping)",
+   "respawns_after_kill": false,
+   "params": {
+    "0D": "X range tiles",
+    "0E": "jump speed (s8, <<4, negated)",
+    "0F": "X speed (s8, <<4)",
+    "10": "Y range tiles",
+    "06": "period = hop delay"
+   },
+   "behaviour": "hops toward the player every period once triggered",
+   "levels": {
+    "0": 3,
+    "2": 5,
+    "3": 5,
+    "4": 1,
+    "5": 2,
+    "6": 1,
+    "7": 6,
+    "8": 12,
+    "13": 2
+   },
+   "expert_only": {
+    "0": 2,
+    "2": 2,
+    "6": 1
+   }
+  },
+  {
+   "kind": 9,
+   "spawner": "SpawnChildWithFlags",
+   "child_handler": "UpdatePatrolChild",
+   "stride": "13",
+   "position": "point",
+   "trigger": "entity point in camera window; spawner zeroes +11",
+   "flags_at_spawn": "template|05 (|80 on level 6)",
+   "respawns_after_kill": false,
+   "params": {
+    "0D": "left X word",
+    "0F": "right X word",
+    "11": "current speed s8 (state)",
+    "12": "max speed u8"
+   },
+   "behaviour": "patrols left..right, speed ramps 3 per frame; own removal window",
+   "levels": {
+    "0": 1,
+    "1": 4,
+    "2": 17,
+    "3": 6,
+    "4": 15,
+    "5": 12,
+    "6": 17,
+    "7": 5,
+    "8": 8,
+    "13": 2
+   },
+   "expert_only": {
+    "4": 3
+   }
+  },
+  {
+   "kind": 10,
+   "spawner": "SpawnChildOnPlayerBox",
+   "child_handler": "UpdateChargerChild",
+   "stride": "0E",
+   "position": "tile_box",
+   "trigger": "player tile inside box + period; level 5: not while shaking or Level5Phase 3",
+   "flags_at_spawn": "17 (->1F, ->0F charging, ->36 end)",
+   "respawns_after_kill": true,
+   "params": {
+    "0D": "charge speed (u8, zero-extended, unshifted 1/16 px)",
+    "07": "charge countdown (1Eh, every 4th frame)"
+   },
+   "behaviour": "appears on the ground beside the player (offset ring), charges after a script event, removes itself",
+   "levels": {
+    "0": 5,
+    "1": 4,
+    "2": 2,
+    "3": 3,
+    "5": 2,
+    "6": 6,
+    "7": 4,
+    "8": 4
+   },
+   "expert_only": {
+    "0": 1,
+    "1": 2,
+    "2": 1,
+    "5": 1,
+    "7": 1
+   }
+  },
+  {
+   "kind": 11,
+   "spawner": "SpawnChildRandomY",
+   "child_handler": "UpdateLeapChild",
+   "stride": "10",
+   "position": "point",
+   "trigger": "period + entity point in camera window; Y -= rand&3F",
+   "flags_at_spawn": "37 (->27 on leap)",
+   "respawns_after_kill": true,
+   "params": {
+    "0D": "X speed (s8, <<4)",
+    "0E": "jump speed (s8, <<4, negated)",
+    "0F": "fall cap (s8, <<4)"
+   },
+   "behaviour": "leaps on a script event, gravity 8 per frame, no terrain",
+   "levels": {
+    "4": 8,
+    "5": 8,
+    "6": 3,
+    "8": 1
+   },
+   "expert_only": {
+    "4": 3,
+    "5": 2,
+    "6": 1
+   }
+  },
+  {
+   "kind": 12,
+   "spawner": "SpawnChildOnApproach",
+   "child_handler": "UpdateLaunchedChild",
+   "stride": "0F",
+   "position": "point",
+   "trigger": "player below the point and 140h<=|dX|<280h, or |dX|<140h with B4h<dY<168h; then period",
+   "flags_at_spawn": "8F",
+   "respawns_after_kill": true,
+   "params": {
+    "0D": "speed (s8, <<4)",
+    "07": "off-screen frame counter (dies at 9Ah)"
+   },
+   "behaviour": "rolls/bounces with terrain toward the player",
+   "levels": {
+    "6": 10,
+    "7": 4,
+    "8": 4,
+    "13": 4
+   },
+   "expert_only": {}
+  }
+ ]
+}

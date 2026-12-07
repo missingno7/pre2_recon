@@ -23,8 +23,8 @@ void game_assets_capture(void)
 {
     game_assets_reset();
     for (unsigned o = 0; o < 65536; o++) {
-        game_hud[o] = rd8(DW(DS_word_003D), (uint16_t)o);
-        game_front[o] = rd8(DW(DS_word_003B), (uint16_t)o);
+        game_hud[o] = rd8(DW(DS_FontSheetSegment), (uint16_t)o);
+        game_front[o] = rd8(DW(DS_ForegroundTileSegment), (uint16_t)o);
     }
     for (int i = 0; i < 1024; i++) {
         GameCel *c = &game_cels[i];

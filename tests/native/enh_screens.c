@@ -123,7 +123,7 @@ static void map(void)
 }
 static void credits(void)
 {
-    SetLevelVideoMode(); SET_DW(DS_word_003D, 0x7000);
+    SetLevelVideoMode(); SET_DW(DS_FontSheetSegment, 0x7000);
     ShowCreditsScreen(); publish(0); parity();
     assert(frame.screen_view.kind == FRAME_SCREEN_CREDITS);
     /* Even a caller that does not publish CRT frames cannot grow an unbounded

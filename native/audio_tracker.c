@@ -76,7 +76,7 @@ static void ProcessChannelCell(Audio *a, uint16_t es, uint16_t si, uint16_t ch)
         SET_CHW(ChannelInstrument, ch, idx);
         SET_CHW(ChannelPos, ch, 0);
         SET_CHW(ChannelEnd, ch, REC_W(InstrumentTable, rec));
-        SET_CHW(ChannelVolume, ch, REC_W(word_0BD4, rec));
+        SET_CHW(ChannelVolume, ch, REC_W(InstrumentVolume, rec));
         SET_CHW(ChannelPhase, ch, 0);
     }
     uint16_t note = w0 & 0x7FFFu;

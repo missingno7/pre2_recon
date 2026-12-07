@@ -1,5 +1,6 @@
 ; Prehistorik 2 (PRE2.EXE), link module 3 of 4
 ; module interface (tools/symtab.py)
+public ApplyCollectionRewards
 public ApplyProjectileHeavy
 public ApplyProjectileLight
 public BuildEffectDrawList
@@ -9,9 +10,9 @@ public ComputePasswordCode
 public DrawStatusBarBackground
 public FadeOutPaletteToBlack
 public GroundTileLand
-public GroundTileLandSlope1
-public GroundTileLandSlope2
-public GroundTileLandSlope3
+public GroundTileLandTraction1
+public GroundTileLandTraction2
+public GroundTileLandTraction3
 public GroundTileReleaseLand
 public GroundTileSnapOrFall
 public ProcessPlayerContacts
@@ -50,104 +51,116 @@ public UpdatePlayerStateRun
 public UpdatePopupRing
 public UpdateProximityTriggers
 public UpdateTerrainEntities
-public sub_67D7
 DATA segment word public 'DATA'
 extrn AirborneFlag:byte
 extrn AltMomentumStep:byte
+extrn AltPitchFrames:word
 extrn AnimSeqPtrTable:word
 extrn AnimVisibleFlag:byte
 extrn AttackAnimLock:byte
 extrn AttackRecoveryTimer:byte
 extrn BiosSeed:word
 extrn BiosSeedReady:byte
+extrn BonusCompleteFlag:byte
 extrn BonusFlashTimer:byte
 extrn BonusLetterMask:byte
+extrn BossAnimCursor:word
+extrn BossAnimLatch:word
 extrn BossAnimPtr:word
 extrn BossCounter:byte
 extrn BossDistX:word
 extrn BossEnergy:word
+extrn BossGuardPartSlot:word
+extrn BossHitTick:word
+extrn BossLevelFactor:byte
+extrn BossMaxX:word
+extrn BossMinX:word
+extrn BossMirrored:byte
+extrn BossOpByte:byte
+extrn BossPart0Frame:word
+extrn BossPart0FrameHi:word
+extrn BossPart0X:word
+extrn BossPart0Y:word
+extrn BossPart1Frame:word
+extrn BossPart1FrameHi:word
+extrn BossPart1X:word
+extrn BossPart1Y:word
+extrn BossPart2Frame:word
+extrn BossPart2FrameHi:word
+extrn BossPart2X:word
+extrn BossPart2Y:word
+extrn BossPart3Frame:word
+extrn BossPart3FrameHi:word
+extrn BossPart3X:word
+extrn BossPart3Y:word
+extrn BossPart4Frame:word
+extrn BossPart4FrameHi:word
+extrn BossPart4X:word
+extrn BossPart4Y:word
+extrn BossSlot103Flags:byte
+extrn BossSlot103Frame:word
+extrn BossSlot103X:word
+extrn BossSlot103Y:word
+extrn BossSlot104Flags:byte
+extrn BossSlot104Frame:word
+extrn BossSlot104X:word
+extrn BossSlot104Y:word
+extrn BossSlot105Flags:byte
+extrn BossSlot105Frame:word
+extrn BossSlot105X:word
+extrn BossSlot105Y:word
+extrn BossSlot106Flags:byte
+extrn BossSlot106Frame:word
+extrn BossSlot106X:word
+extrn BossSlot106Y:word
+extrn BossSlot107Flags:byte
+extrn BossSlot107Frame:word
+extrn BossSlot107X:word
+extrn BossSlot107Y:word
 extrn BossState:byte
 extrn BossStateTimer:word
+extrn BossStrikePartSlot:word
 extrn BossVelX:word
 extrn BossVelY:word
+extrn BossWeakPartSlot:word
 extrn BossX:word
 extrn BossY:word
 extrn BridgeDipTile:word
-extrn byte_0666:byte
-extrn byte_083D:byte
-extrn byte_083E:byte
-extrn byte_27E8:byte
-extrn byte_27E9:byte
-extrn byte_27EA:byte
-extrn byte_27EB:byte
-extrn byte_27EC:byte
-extrn byte_27ED:byte
-extrn byte_27F6:byte
-extrn byte_27F7:byte
-extrn byte_280D:byte
-extrn byte_2810:byte
-extrn byte_282D:byte
-extrn byte_2830:byte
-extrn byte_2879:byte
-extrn byte_287C:byte
-extrn byte_287D:byte
-extrn byte_4F1B:byte
-extrn byte_4F2B:byte
-extrn byte_564D:byte
-extrn byte_565F:byte
-extrn byte_5671:byte
-extrn byte_5683:byte
-extrn byte_5695:byte
-extrn byte_6BC0:byte
-extrn byte_6BC1:byte
-extrn byte_6BC9:byte
-extrn byte_6BE8:byte
-extrn byte_6BFF:byte
-extrn byte_6C04:byte
-extrn byte_6CA8:byte
-extrn byte_7090:byte
-extrn byte_78C6:byte
-extrn byte_7B06:byte
-extrn byte_7B07:byte
-extrn byte_7B08:byte
-extrn byte_91FB:byte
-extrn byte_A324:byte
-extrn byte_A325:byte
-extrn byte_A328:byte
-extrn byte_A329:byte
-extrn byte_A32A:byte
-extrn byte_A32B:byte
-extrn byte_A32C:byte
-extrn byte_A3F9:byte
-extrn byte_A3FA:byte
-extrn byte_A515:byte
-extrn byte_A516:byte
-extrn byte_B198:byte
+extrn CameraBandTopRow:word
 extrn CameraCol:word
-extrn CameraLeftLimit:word
+extrn CameraRightLimitCol:word
 extrn CameraRow:word
+extrn CeilingPushPtr:word
 extrn CeilingTileHandlers:word
 extrn ChargeLevel:byte
 extrn CheckpointX:word
 extrn CheckpointY:word
-extrn CollectTotalDecor:word
-extrn CollectTotalMain:word
+extrn CosineTable:byte
 extrn CurrentAnimId:byte
 extrn CurrentLevel:byte
+extrn DemoExpertFlag:byte
+extrn DemoInputValue:byte
+extrn DemoPlayback:byte
+extrn DemoRepeatCount:byte
+extrn DemoStartLevel:byte
 extrn DisplayPage:word
 extrn DrawPage:word
 extrn EffectFrame:word
 extrn EffectOriginX:word
 extrn EffectOriginY:word
 extrn EndSignal:byte
+extrn EnemyTransformTimer:word
 extrn Energy:byte
+extrn EnergyPieces:byte
 extrn ExpertFlag:byte
+extrn ExpertMode:byte
 extrn ExtraLifeBlocks:word
 extrn FadeInActive:byte
 extrn FadeOutActive:byte
 extrn FallCounter:byte
 extrn FineScroll:byte
 extrn FollowerOverlapMode:byte
+extrn FontSheetSegment:word
 extrn FrameDataOffsets:word
 extrn FrameDataSegments:word
 extrn FrameFlagsRaw:byte
@@ -165,11 +178,25 @@ extrn HudCacheLives:byte
 extrn HudCacheScoreHigh:word
 extrn HudCacheScoreLow:word
 extrn InputAnimTable:byte
+extrn InputDown:byte
+extrn InputFire:byte
+extrn InputLeft:byte
+extrn InputLogCursor:word
+extrn InputLook:byte
+extrn InputRight:byte
+extrn InputUp:byte
 extrn ItemTallyCounts:byte
 extrn ItemTotal:word
 extrn JumpArcVelTable:word
 extrn JumpCooldown:byte
 extrn JumpFrame:byte
+extrn KeyDown1:byte
+extrn KeyDown2:byte
+extrn KeyDownEnter:byte
+extrn KeyDownF1:byte
+extrn KeyDownF2:byte
+extrn KeyDownP:byte
+extrn KeyDownSpace:byte
 extrn LandingBlockTimer:byte
 extrn LandingDepth:word
 extrn LandingFlag:byte
@@ -177,16 +204,29 @@ extrn LastDebrisSlot:word
 extrn LastEffectTick:word
 extrn LastLandY:word
 extrn LastSpawnedChild:word
+extrn Level5HitRecoil:byte
+extrn Level5HitsLeft:byte
+extrn Level5PartAPose:byte
+extrn Level5PartBPose:byte
+extrn Level5PartCFrame:byte
 extrn Level5Phase:word
+extrn Level5StepsLeft:byte
+extrn Level5StepTimer:byte
+extrn Level9BossEnergy:word
+extrn Level9HitCycle:byte
+extrn Level9RepeatsLeft:byte
+extrn Level9ScheduleCursor:word
 extrn Level9ScriptPtr:word
 extrn LevelEndMode:byte
 extrn LevelFlags:byte
+extrn LevelItemsCollected:word
+extrn LevelItemTotal:word
 extrn LevelPaletteTable:word
-extrn LevelPropHeader:word
 extrn LevelScriptTable:word
 extrn LevelSegment:word
 extrn LevelStartX:word
 extrn LevelStartY:word
+extrn LightsOffFlag:byte
 extrn Lives:byte
 extrn MapRows:byte
 extrn MomentumCounter:byte
@@ -200,120 +240,78 @@ extrn PlayerAirFlags:byte
 extrn PlayerAltModeFlag:byte
 extrn PlayerAnimPtr:word
 extrn PlayerAttackPower:byte
+extrn PlayerBoxSpawnIndex:word
 extrn PlayerFacing:word
 extrn PlayerFrameHigh:byte
 extrn PlayerFrameWord:word
 extrn PlayerHurtTimer:byte
 extrn PlayerOnPlatform:byte
+extrn PlayerOverlayBlink:byte
 extrn PlayerRenderY:word
 extrn PlayerSprite:word
 extrn PlayerVelX:word
 extrn PlayerVelXHigh:byte
 extrn PlayerVelY:word
+extrn PlayerVelYHigh:byte
 extrn PlayerWeaponType:byte
 extrn PlayerX:word
 extrn PlayerY:word
 extrn PopupRingHead:word
 extrn PrevCameraCol:word
 extrn ProjectileKindHandlers:word
+extrn RenderSlot2Facing:word
+extrn RenderSlot2Frame:word
+extrn RenderSlot2Owner:word
+extrn RenderSlot2Script:word
+extrn RenderSlot2State:word
+extrn RenderSlot2X:word
+extrn RenderSlot2Y:word
+extrn RenderSlot3Frame:word
+extrn RenderSlot3X:word
+extrn RenderSlot3Y:word
+extrn RenderSlot4Frame:word
+extrn RenderSlot4X:word
+extrn RenderSlot4Y:word
 extrn RenderSlots:word
-extrn RespawnRequestFlag:byte
 extrn RespawnState:byte
+extrn SceneHeapBase:word
 extrn ScoreHigh:word
 extrn ScoreLow:word
 extrn ScriptFrameCounter:word
 extrn ScriptFrameFlags:byte
 extrn ScriptPointer:word
 extrn ScrollFollowGate:byte
+extrn SecretCellsRevealed:word
+extrn SecretCellTotal:word
 extrn ShakeMagnitude:byte
 extrn ShakeRows:word
 extrn SideTileHandlers:word
 extrn SineTable:byte
-extrn SnowFrameTick:byte
+extrn SlowTickCount:word
+extrn SlowTickCountHigh:word
 extrn SnowWind:word
 extrn SpawnSideToggle:byte
+extrn SpecialItemMask:byte
+extrn SpritePassCounter:byte
 extrn StateFrameCounter:word
 extrn StateHandlers:word
 extrn StrokeCounter:byte
 extrn SubAnimKey:byte
 extrn TileClassTable:byte
+extrn UnusedCountdown:byte
 extrn VerticalInputHeld:byte
 extrn VScrollActive:byte
-extrn word_0039:word
-extrn word_003D:word
-extrn word_0100:word
-extrn word_27F0:word
-extrn word_27F2:word
-extrn word_287A:word
-extrn word_2A76:word
-extrn word_2A7A:word
-extrn word_4F2E:word
-extrn word_4F30:word
-extrn word_4F32:word
-extrn word_4F34:word
-extrn word_4F37:word
-extrn word_4F3A:word
-extrn word_4F3C:word
-extrn word_4F40:word
-extrn word_4F42:word
-extrn word_4F44:word
-extrn word_4F52:word
-extrn word_4F54:word
-extrn word_4F56:word
-extrn word_5648:word
-extrn word_564A:word
-extrn word_564C:word
-extrn word_565A:word
-extrn word_565C:word
-extrn word_565E:word
-extrn word_566C:word
-extrn word_566E:word
-extrn word_5670:word
-extrn word_567E:word
-extrn word_5680:word
-extrn word_5682:word
-extrn word_5690:word
-extrn word_5692:word
-extrn word_5694:word
-extrn word_6BB1:word
-extrn word_6BE2:word
-extrn word_6BF1:word
-extrn word_6C0A:word
-extrn word_78C4:word
-extrn word_7B04:word
-extrn word_7B1B:word
-extrn word_91F7:word
-extrn word_91F9:word
-extrn word_A30E:word
-extrn word_A310:word
-extrn word_A341:word
-extrn word_A3FD:word
-extrn word_A3FF:word
-extrn word_A403:word
-extrn word_A405:word
-extrn word_A407:word
-extrn word_A408:word
-extrn word_A409:word
-extrn word_A40B:word
-extrn word_A40D:word
-extrn word_A40E:word
-extrn word_A40F:word
-extrn word_A411:word
-extrn word_A413:word
-extrn word_A414:word
-extrn word_A415:word
-extrn word_A417:word
-extrn word_A419:word
-extrn word_A41A:word
-extrn word_A41B:word
-extrn word_A41D:word
-extrn word_A41F:word
-extrn word_A420:word
-extrn word_A421:word
-extrn word_A423:word
-extrn word_A425:word
-extrn word_A4F7:word
-extrn word_A519:word
+extrn VScrollDirtyStepPtr:word
+extrn VScrollStepTable:byte
+extrn VScrollTargetRow:word
+extrn WanderDistSqHigh:word
+extrn WanderDistSqLow:word
+extrn WanderStepX:byte
+extrn WanderStepY:byte
+extrn WeaponFlags:byte
+extrn WeaponOverlayTable:word
+extrn WeaponPower:byte
+extrn WeaponRecoveryTime:byte
 DATA ends
 ; end module interface
 include RECORDS.INC
@@ -362,10 +360,10 @@ extrn WaitVerticalRetrace:near
 ; end module interface
 
 ; Redraws the status-bar background: 23 rows of 40 bytes in each of the four planes, copied from
-; the HUD graphic at word_003D:07B0h into DrawPage+1B80h, then latch-copied to DisplayPage+1B80h.
+; the HUD graphic at FontSheetSegment:07B0h into DrawPage+1B80h, then latch-copied to DisplayPage+1B80h.
 ; Also invalidates the HUD caches so that UpdateHud redraws every field on its next call.
 ; In: none. Out: status strip in DrawPage and DisplayPage; HudCacheScoreHigh = -1; the HudCache
-;     bytes = 0FFh. Preserves DS and ES. Callers: LevelRestart, sub_5850 (credits path).
+;     bytes = 0FFh. Preserves DS and ES. Callers: LevelRestart, UpdatePlayer (credits path).
 DrawStatusBarBackground:
     mov word ptr HudCacheScoreHigh, 0FFFFh
     mov byte ptr HudCacheLives, 0FFh
@@ -378,7 +376,7 @@ DrawStatusBarBackground:
     mov es, ax
     push word ptr DisplayPage
     mov di, word ptr ds:DrawPage
-    mov ds, word ptr word_003D
+    mov ds, word ptr FontSheetSegment
     mov si, 7B0h
     add di, 1B80h
     mov dx, 3C4h
@@ -412,7 +410,7 @@ HudDirtyCount label byte
 
 ; Per-frame HUD update: lives, energy, score, BONUS letters and the 25000-point extra-life check.
 ; MainFrameLoop calls it only when UpdateLevelState returns CF = 0.
-; In: Lives, Energy, ScoreLow/ScoreHigh, BonusLetterMask, BonusFlashTimer, SnowFrameTick.
+; In: Lives, Energy, ScoreLow/ScoreHigh, BonusLetterMask, BonusFlashTimer, SpritePassCounter.
 ; Out: changed fields redrawn into DrawPage (cached in HudCache*); HudDirtyCount copy of the strip
 ;      into DisplayPage when any glyph was drawn; ExtraLifeBlocks raised and AddLife called per
 ;      new block. Returns at once while RespawnState != 0 (no HUD and no extra-life check).
@@ -521,7 +519,7 @@ loc_4683:
     je loc_469C
     mov byte ptr HudCacheBonus, 0FFh
     mov ah, 1Fh
-    test byte ptr SnowFrameTick, 1
+    test byte ptr SpritePassCounter, 1
     jne loc_46AA
     xor ah, ah
     jmp short loc_46AA
@@ -563,7 +561,7 @@ loc_46EB:
     jmp near ptr loc_45AB
 
 ; Restores the background of the BONUS letter row (6 bytes by 23 rows, four planes) from the HUD
-; graphic at word_003D:07D1h into DrawPage+1BA1h. Letters are drawn afterwards by UpdateHud.
+; graphic at FontSheetSegment:07D1h into DrawPage+1BA1h. Letters are drawn afterwards by UpdateHud.
 ; In: AH is not read (the letter mask stays in AH for the caller). Out: DrawPage+1BA1h region.
 ; Clobbers: none (AX..BP saved). Notes: increments HudDirtyCount.
 ClearBonusLetterRow:
@@ -581,7 +579,7 @@ ClearBonusLetterRow:
     mov di, word ptr ds:DrawPage
     add di, 1BA1h
     mov si, 7D1h
-    mov ds, word ptr word_003D
+    mov ds, word ptr FontSheetSegment
     mov dx, 3C4h
     mov ax, 102h
 loc_4711:
@@ -610,7 +608,7 @@ loc_4715:
     pop ax
     ret
 
-; Blits one 16x12 HUD glyph (4 planes) from the glyph sheet at word_003D:(1010h + 96 * AL).
+; Blits one 16x12 HUD glyph (4 planes) from the glyph sheet at FontSheetSegment:(1010h + 96 * AL).
 ; In: AL = glyph index (0..9 digits; 0Ah/0Bh energy pips; 0Ch..10h BONUS letters);
 ;     ES = A000h; DI = destination offset in the current page.
 ; Out: DI unchanged; HudDirtyCount incremented. Clobbers: none (DS restored).
@@ -623,7 +621,7 @@ BlitHudGlyph:
     push es
     mov dx, 0A000h
     mov es, dx
-    mov ds, word ptr word_003D
+    mov ds, word ptr FontSheetSegment
     mov ah, 60h
     mul ah
     add ax, 0E60h
@@ -652,7 +650,7 @@ loc_4762:
     pop ax
     ret
 
-; Blits one 16x11 digit (4 planes) from the font at word_003D:(1C70h + 88 * AL).
+; Blits one 16x11 digit (4 planes) from the font at FontSheetSegment:(1C70h + 88 * AL).
 ; In: AL = digit 0..9; ES = A000h; DI = destination offset.
 ; Out: DI unchanged; HudDirtyCount incremented. Clobbers: none.
 BlitHudDigit:
@@ -668,7 +666,7 @@ BlitHudDigit:
     mov si, ax
     mov ax, 0A000h
     mov es, ax
-    mov ds, word ptr word_003D
+    mov ds, word ptr FontSheetSegment
     mov dx, 3C4h
     mov ax, 102h
 loc_479E:
@@ -786,13 +784,16 @@ loc_483B:
     pop dx
     ret
 
-; Chooses the player's pose frame and display position from the pose word word_4F20 (pose key in
-; its low 13 bits, flags in the high byte) and the pose table at 7B29h (6-byte records:
-; key word, frame word, dx byte, dy byte; key 0 ends the table). Writes render slot 0.
-; In: byte_6BC5 (returns at once when 0), byte_6BC7, PlayerVelX, PlayerX/Y, byte_7B1A, byte_6BC8.
-; Out: RenderSlots (X), PlayerRenderY (Y), PlayerSprite (frame). When no key matches, the three
-;      words keep the values from the previous frame.
-; Notes: bit 7 of the flag byte mirrors dx. The frame may be taken from word_7B1B[byte_7B1A].
+; Alt-mode display (returns at once when PlayerAltModeFlag is 0). Writes overlay slot 0.
+; In: PlayerAirFlags, PlayerVelX, AltMomentumStep, StrokeCounter, input bytes 27EAh/27EBh,
+;   PlayerFrameWord, PlayerX/Y. Out: PlayerFrameWord (flying), AltMomentumStep, RenderSlots,
+;   PlayerRenderY, PlayerSprite.
+; Notes: flying (PlayerAirFlags != 0): body frame = 30h (|VelX| > 40h), 31h (> 20h) or 32h,
+;   but 33h - step while AltMomentumStep < 3 (mirror bit kept). Without Up/Down the step moves
+;   one toward 3. Pose table ds:7B29 (6-byte rows: key, frame, dx, dy; key 0 ends) by body
+;   frame: frame >= 79h is replaced by AltPitchFrames[step]; frame < 79h gets +1 while
+;   StrokeCounter > 18h. Mirror negates dx. No matching key: slot 0 stays hidden (UpdatePlayer
+;   set PlayerSprite = FFFFh).
 UpdatePlayerRenderSlot:
     cmp byte ptr ds:PlayerAltModeFlag, 0
     jne loc_4858
@@ -826,8 +827,8 @@ loc_488C:
     mov ax, word ptr PlayerFrameWord
     mov dl, ah
     and ah, 1Fh
-    mov bl, byte ptr byte_27EA
-    or bl, byte ptr byte_27EB
+    mov bl, byte ptr InputUp
+    or bl, byte ptr InputDown
     jne loc_48B2
     mov bl, 1
     cmp byte ptr ds:AltMomentumStep, 3
@@ -850,7 +851,7 @@ loc_48B2:
     mov bl, byte ptr AltMomentumStep
     xor bh, bh
     shl bx, 1
-    mov ax, word ptr [bx+word_7B1B]
+    mov ax, word ptr [bx+AltPitchFrames]
 loc_48D4:
     and dl, 80h
     je loc_48DD
@@ -878,12 +879,28 @@ loc_4901:
 loc_4906:
     ret
 
-; Advances the 16 terrain entities at 9107h (stride 0Fh; sprite word FFFFh = free) and writes the
-; visible ones as render slots at 5570h (stride 12h, up to 7 plus a -1 terminator).
-; In: CameraCol, CameraRow, PlayerX/Y, LevelSegment, entity records.
-; Out: entity records; render slots 5570h..; PlayerOnPlatform = 0 at entry; PlatformDeltaX/Y.
-; Notes: type nibble (flags & 0Fh) 8 = falling (gravity; fall velocity at +0Bh). Other types
-;        step in one of eight directions (flags & 7). Riding: TryLandOnTerrainEntity.
+; Advances the 16 terrain entities at 9107h (stride 0Fh; sprite word +4 FFFFh = free) in record
+; order and writes the visible ones as render slots at 5570h (stride 12h, up to 7 plus a FFFFh
+; terminator). PlayerOnPlatform = 0 at entry.
+; Falling (flags & 0Fh = 8): +0Bh = displacement below the rest Y, +7 = fall speed (1/16 px),
+;   +0Ah = state, +0Dh = ride countdown (reloaded from +9). State 0 rises 8 px per frame back to
+;   displacement 0 (`sub ax,8 / jge`: a true signed 16-bit compare); when ridden (flag 40h)
+;   it falls at once if +7 != 0, else after +0Dh ridden frames. State 1: speed += 8 up to 0C0h,
+;   displacement += old speed sar 4 (= PlatformDeltaY); stops (state 2, +0Dh = 16h) on a tile of
+;   GroundTypeTable class other than 0 and 6, or 3 rows below the map. State 2 counts +0Dh down
+;   while not ridden, then state 0 with +0Dh = +9.
+; Directional (other types): +7 = target speed (signed), +0Eh = speed, +0Ah word = cruise
+;   frames, +0Ch word = counter. Idle while speed = 0, target >= 0 and flags & 0C0h = 0 (waits
+;   to be ridden or for the 80h "always" flag). Speed moves 1 toward the target per frame; the
+;   step (dX, dY) by flags & 7: 0 (0,-v) 1 (v,-v) 2 (v,0) 3 (v,v) 4 (0,v) 5 (-v,v) 6 (-v,0)
+;   7 (-v,-v). At cruise speed the counter runs; at +0Ah the target word +7 is negated.
+; Visible when X - CameraCol*16 in (-20h, 160h) and Y - CameraRow*16 in (-20h, 0D0h); then, if
+;   PlayerVelY > -10h, flag 40h is set and TryLandOnTerrainEntity runs; not landed: flag 40h
+;   cleared and the slot Y drawn 2 px higher.
+; Quirks: falling states 0 and 2 do not write PlatformDeltaY (stale from the previous record
+;   processed, or the previous frame). Flag 40h is only updated while visible. With 7 visible
+;   entities the terminator loop starts at BX = 0 and writes FFFFh every 12h bytes over the
+;   whole data segment (65536 times); with more than 7 it first overwrites slots from 55EEh.
 UpdateTerrainEntities:
     mov si, 9107h
     mov di, 5570h
@@ -1112,7 +1129,7 @@ loc_4AF9:
     ret
 
 ; Lands the player on terrain entity DI when the player is above it and the probe at PlayerY +
-; PlatformDeltaY overlaps (sub_8D7B, hitbox overlap). Snaps PlayerY to the top of the entity.
+; PlatformDeltaY overlaps (TestHitboxOverlap, hitbox overlap). Snaps PlayerY to the top of the entity.
 ; In: DI = entity render slot; PlatformDeltaX/Y; PlayerOnPlatform.
 ; Out: CF = 1 when landed: PlayerOnPlatform = 1, PlayerX += PlatformDeltaX, PlayerY snapped,
 ;      PlayerVelY = 1 if it was below the top, else PlatformDeltaY * 16 (snapped to top + 1).
@@ -1177,11 +1194,13 @@ loc_4B89:
     pop ax
     ret
 
-; Moves the 20 effect particles at 7DE6h (6-byte records: x, y, angle index, speed; x = FFFFh
-; free) by table steps (x from the table at ds:6F90h, y from ds:7090h) and plots each live
-; particle inside the view as one pixel with the VGA XOR function. Frees particles that leave.
-; In: DS = DATA; CameraRow, CameraCol, FineScroll. Out: particle records; DrawPage pixels XORed.
-; Notes: writes GC index 3 = XOR and index 1 = 0; the caller does not restore them.
+; Moves the 20 point particles at 7DE6h (DebrisRecord, 6 bytes: X, Y, angle index, speed;
+; X = FFFFh free): X += ((SineTable[a] sar 2) * speed) sar 4, Y likewise with the table at
+; ds:7090h (cosine). Plots one white pixel (GC function OR, 1003h; not XOR) when
+; Y - cbw(FineScroll) - CameraRow*16 < 176 and X - CameraCol*16 < 320 (unsigned), then frees
+; the record unconditionally: each particle lives one frame.
+; In: DS = DATA. Out: records freed; DrawPage pixels. GC 01h = 0 written before and after the
+;   loop; GC 03h is left = OR; the caller does not restore them.
 UpdateEffectParticles:
     push es
     call SetCpuWriteMode
@@ -1257,18 +1276,21 @@ loc_4C21:
     pop es
     ret
 
-; Per-frame vertical screen shake. ShakeMagnitude 0 = idle; 1 = clear ShakeRows; 2 and above =
-; active: on each odd SnowFrameTick PlayerY moves up 3 (unless byte_4F27 is 5 or 20h) and the
-; magnitude is incremented, and ShakeRows = ShakeMagnitude.
-; In: ShakeMagnitude, SnowFrameTick, byte_4F27. Out: ShakeRows, PlayerY, ShakeMagnitude.
-; Notes: impacts set ShakeMagnitude = 7 (sub_53F6, sub_864F); sub_5850 counts it down each frame.
-;        At 0 ShakeRows is left as it was (it was zeroed on the step to 1).
+; Vertical screen shake, run after PresentFrame. ShakeMagnitude 0: nothing; 1: ShakeRows = 0;
+; >= 2: on even SpritePassCounter ShakeRows = 0; on odd ticks PlayerY -= 3 (unless CurrentAnimId
+; is 5 or 20h), ShakeMagnitude += 1 and ShakeRows = ShakeMagnitude.
+; In: ShakeMagnitude, SpritePassCounter, CurrentAnimId. Out: ShakeRows, PlayerY, ShakeMagnitude.
+; Notes: UpdatePlayer decrements ShakeMagnitude (saturating) every frame, so the net decay is
+;   one per two frames. Setters: 8 hard landing, 9 EnemyTransformTimer = 7 and SpawnPlayerBurst, 7 boss,
+;   contacts and proximity triggers, 4 level 5 and boss. ShakeRows is consumed by the next
+;   frame's CopyRingWindowToPage and DrawSpriteObjects (drawn flags); the PlayerY jolt is
+;   gameplay.
 UpdateCameraShake:
     cmp byte ptr ds:ShakeMagnitude, 1
     jb loc_4C68
     je loc_4C63
     xor ax, ax
-    test byte ptr SnowFrameTick, 1
+    test byte ptr SpritePassCounter, 1
     je loc_4C5E
     cmp byte ptr ds:CurrentAnimId, 5
     je loc_4C55
@@ -1288,29 +1310,21 @@ loc_4C63:
 loc_4C68:
     ret
 
-; Level state machine. Called once per frame by MainFrameLoop; decides whether the frame goes on
-; or the level is (re)entered. Priority: LevelEndMode (nonzero) first; with it zero,
-; RespawnState, then EndSignal.
-; In: LevelEndMode, RespawnState, EndSignal, CurrentLevel, byte_2879 (demo playback),
-;     CheckpointX/Y, PlayerX/Y.
-; Out: CF = 0 continue the frame (MainFrameLoop ignores AX).
-;      CF = 1 MainFrameLoop jumps to LevelRestart with AX = 0 (new level after an exit, or a
-;      warp; sub_5237 has run) or AX = 1 (game over, ending, or demo end: LevelRestart resets
-;      Lives to 2 and clears the demo flag).
-; Paths:
-;   LevelEndMode = 1: exit sequence (iris, walk to 3Ch/0AFh, pot animation, tally when ItemTotal
-;     is nonzero, then CurrentLevel++ and sub_5237). CurrentLevel >= 0Ah: CurrentLevel++ only.
-;   LevelEndMode >= 2: CurrentLevel < 0Ah: CurrentLevel = WarpLevelTable[CurrentLevel] and
-;     LevelRestart at once. CurrentLevel >= 0Ah: CurrentLevel = its slot (search), then the exit.
-;   LevelEndMode = 0:
-;     RespawnState = 1: PlayDeathBounce; if demo or EndSignal, GameOverPath; else
-;       RestartFromCheckpoint (state rebuilt in place, CF = 0).
-;     EndSignal = 1 (no lives or demo abort): LifeLostPath (death bounce, then GameOverPath).
-;     EndSignal = 0FFh: ShowEndingPicture, then AX = 1 CF = 1. CurrentLevel is not reset here.
-;     Otherwise: CF = 0 (normal play).
-; Notes: GameOverPath zeroes ScoreLow, ScoreHigh and ExtraLifeBlocks and sets CurrentLevel = 0.
-;        The id search at loc_4C7E has no bound: an id missing from the table (0Dh) is searched
-;        past the 10 bytes (quirk; reachable only with a level-end mode >= 2 for id 0Dh).
+; Level state machine, once per frame from MainFrameLoop after the frame is drawn and before
+; PresentFrame. Priority: LevelEndMode = 1 (exit), LevelEndMode >= 2 (only 0FFh is written: warp),
+; then with LevelEndMode = 0: RespawnState = 1 (RespawnPath), EndSignal = 1 (LifeLostPath),
+; EndSignal = 0FFh (ShowEndingPicture), else continue.
+; In: LevelEndMode, RespawnState, EndSignal, CurrentLevel, DemoPlayback (demo playback).
+; Out: CF = 0: the frame goes on (also after a checkpoint respawn, which rebuilds the level in
+;      place; AX ignored). CF = 1: MainFrameLoop jumps to LevelRestart with AX = 0 (next level or
+;      warp; ResetLevelState has run) or AX = 1 (new game via the front end: game over, ending,
+;      demo end).
+; Warp: CurrentLevel < 0Ah -> WarpLevelTable[CurrentLevel] at once (no iris, no tally).
+;   CurrentLevel >= 0Ah -> the index of its first occurrence at 2CF6h (bonus room -> its stage),
+;   then the exit path for that stage.
+; Exit (or a mapped warp): CurrentLevel < 0Ah -> LevelTransitionStart (iris, walk, tally, then
+;   CurrentLevel + 1; demo: GameOverPath). CurrentLevel >= 0Ah -> CurrentLevel + 1 at once (the
+;   remapped exits of levels 2 and 6 arrive here as 0Ch and 0Eh and continue in 0Dh and 0Fh).
 UpdateLevelState:
     xor ax, ax
     cmp byte ptr ds:LevelEndMode, 1
@@ -1358,8 +1372,13 @@ loc_4CBA:
     call ClearStaggeredBlocks
     inc byte ptr CurrentLevel
     jmp near ptr loc_4F65
+; Exit sequence, CurrentLevel < 0Ah. Restores a darkened palette (LightsOffFlag), RunIrisClose
+; (48 retrace frames, empties render slots 2..116), music 0Fh, converts the player to screen
+; coordinates (camera 0,0), walks it 2 px per axis per PresentFrame to (3Ch, 0AFh), then slides
+; the three tally props (render slots 2..4) from X 168h to 99h at 3 px per frame (69 frames).
+; ItemTotal = 0 skips the tally (LevelExitNoTally).
 LevelTransitionStart:
-    cmp byte ptr ds:byte_6C04, 0
+    cmp byte ptr ds:LightsOffFlag, 0
     je loc_4CE1
     mov byte ptr FadeOutActive, 0
     mov byte ptr FadeInActive, 1
@@ -1428,15 +1447,15 @@ loc_4D7A:
     or bp, bp
     jne loc_4D37
     mov ax, 168h
-    mov word ptr word_4F2E, ax
-    mov word ptr word_4F30, 0AFh
-    mov word ptr word_4F32, 64h
-    mov word ptr word_4F40, ax
-    mov word ptr word_4F42, 94h
-    mov word ptr word_4F44, 62h
-    mov word ptr word_4F52, ax
-    mov word ptr word_4F54, 9Bh
-    mov word ptr word_4F56, 68h
+    mov word ptr RenderSlot2X, ax
+    mov word ptr RenderSlot2Y, 0AFh
+    mov word ptr RenderSlot2Frame, 64h
+    mov word ptr RenderSlot3X, ax
+    mov word ptr RenderSlot3Y, 94h
+    mov word ptr RenderSlot3Frame, 62h
+    mov word ptr RenderSlot4X, ax
+    mov word ptr RenderSlot4Y, 9Bh
+    mov word ptr RenderSlot4Frame, 68h
 loc_4DBE:
     mov bx, word ptr PlayerAnimPtr
     call AdvancePlayerAnim
@@ -1445,14 +1464,21 @@ loc_4DBE:
     call RenderTallyPanel
     call DrawSpriteObjects
     call PresentFrame
-    sub word ptr word_4F2E, 3
-    sub word ptr word_4F40, 3
-    sub word ptr word_4F52, 3
-    cmp word ptr ds:word_4F2E, 9Bh
+    sub word ptr RenderSlot2X, 3
+    sub word ptr RenderSlot3X, 3
+    sub word ptr RenderSlot4X, 3
+    cmp word ptr ds:RenderSlot2X, 9Bh
     ja loc_4DBE
     cmp word ptr ds:ItemTotal, 0
     jne ItemTallyPath
     jmp near ptr LevelExitNoTally
+; Tally: the player slides with PlayerVelX 40h and friction (MotionShift 2) until the step is 0,
+; then each retrace frame moves the flights at 52E8h (20 records: +2 Y, +0Eh Y velocity += 8 up
+; to 80h) and scores a flight landing at Y >= 91h with BonusPointTable[BonusItemClass[frame -
+; 6Eh]]. On frames with SpritePassCounter & 7 = 0 one count of ItemTallyCounts (round robin from DI)
+; becomes a new flight at (9Bh, 0). Ends when no count is left and no flight moved.
+; A flight lands in 27 frames and one starts per 8 frames: at most 4 exist, so the full-table
+; fall-through at loc_4EE0 is unreachable.
 ItemTallyPath:
     mov word ptr PlayerAnimPtr, 7C6Bh
     mov word ptr PlayerVelX, 40h
@@ -1520,7 +1546,7 @@ loc_4E6F:
 loc_4EAB:
     add si, 12h
     loop loc_4E5B
-    test word ptr SnowFrameTick, 7
+    test word ptr SpritePassCounter, 7
     je loc_4EBA
     jmp short loc_4E3A
 loc_4EBA:
@@ -1561,6 +1587,11 @@ loc_4F07:
     or bp, bp
     je LevelExitNoTally
     jmp near ptr loc_4E3A
+; Walk-off: props move left 2 px per frame, the player right 2 (3 once RenderSlot2X < 0), until
+; RenderSlot2X <= -34h (103 frames from 99h). Demo playback then ends in GameOverPath; otherwise
+; CurrentLevel + 1, ResetItemTally, ResetLevelState, AX = 0, CF = 1.
+; quirk: ES is A000h here, so ResetItemTally clears video memory instead of ItemTallyCounts
+; (already all zero after the tally; ItemTotal is cleared through DS). No game-state effect.
 LevelExitNoTally:
     call WaitVerticalRetrace
     call WaitVerticalRetrace
@@ -1573,9 +1604,9 @@ loc_4F1A:
     call RenderTallyPanel
     call DrawSpriteObjects
     call PresentFrame
-    sub word ptr word_4F2E, 2
-    sub word ptr word_4F40, 2
-    sub word ptr word_4F52, 2
+    sub word ptr RenderSlot2X, 2
+    sub word ptr RenderSlot3X, 2
+    sub word ptr RenderSlot4X, 2
     jns loc_4F46
     mov ax, 3
     jmp short loc_4F49
@@ -1583,9 +1614,9 @@ loc_4F46:
     mov ax, 2
 loc_4F49:
     add word ptr PlayerX, ax
-    cmp word ptr ds:word_4F2E, -34h
+    cmp word ptr ds:RenderSlot2X, -34h
     jg loc_4F1A
-    cmp byte ptr ds:byte_2879, 0
+    cmp byte ptr ds:DemoPlayback, 0
     je loc_4F5E
     jmp near ptr GameOverPath
 loc_4F5E:
@@ -1596,15 +1627,25 @@ loc_4F65:
     xor ax, ax
     stc
     ret
+; RespawnState = 1: death bounce; then demo playback or EndSignal != 0 (even 0FFh, losing the
+; ending) -> GameOverPath, else RestartFromCheckpoint.
 RespawnPath:
     call PlayDeathBounce
-    cmp byte ptr ds:byte_2879, 0
+    cmp byte ptr ds:DemoPlayback, 0
     je loc_4F79
     jmp near ptr GameOverPath
 loc_4F79:
     cmp byte ptr ds:EndSignal, 0
     je RestartFromCheckpoint
     jmp near ptr GameOverPath
+; Checkpoint respawn in place. Snapshots the 70 effect-source frame words and the pending state
+; of the 80 cell-change records (CellChangeMarks), runs ResetLevelState (template copy: entities,
+; boss, triggers, LevelFlags; render slots, Energy 3, proximity areas of the map restored),
+; places the player at CheckpointX/Y, EnterLevelView, restores the source frames except where
+; the template frame's (frame - 35h) low byte is 0Dh, 2Ch, 41h, 0A9h, 0AAh, 0B6h or 0E0h (those
+; pickups reappear), re-clears revealed cell records, ResetItemTally (ES = DATA: the tally is
+; lost). Kept: score, lives, letters, keys, weapon, percent counters, opened exits, checkpoint.
+; Out: AX = 0, CF = 0 (the frame continues).
 RestartFromCheckpoint:
 ; quirk: the death snapshot of the effect-source table (8F1D, 70 x 7) is written into
 ; 6C12h..6C9Fh, over ItemTallyCounts and ItemTotal. ResetItemTally clears those afterwards, so
@@ -1699,7 +1740,7 @@ loc_501F:
     ret
 ShowEndingPicture:
     call SetLevelVideoMode
-    mov ax, word ptr word_0039
+    mov ax, word ptr SceneHeapBase
     mov word ptr NextFreeSegment, ax
     mov dx, 6BA0h
     push ds
@@ -1718,10 +1759,16 @@ ShowEndingPicture:
     mov ax, 1
     stc
     ret
+; EndSignal = 1 (no lives at death, F2, demo abort or log end): NextFreeSegment = LevelSegment,
+; death bounce, then GameOverPath.
 LifeLostPath:
     mov ax, word ptr LevelSegment
     mov word ptr NextFreeSegment, ax
     call PlayDeathBounce
+; Game over: Ctrl+Alt+E gate, music 11h, RunGameOverScreen (returns at once in demo), death pose,
+; CurrentLevel = 0, score and ExtraLifeBlocks = 0, ResetItemTally (ES = DATA), AX = 1, CF = 1.
+; Lives are reset by LevelRestart. Nothing else clears the score: after the ending or the CASTLE
+; picture the next game keeps it (quirk).
 GameOverPath:
     call TryShowIntroKeyed
     mov ax, 11h
@@ -1737,11 +1784,12 @@ GameOverPath:
     stc
     ret
 
-; Death bounce: 60 frames of a hop. Hides the player (PlayerSprite = FFFFh), moves PlayerX by
-; PlayerVelX (+5 or -5, away from the view centre; PlayerX is 16 units per tile) and PlayerY by
-; a PlayerVelY arc (15 down to -16 units per frame). Redraws the scene each frame, plays sound 7.
-; In: PlayerX/Y, CameraCol. Out: PlayerX/Y moved; PlayerVelX, PlayerVelY, PlayerSprite set.
-; Callers: UpdateLevelState (respawn, life-lost and demo-end paths).
+; Death bounce: 60 PresentFrame frames. Sound 7, PlayerFrameWord = 21h, the display sprite hidden.
+; PlayerVelX = +5 when PlayerX < (CameraCol + 10) * 16 (unsigned), else -5: toward the view
+; centre. PlayerVelY starts 0Fh; each frame VelY = max(VelY - 1, -10h) and PlayerY -= VelY.
+; Objects, projectiles, particles, debris, tiles, fireflies and wind keep running; no input, no
+; contacts, no camera follow, no HUD. Ends with ClearStaggeredBlocks.
+; Callers: RespawnPath, LifeLostPath. Preserves all registers.
 PlayDeathBounce:
     push ax
     push bx
@@ -1812,12 +1860,12 @@ loc_5122:
     pop ax
     ret
 
-; Draws the percent-collected line of the tally panel: label at DrawPage+410h, then the percent
-; at DrawPage+430h followed by a percent sign. Percent = 100 * (word_2A76 + word_2A7A) /
-; (CollectTotalMain + CollectTotalDecor); 100 when the total is zero.
-; In: CollectTotalMain, CollectTotalDecor, word_2A76, word_2A7A. Out: DrawPage text.
-; Notes: quirk: the numerator is the LOW BYTE of the sum times 100 (mul AH with AH = 64h), so the
-;        percent wraps once the collected count reaches 256.
+; Draws "LEVEL COMPLETED" (7D7Fh) at DrawPage+410h and the percent at DrawPage+430h, then '%'.
+; Percent = 100 when SecretCellTotal + LevelItemTotal = 0, else
+; ((SecretCellsRevealed + LevelItemsCollected) & 0FFh) * 100 / (SecretCellTotal +
+; LevelItemTotal), unsigned.
+; quirk: only the low byte of the collected sum is used (256 collected wraps). The last three
+; digits are shown with only one leading zero dropped ("085" -> 85, "005" -> 05).
 RenderTallyPercent:
     call SetCpuWriteMode
     mov di, 410h
@@ -1825,11 +1873,11 @@ RenderTallyPercent:
     mov si, 7D7Fh
     call DrawHudText
     mov ax, 64h
-    mov cx, word ptr CollectTotalMain
-    add cx, word ptr CollectTotalDecor
+    mov cx, word ptr SecretCellTotal
+    add cx, word ptr LevelItemTotal
     jcxz loc_5165
-    mov ax, word ptr word_2A76
-    add ax, word ptr word_2A7A
+    mov ax, word ptr SecretCellsRevealed
+    add ax, word ptr LevelItemsCollected
     mov ah, 64h
     mul ah
     xor dx, dx
@@ -1907,8 +1955,9 @@ loc_51D6:
     call RenderTallyPercent
     ret
 
-; Clears the item tally: ItemTallyCounts (71h bytes at 6C12h) and ItemTotal.
-; In: none. Out: none. Callers: exit path (after the level counter is advanced) and respawn.
+; Clears ItemTallyCounts[0..70h] through ES and ItemTotal through DS.
+; In: ES = the caller's: DATA in RestartFromCheckpoint and GameOverPath; A000h in the exit path
+; (LevelExitNoTally quirk, harmless: the counts are already zero there).
 ResetItemTally:
     mov di, 6C12h
     mov cx, 71h
@@ -1917,21 +1966,21 @@ ResetItemTally:
     mov word ptr ItemTotal, 0
     ret
 
-; Every 4th frame (SnowFrameTick & 3 = 0) advances the tally pot flame sprite id word_4F56
-; (POT_FLAME_SPRITE) through 68h..6Dh (high byte masked with 1Fh before the step).
-; In: word_4F56, SnowFrameTick. Out: word_4F56.
+; Every 4th frame (SpritePassCounter & 3 = 0) advances the tally flame frame RenderSlot4Frame through
+; 68h..6Dh (high byte masked with 1Fh before the step).
+; In: RenderSlot4Frame, SpritePassCounter. Out: RenderSlot4Frame.
 AnimateTallyPotFlame:
-    test byte ptr SnowFrameTick, 3
+    test byte ptr SpritePassCounter, 3
     jne loc_520B
     push ax
-    mov ax, word ptr word_4F56
+    mov ax, word ptr RenderSlot4Frame
     and ah, 1Fh
     inc ax
     cmp ax, 6Eh
     jb loc_5207
     mov ax, 68h
 loc_5207:
-    mov word ptr word_4F56, ax
+    mov word ptr RenderSlot4Frame, ax
     pop ax
 loc_520B:
     ret
@@ -1965,14 +2014,19 @@ ClearDrawPage:
     pop ax
     ret
 
-; Level setup (level start, exit and respawn). Clears the transition-state block 6BC4h..6C0Bh
-; (48h bytes: including RespawnState, EndSignal, LevelEndMode, ShakeMagnitude, BonusFlashTimer,
-; ScrollFollowGate, PlayerOnPlatform), copies the level's mutable object tables from the template
-; at 9203h to 815Eh (10A5h bytes), sets Energy = 3, resets the palette, the wind and flake tables,
-; the particles and the popup ring (PopupRingHead = 4F76h), and sets ScriptPointer from
-; LevelScriptTable[CurrentLevel] with ScriptFrameCounter = 0.
-; In: CurrentLevel. Out: as above. Calls ResetRenderSlots and RestoreSceneryMap.
-; Notes: ShakeRows is not reset here, so a shake can carry over into the next level.
+; Per-life reset (level start, level exit/warp before LevelRestart, checkpoint respawn).
+; Clears 6BC4h..6C0Bh (48h bytes: FineScroll .. BossAnimLatch, including the frame counter
+; SpritePassCounter, ShakeRows, ShakeMagnitude, RespawnState, EndSignal, LevelEndMode, EnemyTransformTimer,
+; SnowWind, the fade flags and the boss velocities); copies the level's mutable block from the
+; template at 9203h to 815Eh (10A5h bytes: entities, triggers, effect sources, secret cells, boss
+; set-up); SubAnimKey = 0, PrevCameraCol = 55AAh, PopupRingHead = 4F76h; ResetRenderSlots;
+; SetLevelPalette; FlakeTable (256 words from NextWindRandom); fireflies 6EA9h (50h words 55AAh);
+; RestoreSceneryMap; debris records 7DE6h and level-5 projectiles 7DAFh to 0FFh; Energy = 3;
+; Level9ScriptPtr = 0FFFFh; ScriptPointer = LevelScriptTable[CurrentLevel], ScriptFrameCounter = 0.
+; In: CurrentLevel, the 9203h template, NextFreeSegment (scenery patch records). Registers kept.
+; Notes: quirk: each flake word is (r2 << 8) | r2: the first random byte (DH) is unused, the
+;   second is stored in both halves. Lives, score, item tallies, checkpoint and camera are not
+;   touched here (EnterLevelView sets the camera).
 ResetLevelState:
     push ax
     push bx
@@ -2040,9 +2094,10 @@ loc_527A:
     pop ax
     ret
 
-; Applies inline patch records from NextFreeSegment to the level map at LevelSegment. Each record:
-; word dest (FFFFh ends the list), word rows-and-width (low byte = rows, high byte = width), then
-; width * rows data bytes. Rows are written 100h apart in the map.
+; Writes the patch records of the pristine bank at NextFreeSegment (SavePristineTriggerRows: the
+; proximity-trigger rectangles) back into the level map. Each record: word dest (FFFFh ends the
+; list), word rows (low byte) and width (high byte), then width * rows bytes, rows 100h apart.
+; Called by ResetLevelState, so every level start and every respawn restores the rising blocks.
 ; In: LevelSegment, NextFreeSegment. Out: map bytes replaced. DS and ES restored.
 RestoreSceneryMap:
     push es
@@ -2070,14 +2125,15 @@ loc_52FB:
     pop es
     ret
 
-; Cave trigger: when the player's tile (GetPlayerTile) equals a record of the 20-entry table at
-; 8367h (stride 7: source tile, camera target lo = X hi = Y, destination tile lo = X hi = Y,
-; flag), and byte_6BC5 is nonzero and byte_6BE1 is nonzero, the view scrolls to the camera
-; target, the player moves to the destination tile, and ScrollFollowGate takes the flag.
-; In: byte_6BE1, byte_6BC5, PlayerX/Y, table 8367h. Out: PlayerX/Y, CameraRow/Col,
-;     PlayerVelX = 0, PlayerVelY = 0, ScrollFollowGate, byte_6BE1 = 0 on a hit.
-; Notes: CurrentLevel 5 also gets a fixed setup of byte_A324..A32Ch and 5570h..55D8h (0FFh).
-;        The meaning of byte_6BE1 (the gate) is unresolved (pre2_port: drop_gate).
+; Cave passage: when LandingBlockTimer != 0 (crouched within the last frames), PlayerAltModeFlag
+; = 0 (not flying) and the packed cell under the player (GetPlayerTile) equals +0 of one of the
+; 20 records at 8367h (stride 7: +0 trigger cell, +2 camera col/row, +4 destination col/row, +6
+; ScrollFollowGate value; unused = FFFFh), the first match teleports: velocities 0, player to the
+; destination * 16, camera scrolled (no frame presented) to the target with CameraRightLimitCol
+; 0ECh, ScrollFollowGate = +6, LandingBlockTimer = 0. Repeatable (records are not consumed).
+; Level 5: LevelFlags &= 1, the level-5 sequence bytes A324h..A32Ch and 5570h..55D8h (FFh) set.
+; Then redraws the scene, which runs UpdateTerrainEntities and UpdateObjects a second time.
+; quirk: an unused record matches a player cell of row FFh, column FFh.
 TryCaveTrigger:
     mov ax, seg DATA
     mov ds, ax
@@ -2101,9 +2157,9 @@ loc_5326:
     mov word ptr PlayerVelY, 0
     call ClearStaggeredBlocks
     mov byte ptr FineScroll, 0
-    push word ptr CameraLeftLimit
+    push word ptr CameraRightLimitCol
     push si
-    mov word ptr CameraLeftLimit, 0ECh
+    mov word ptr CameraRightLimitCol, 0ECh
     mov ax, word ptr [si+4]
     mov cl, 4
     mov dl, al
@@ -2137,21 +2193,21 @@ loc_5384:
     jmp short loc_5377
 loc_5389:
     pop si
-    pop word ptr CameraLeftLimit
+    pop word ptr CameraRightLimitCol
     mov al, byte ptr [si+6]
     mov byte ptr ScrollFollowGate, al
     mov byte ptr LandingBlockTimer, 0
     cmp byte ptr ds:CurrentLevel, 5
     jne loc_53D7
     and byte ptr LevelFlags, 1
-    mov byte ptr byte_A324, 0
-    mov byte ptr byte_A325, 5
+    mov byte ptr Level5HitRecoil, 0
+    mov byte ptr Level5HitsLeft, 5
     mov byte ptr Level5Phase, 0
-    mov byte ptr byte_A328, 0
-    mov byte ptr byte_A32A, 1
-    mov byte ptr byte_A329, 0
-    mov byte ptr byte_A32B, 6Eh
-    mov byte ptr byte_A32C, 8
+    mov byte ptr Level5PartCFrame, 0
+    mov byte ptr Level5PartAPose, 1
+    mov byte ptr Level5PartBPose, 0
+    mov byte ptr Level5StepTimer, 6Eh
+    mov byte ptr Level5StepsLeft, 8
     mov di, 5570h
     mov cx, 69h
     mov al, 0FFh
@@ -2169,12 +2225,12 @@ loc_53D7:
     call RevealLevelColumns
     ret
 
-; Proximity triggers: the 15 records at 83F3h (stride 0Ah; word at +4: FFFFh = idle, FFFEh =
-; fired, else a packed tile). A trigger whose word is within 8 of the packed player tile fires,
-; sets ShakeMagnitude = 7, and on every 4th frame copies one step of its reveal block from the
-; trigger bank (NextFreeSegment) into the level map. A fired record counts down its byte at +8
-; and then goes idle.
-; In: PlayerX/Y (via GetPlayerTile), SnowFrameTick, trigger records. Out: map bytes, triggers.
+; Rising blocks: 15 records at 83F3h (stride 0Ah: +0 block top-left cell, +2 width, +3 height,
+; +4 trigger cell / FFFEh rising / FFFFh idle, +6 bank row offset, +8 steps). An armed record
+; fires when (player cell - trigger cell), unsigned, is 0..8 (same row, 0..8 columns right).
+; While rising, ShakeMagnitude = 7 every frame; every 4th frame the block moves up one row and
+; its vacated bottom row is refilled from the pristine bank (NextFreeSegment, rows read bottom
+; up); after +8 steps the record is idle. One-shot per life (ResetLevelState restores both).
 UpdateProximityTriggers:
     call GetPlayerTile
     mov si, 83F3h
@@ -2248,7 +2304,8 @@ loc_5495:
     pop cx
     jmp near ptr loc_5415
 
-; Player tile: DH = PlayerY >> 4 (row), DL = PlayerX >> 4 (column).
+; Packed cell under the player's feet: DH = (PlayerY sar 4) low byte (row), DL = (PlayerX sar 4)
+; low byte (column). PlayerY is the sprite's bottom edge, so this is the ground cell.
 ; In: PlayerX, PlayerY. Out: DX. Clobbers: AX, CL.
 GetPlayerTile:
     mov cl, 4
@@ -2260,11 +2317,19 @@ GetPlayerTile:
     mov dl, al
     ret
 
-; Moves and draws the 20 firefly records at 6EA9h (8 bytes: x, y, direction, speed, timer; x =
-; 55AAh is free). Motion comes from the wind (byte_6BC0 / byte_6BC1, NextWindRandom); pixels are
-; plotted with the VGA XOR function. Sets GC index 1 to 0 on return.
-; In: PlayerX/Y, CameraRow/Col, SnowFrameTick, wind bytes. Out: records; DrawPage pixels.
-; Notes: the same block is used for wall markers elsewhere (pre2_port union; E-list C).
+; Moves and draws the 20 firefly records at 6EA9h (8 bytes: +0 X and +2 Y in 1/8 px, +4/+5
+; signed X/Y velocity bytes, +6 retarget timer, +7 flee counter in bits 0..2; X = 55AAh free).
+; Per live record: timer -1; below 0 it retargets with StepRandomSeed, NextWindRandom,
+;   NextWindRandom, StepRandomSeed: timer = (s & 7) + 3; steps x, y (scratch ds:6BC0/6BC1)
+;   = m & 0Fh signed toward PlayerX and toward PlayerY - 32 (negated again while fleeing);
+;   X vel = s & 1Fh with the x sign; Y vel = 2 when x = 0, else min(8|y| / |x|, 32) with the
+;   y sign; on every 16th SpritePassCounter the flee counter drops. Then X += X vel (undone on
+;   signed overflow) and Y += Y vel.
+; Plot (OR) when (Y sar 3) - CameraRow*16 < 176 and (X sar 3) - CameraCol*16 < 320 (unsigned;
+;   FineScroll and ShakeRows ignored): odd timer colour 15; even timer GC 01h = 1 keeps plane
+;   0, giving background | 0Eh. GC 01h = 0 on return.
+; Notes: positions are visual only; the RNG draws are shared with gameplay. Records are
+;   created by SpawnFireflyAtPlayer (+6 stale) and set fleeing by pickup loc_885F.
 UpdateFireflies:
     mov si, 6EA9h
     call SetCpuWriteMode
@@ -2301,7 +2366,7 @@ loc_54ED:
     je loc_54F5
     neg al
 loc_54F5:
-    mov byte ptr byte_6BC0, al
+    mov byte ptr WanderStepX, al
     call NextWindRandom
     and al, 0Fh
     mov dx, word ptr [si+2]
@@ -2315,25 +2380,25 @@ loc_550D:
     je loc_5515
     neg al
 loc_5515:
-    mov byte ptr byte_6BC1, al
+    mov byte ptr WanderStepY, al
     call StepRandomSeed
     and al, 1Fh
-    cmp byte ptr ds:byte_6BC0, 0
+    cmp byte ptr ds:WanderStepX, 0
     jge loc_5526
     neg al
 loc_5526:
     mov byte ptr [si+4], al
-    cmp byte ptr ds:byte_6BC0, 0
+    cmp byte ptr ds:WanderStepX, 0
     jne loc_5534
     mov al, 2
     jmp short loc_5550
 loc_5534:
-    mov bl, byte ptr byte_6BC0
+    mov bl, byte ptr WanderStepX
     test bl, bl
     jns loc_553E
     neg bl
 loc_553E:
-    mov al, byte ptr byte_6BC1
+    mov al, byte ptr WanderStepY
     cbw
     test ax, ax
     jns loc_5548
@@ -2348,12 +2413,12 @@ loc_5550:
     jb loc_5556
     mov al, 20h
 loc_5556:
-    cmp byte ptr ds:byte_6BC1, 0
+    cmp byte ptr ds:WanderStepY, 0
     jge loc_555F
     neg al
 loc_555F:
     mov byte ptr [si+5], al
-    test byte ptr SnowFrameTick, 0Fh
+    test byte ptr SpritePassCounter, 0Fh
     jne loc_5573
     mov al, byte ptr [si+7]
     and al, 7
@@ -2424,9 +2489,10 @@ loc_55F4:
     out dx, ax
     ret
 
-; Resets the per-level working state: clears words 4F1Ch..5732h, marks the 116 render slots from
-; 4F0Ah as free (sprite FFFFh, life 0), and sets PlayerX/PlayerY to LevelStartX/Y.
+; Clears render slots 1..115 (words 4F1Ch..5731h to zero), then marks all 116 slots from 4F0Ah
+; free (+4 = FFFFh, +11h blink = 0) and sets PlayerX/PlayerY = LevelStartX/Y.
 ; In: LevelStartX/Y. AX is not read (callers pass FFFFh). Out: slot block; PlayerX/Y.
+; Notes: slot 0 (4F0Ah) is outside the zero fill: only its +4 and +11h are reset.
 ResetRenderSlots:
     push bx
     push di
@@ -2484,12 +2550,21 @@ loc_565F:
 loc_5662:
     ret
 
-; Vertical camera follow. VScrollActive is set when the player's screen row leaves the dead zone
-; (threshold from PlayerVelY, LevelFlags bit 0, LevelPropHeader); the camera then scrolls one
-; step per frame until the player is back inside it. LevelFlags bit 2 forces a down-scroll when
-; CameraFixedStep is 0. Steps come from the tile table (GridDirtyFlag selects the table) or 10h.
-; In: PlayerX/Y, PlayerVelY, CameraRow, LevelPropHeader, FineScroll, LevelFlags, GridDirtyFlag.
-; Out: CameraRow via ScrollViewUp/Down, VScrollActive, word_6BF1 (the dead-zone row).
+; Vertical camera follow. Forced mode: CameraFixedStep = 0 and LevelFlags bit 2 -> one
+; ScrollViewDown(1) and return. Otherwise VScrollActive = 0 when PlayerVelY = 0; dy =
+; (PlayerY sar 4) - CameraRow; dead zone (signed): moving: dy >= 9 -> target 3, dy <= 2 ->
+; target 8; still, LevelFlags bit 0 clear: >= 10 -> 9, <= 3 -> 8; bit 0 set: >= 8 -> 7,
+; <= 5 -> 6. A trigger stores VScrollTargetRow and increments VScrollActive (a byte counter:
+; wraps to 0 after 256 trigger frames, quirk).
+; While active: PlayerY <= (CameraBandTopRow + 11)*16 (unsigned) and CameraBandTopRow <
+; CameraRow - 1 forces up; target == dy stops (equality); target > dy scrolls up; else down,
+; refused (stop) while PlayerY is in that band and CameraRow > CameraBandTopRow.
+; Step: 10h when CameraFixedStep, else table[pixel distance between PlayerY - FineScroll and
+; (CameraRow + target)*16]: VScrollStepTable when GridDirtyFlag = 0, else the table at
+; VScrollDirtyStepPtr. The index has no bound (reads past, see VScrollStepTable). A failed
+; scroll clears VScrollActive.
+; In: PlayerY, PlayerVelY, CameraRow, FineScroll, LevelFlags, CameraBandTopRow, GridDirtyFlag.
+; Out: CameraRow/FineScroll via ScrollViewUp/Down, VScrollActive, VScrollTargetRow.
 UpdateVerticalCamera:
     mov ax, seg DATA
     mov ds, ax
@@ -2538,33 +2613,33 @@ loc_56D4:
     cmp dx, 3
     jg loc_56E0
 loc_56D9:
-    mov word ptr word_6BF1, ax
+    mov word ptr VScrollTargetRow, ax
     inc byte ptr VScrollActive
 loc_56E0:
     cmp byte ptr ds:VScrollActive, 0
     jne loc_56EA
     jmp near ptr loc_57A7
 loc_56EA:
-    mov ax, word ptr LevelPropHeader
+    mov ax, word ptr CameraBandTopRow
     add ax, 0Bh
     shl ax, cl
     cmp word ptr PlayerY, ax
     ja loc_5703
     mov bx, word ptr CameraRow
     dec bx
-    cmp word ptr LevelPropHeader, bx
+    cmp word ptr CameraBandTopRow, bx
     jl loc_576A
 loc_5703:
     cmp byte ptr ds:VScrollActive, 0
     jne loc_570D
     jmp near ptr loc_57A7
 loc_570D:
-    cmp word ptr word_6BF1, dx
+    cmp word ptr VScrollTargetRow, dx
     jne loc_5716
     jmp near ptr loc_57A2
 loc_5716:
     jg loc_576A
-    mov ax, word ptr LevelPropHeader
+    mov ax, word ptr CameraBandTopRow
     mov dx, ax
     add dx, 0Bh
     shl dx, cl
@@ -2580,16 +2655,16 @@ loc_572E:
     sub al, byte ptr FineScroll
     sbb ah, 0
     mov dx, word ptr CameraRow
-    add dx, word ptr word_6BF1
+    add dx, word ptr VScrollTargetRow
     shl dx, cl
     sub ax, dx
     mov bx, ax
     cmp byte ptr ds:GridDirtyFlag, 0
     jne loc_575D
-    mov dl, byte ptr [bx+byte_78C6]
+    mov dl, byte ptr [bx+VScrollStepTable]
     jmp short loc_5763
 loc_575D:
-    add bx, word ptr word_78C4
+    add bx, word ptr VScrollDirtyStepPtr
     mov dl, byte ptr [bx]
 loc_5763:
     call ScrollViewDown
@@ -2603,15 +2678,15 @@ loc_576A:
     sub al, byte ptr FineScroll
     sbb ah, 0
     mov bx, word ptr CameraRow
-    add bx, word ptr word_6BF1
+    add bx, word ptr VScrollTargetRow
     shl bx, cl
     sub bx, ax
     cmp byte ptr ds:GridDirtyFlag, 0
     jne loc_5797
-    mov dl, byte ptr [bx+byte_78C6]
+    mov dl, byte ptr [bx+VScrollStepTable]
     jmp short loc_579D
 loc_5797:
-    add bx, word ptr word_78C4
+    add bx, word ptr VScrollDirtyStepPtr
     mov dl, byte ptr [bx]
 loc_579D:
     call ScrollViewUp
@@ -2621,12 +2696,14 @@ loc_57A2:
 loc_57A7:
     ret
 
-; Horizontal camera follow. HScrollDir: 0 = idle; 1 = view scrolls right until the player's
-; screen column is 5 or less; 2 = view scrolls left until the column is 0Fh or more. A direction
-; starts when the column is outside a central band (about 0Ah..10h), or when a sideways push
-; is in progress (PlayerVelX nonzero).
-; In: PlayerX, CameraCol, PlayerVelX, byte_4F23 bit 7, byte_6BFE, HScrollDir.
-; Out: CameraCol via ScrollViewLeft/Right; HScrollDir.
+; Horizontal camera follow, whole tiles. dx = (PlayerX sar 4) - CameraCol. When dx < 14h
+; (unsigned: a negative dx counts as outside), PlayerOnPlatform = 0 and PlayerVelX = 0:
+; HScrollDir = 0. HScrollDir 0 only starts (no scroll this frame): moving right (VelX > 0, or
+; VelX = 0 and dx >= 0Ah): dir 1 when dx >= 10h; else dir 2 when dx <= 4. Dir 1: stop when
+; dx <= 5, else ScrollViewRight; dir 2: stop when dx >= 0Fh, else ScrollViewLeft; a failed
+; scroll stops (HScrollDir = 0).
+; In: PlayerX, CameraCol, PlayerVelX (sign from PlayerVelXHigh bit 7), PlayerOnPlatform,
+;   HScrollDir. Out: CameraCol via ScrollViewLeft/Right; HScrollDir.
 UpdateHorizontalCamera:
     mov ax, seg DATA
     mov ds, ax
@@ -2681,10 +2758,12 @@ loc_581A:
 loc_581D:
     ret
 
-; Ticks the popup/trail ring of 5 records (stride 12h, 4F76h..4FBEh), walking backwards from
-; PopupRingHead. A live record's frame (low 5 bits of the high byte of the sprite word) advances
-; by 1 and its Y drops by 1 each frame; at frame 3Ah the record is freed (FFFFh).
+; Ticks the player trail ring of 5 records (stride 12h, 4F76h..4FBEh), walking backwards from
+; PopupRingHead. Each record's frame (frame word & 1FFFh) advances by 1 and its Y drops by 1
+; per frame; at frame 3Ah the record is freed (FFFFh). The flag bits 13..15 are dropped.
 ; In: PopupRingHead, ring records. Out: ring records.
+; Notes: the empty test is dead (after `and ah,1Fh` the word is never FFFFh): an empty record
+;   becomes 2000h, compares >= 3Ah and is rewritten FFFFh, but its Y is still decremented.
 UpdatePopupRing:
     mov si, word ptr PopupRingHead
     mov cx, 5
@@ -2710,29 +2789,24 @@ loc_584D:
     loop loc_5825
     ret
 
-; Per-frame player update, called once per gameplay frame from the main loop (022Fh).
-; Reads the input bytes, selects the player state, runs its handler, integrates X and Y,
-; runs tile collision (UpdatePlayerCollision) and then ticks the player timers.
-; In: none (player record at ds:4F1Ch; input bytes 27ECh, 27EDh, 27EAh, 27EBh, 27E8h).
-; Out: player record. Preserves all registers (AX..BP, DS, ES are pushed and restored).
-; Notes: state index = (R<<4)|(L<<3)|(Up<<2)|(Down<<1)|Fire from bit 0 of 27EC (right),
-;   27ED (left), 27EA (up), 27EB (down), 27E8 (fire). Only bit 0 of each byte is used, and
-;   the bytes are 0, 1 or FFh. 27E9 is not in the index. InputAnimTable[index] gives the state
-;   0..7. PlayerHurtTimer >= 16h forces state 8 (hurt). AttackRecoveryTimer != 0 forces index 0.
-;   Handler = StateHandlers[2*state], or AltStateHandlers[2*state+40h] when PlayerAltModeFlag
-;   is set. When the state differs from CurrentAnimId, StateFrameCounter and SubAnimKey clear.
-;   Facing: 27EC sets PlayerFacing = +1 and 27ED sets -1 (not when both are held).
-;   X integrate after the handler: X' = PlayerX + (PlayerVelX sar 4). X' is committed only if
-;   8 <= X' < 0FF8h and X' < (CameraLeftLimit+20)*16 (signed compares). Otherwise X is kept and
-;   nothing is flagged. Y integrate is unconditional: PlayerY += PlayerVelY sar 4.
-;   Then UpdatePlayerCollision. The tail decrements (saturating, sub 1 then adc 0) are
-;   ChargeLevel, AttackRecoveryTimer, ShakeMagnitude, byte 6BE8, RespawnState,
-;   LandingBlockTimer, byte 6C00 and word 6BE2.
-;   Quirk: in alt mode with PlayerAirFlags bit 0 set, the momentum block runs and the handler
-;   call is skipped (control goes straight to the X integrate).
-;   Quirk: a respawn request (RespawnRequestFlag with RespawnState 0) calls
-;   TriggerPlayerRespawn and the timer is then decremented in the same frame.
-;   Quirk: the input-wait loop at 5888h re-tests byte 2830h and spins while it is zero.
+; Per-frame player update, called once per gameplay frame from MainFrameLoop (after
+; UpdateTerrainEntities, before ProcessPlayerContacts).
+; In: input bytes 27E8h..27EDh (fire, look, up, down, right, left), KeyDownF1 (F1),
+;   KeyDownF2 (ds:2830h), player record ds:4F1Ch, CX (leftover, read by the attack tail).
+; Out: player record and globals; overlay slot 0. Preserves all registers, DS and ES.
+; Order: PlayerSprite = FFFFh; F1 with RespawnState 0: TriggerPlayerRespawn, RespawnState-- and
+;   return (restart this frame); F2: EndSignal = 1 and return (the wait loop after it is dead:
+;   it spins only while the key is up); credits gate; pause; PollInputState; facing (R alone
+;   +1, L alone -1); index = R<<4|L<<3|U<<2|D<<1|F (0 while AttackRecoveryTimer); state =
+;   InputAnimTable[index], 8 while PlayerHurtTimer >= 16h (unsigned); PlayerOverlayBlink =
+;   PlayerHurtTimer; handler StateHandlers[state] or AltStateHandlers (alt mode; entry 8 reads
+;   'LE' = 454Ch, a bare ret). Alt-mode flight (PlayerAirFlags bit 0 after `and 1`) runs the
+;   pitch/lift block INSTEAD of the handler. Then X' = PlayerX + (VelX sar 4), committed only if
+;   8 <= X' < 0FF8h and X' < (CameraRightLimitCol+20)*16 (signed; VelX is kept when refused);
+;   PlayerY += VelY sar 4; UpdatePlayerCollision; UpdatePlayerRenderSlot; saturating -1 of
+;   ChargeLevel, AttackRecoveryTimer, ShakeMagnitude, UnusedCountdown, RespawnState,
+;   LandingBlockTimer, BonusFlashTimer, EnemyTransformTimer.
+; Units: positions whole pixels, velocities 1/16 px per frame, floor (sar) on every integrate.
 UpdatePlayer:
     push ax
     push bx
@@ -2748,17 +2822,17 @@ UpdatePlayer:
     mov word ptr PlayerSprite, 0FFFFh
     cmp byte ptr ds:RespawnState, 0
     jne loc_587C
-    cmp byte ptr ds:RespawnRequestFlag, 0
+    cmp byte ptr ds:KeyDownF1, 0
     je loc_587C
     call TriggerPlayerRespawn
     dec byte ptr RespawnState
     jmp near ptr loc_5A8C
 loc_587C:
-    cmp byte ptr ds:byte_2830, 0
+    cmp byte ptr ds:KeyDownF2, 0
     je loc_5892
     mov byte ptr EndSignal, 1
 loc_5888:
-    cmp byte ptr ds:byte_2830, 0
+    cmp byte ptr ds:KeyDownF2, 0
     je loc_5888
     jmp near ptr loc_5A8C
 loc_5892:
@@ -2768,17 +2842,17 @@ loc_5892:
 loc_589A:
     mov es, word ptr LevelSegment
     mov si, 4F1Ch
-    call WaitFrameSyncFlag
+    call WaitWhilePaused
     call PollInputState
-    mov dl, byte ptr byte_27ED
-    or dl, byte ptr byte_27EC
+    mov dl, byte ptr InputLeft
+    or dl, byte ptr InputRight
     mov byte ptr HorizontalInputHeld, dl
-    mov dl, byte ptr byte_27EA
-    or dl, byte ptr byte_27EB
+    mov dl, byte ptr InputUp
+    or dl, byte ptr InputDown
     mov byte ptr VerticalInputHeld, dl
-    cmp byte ptr ds:byte_27EC, 0
+    cmp byte ptr ds:InputRight, 0
     je loc_58E2
-    cmp byte ptr ds:byte_27ED, 0
+    cmp byte ptr ds:InputLeft, 0
     jne loc_58FC
     cmp word ptr ds:PlayerFacing, 1
     je loc_58FC
@@ -2786,7 +2860,7 @@ loc_589A:
     mov word ptr StateFrameCounter, 0
     jmp short loc_58FC
 loc_58E2:
-    cmp byte ptr ds:byte_27ED, 0
+    cmp byte ptr ds:InputLeft, 0
     je loc_58FC
     cmp word ptr ds:PlayerFacing, -1
     je loc_58FC
@@ -2794,19 +2868,19 @@ loc_58E2:
     mov word ptr StateFrameCounter, 0
 loc_58FC:
     xor ah, ah
-    mov al, byte ptr byte_27EC
+    mov al, byte ptr InputRight
     shr al, 1
     rcl ah, 1
-    mov al, byte ptr byte_27ED
+    mov al, byte ptr InputLeft
     shr al, 1
     rcl ah, 1
-    mov al, byte ptr byte_27EA
+    mov al, byte ptr InputUp
     shr al, 1
     rcl ah, 1
-    mov al, byte ptr byte_27EB
+    mov al, byte ptr InputDown
     shr al, 1
     rcl ah, 1
-    mov al, byte ptr byte_27E8
+    mov al, byte ptr InputFire
     shr al, 1
     rcl ah, 1
     cmp byte ptr ds:AttackRecoveryTimer, 0
@@ -2817,7 +2891,7 @@ loc_592A:
     xor bh, bh
     mov al, byte ptr [bx+InputAnimTable]
     mov dl, byte ptr PlayerHurtTimer
-    mov byte ptr byte_4F1B, dl
+    mov byte ptr PlayerOverlayBlink, dl
     cmp dl, 16h
     jb loc_5941
     mov al, 8
@@ -2840,7 +2914,7 @@ loc_596A:
     jne loc_5977
     jmp near ptr loc_59FE
 loc_5977:
-    cmp byte ptr ds:byte_27EA, 0
+    cmp byte ptr ds:InputUp, 0
     je loc_59B1
     cmp byte ptr ds:AltMomentumStep, 6
     jne loc_5993
@@ -2859,7 +2933,7 @@ loc_5997:
     mov word ptr PlayerVelY, 0FFC0h
     jmp short loc_5A0F
 loc_59B1:
-    cmp byte ptr ds:byte_27EB, 0
+    cmp byte ptr ds:InputDown, 0
     jne loc_59C4
     sub byte ptr MomentumCounter, 1
     adc byte ptr MomentumCounter, 0
@@ -2902,7 +2976,7 @@ loc_5A0F:
     sar ax, cl
     mov dx, word ptr PlayerX
     add ax, dx
-    mov dx, word ptr CameraLeftLimit
+    mov dx, word ptr CameraRightLimitCol
     add dx, 14h
     shl dx, cl
     cmp dx, ax
@@ -2926,16 +3000,16 @@ loc_5A36:
     adc byte ptr AttackRecoveryTimer, dh
     sub byte ptr ShakeMagnitude, dl
     adc byte ptr ShakeMagnitude, dh
-    sub byte ptr byte_6BE8, dl
-    adc byte ptr byte_6BE8, dh
+    sub byte ptr UnusedCountdown, dl
+    adc byte ptr UnusedCountdown, dh
     sub byte ptr RespawnState, dl
     adc byte ptr RespawnState, dh
     sub byte ptr LandingBlockTimer, dl
     adc byte ptr LandingBlockTimer, dh
     sub byte ptr BonusFlashTimer, dl
     adc byte ptr BonusFlashTimer, dh
-    sub word ptr word_6BE2, 1
-    adc word ptr word_6BE2, 0
+    sub word ptr EnemyTransformTimer, 1
+    adc word ptr EnemyTransformTimer, 0
 loc_5A8C:
     pop bp
     pop es
@@ -2948,25 +3022,21 @@ loc_5A8C:
     pop ax
     ret
 
-; Ground and tile collision after the X and Y integrate. Computes the foot cell, range-checks
-; it against the camera, calls UpdatePlayerTileContact, runs the airborne tail, and scans the
-; column of cells above the foot for side-wall handling.
-; In: PlayerX, PlayerY, PlayerVelX (sign for the edge offset), PlayerVelY, FrameHeights.
-; Out: PlayerY, PlayerVelY, PlayerX (via handlers), AirborneFlag, FallCounter, camera requests.
-; Notes: foot cell = (PlayerX sar 4) + (((PlayerY sar 4) - 1) << 8), given to
-;   UpdatePlayerTileContact with no edge term. The tile probed for the ground is the cell
-;   one row lower (PlayerY sar 4). Rows >= MapRows read as tile 0.
-;   Range check (absolute values, unsigned): |row - CameraRow| > 11 or |col - CameraCol| > 20.
-;   With LevelFlags bit 2, PlayerY < CameraRow*16 is also out of range. PlayerY > (MapRows+1)*16
-;   is out of range. Out of range in CurrentLevel 0Eh sets EndSignal = FFh; any other
-;   level calls TriggerPlayerRespawn. PlayerY < 0 skips the range check (see the tile worker).
-;   Airborne tail (AirborneFlag == 1): when PlayerOnPlatform is zero, it calls
-;   ApplyAirMotionAnim and increments FallCounter while PlayerVelY > 0. Otherwise it calls
-;   FinishPlayerLanding and clears FallCounter. Not airborne: FallCounter = 0.
-;   Column scan: the foot cell shifted by the edge term goes to DispatchSideTileHandler. The
-;   edge is +9 when PlayerVelX > 0, -9 when < 0, 0 otherwise. Then one cell up per 16 px of
-;   the frame height (FrameHeights) goes to DispatchSideTileClass24. The scan ends when the
-;   row index underflows (row 0 is the last cell visited).
+; Ground and tile collision after the X and Y integrate.
+; In: PlayerX, PlayerY, PlayerVelX/Y, FrameHeights[player frame], camera, MapRows, LevelFlags.
+; Out: PlayerY, PlayerVelY, PlayerX (handlers), AirborneFlag, FallCounter; may trigger a death.
+; Notes: foot cell = (PlayerX sar 4) + (((PlayerY sar 4) - 1) << 8); UpdatePlayerTileContact gets
+;   it without the edge term. Out of range = |row - CameraRow| > 11 or |col - CameraCol| > 20
+;   (abs, unsigned), or LevelFlags bit 2 and PlayerY < CameraRow*16, or PlayerY >= 0 and
+;   PlayerY > (MapRows+1)*16: level 0Eh sets EndSignal = FFh (ending), others call
+;   TriggerPlayerRespawn; the pass continues. Airborne tail only for AirborneFlag == 1: on a
+;   platform FinishPlayerLanding, else ApplyAirMotionAnim and FallCounter++ while VelY > 0; any
+;   other value clears FallCounter. Side scan (PlayerY > 0): cell (PlayerX + edge) sar 4 in the
+;   foot row (edge +9 / -9 / 0 by the sign of VelX) to DispatchSideTileHandler, then one row up
+;   per 16 of DH to DispatchSideTileClass24 until the row underflows.
+;   Quirk (stale DH): DH is loaded with the frame height, but UpdatePlayerTileContact does not
+;   preserve DX: its corner push-out and CeilingTileHeadBump's push branch leave DH = 00h (no
+;   upper cell scanned) or FFh (15 cells); changes deaths next to side class 2 (levels 3, 7, 8).
 UpdatePlayerCollision:
     push ax
     push cx
@@ -3072,19 +3142,18 @@ loc_5B7D:
     pop ax
     ret
 
-; Tile interaction for the foot cell: bridge dip, ground handler and ceiling handler.
-; In: BX = foot cell, ES = LevelSegment, PlayerY, PlayerVelY. PlayerY <= -1 is handled first.
-; Out: map tile bytes (bridge dip), AirborneFlag, PlayerY/PlayerVelY/PlayerX via the handlers.
-; Notes: PlayerY <= -1: ApplyAirMotionAnim, AirborneFlag = FFh, return. Otherwise the ground tile
-;   is the map byte at cell+100h. Its GroundTypeTable value selects GroundTileHandlers[2*type].
-;   Bridge dip: BridgeDipTile holds the dipping tile (55AAh = none). Stepping onto a new tile with
-;   TileFlagsTable flag 20h sets BridgeDipTile and steps the tile id up by one. Previously dipping
-;   tiles are walked back one id at a time while the next lower id has flag 20h. Each changed
-;   tile goes to RefreshChangedTile.
-;   Ceiling (only when PlayerVelY <= 0): the tile above is at cell-100h. Its TileFlagsTable low
-;   nibble selects CeilingTileHandlers[2*n]. The handler's AH result is discarded (the value is
-;   restored from the stack). The corner nudge of PlayerX by +/-2 uses the side class (bit 0)
-;   of the foot cell read before the call, not the ceiling handler's result.
+; Tile interaction for the foot cell: bridge dip, ground handler, head handler, corner push-out.
+; In: BX = foot cell, ES = LevelSegment, DH = frame height (passed through), PlayerY, PlayerVelY.
+; Out: map bytes (bridge dip), AirborneFlag, PlayerY/VelY/X via the handlers; DX not preserved.
+; Notes: PlayerY <= -1: ApplyAirMotionAnim, AirborneFlag = FFh, return. Ground tile = map byte at
+;   cell+100h, tile 0 when that row >= MapRows (unsigned). Bridge dip (BridgeDipTile, 55AAh =
+;   none): leaving a dipped cell walks its id back down while the lower id has TileFlagsTable
+;   20h; a new ground tile with 20h is stepped up by one id. Changed cells go to
+;   RefreshChangedTile. Then GroundTileHandlers[GroundTypeTable[tile]] with DI = ground cell.
+;   Head (cell-100h, only when PlayerVelY <= 0): CeilingTileHandlers[TileFlagsTable & 0Fh].
+;   Push-out: foot cell side class bit 0 and PlayerY > 0: PlayerX += 2d toward the first free
+;   (side class 0) neighbour in the foot row, d = -1 when VelX > 0 else +1, then the other side.
+;   DX out: the push-out leaves DX = +-1 or +-2 (DH 00h/FFh), consumed by the caller's scan.
 UpdatePlayerTileContact:
     push ax
     push bx
@@ -3096,7 +3165,7 @@ UpdatePlayerTileContact:
     jmp near ptr loc_5C77
 loc_5B96:
     push bx
-    lea di, [bx+word_0100]
+    lea di, [bx+100h]
     mov ax, di
     cmp byte ptr MapRows, ah
     mov al, byte ptr es:[di]
@@ -3264,13 +3333,10 @@ loc_5CCA:
     pop bx
     ret
 
-; State 8 (hurt). Chosen by PlayerHurtTimer >= 16h (not by the input index).
-; In: BX = 10h (ground dispatch; SetPlayerAnim indexes AnimSeqPtrTable with it). AL is not an
-;   input: ApplyPlayerFriction leaves AX = new PlayerVelX, so SetPlayerAnim gets its low byte.
-; Out: PlayerVelX (wind, friction), anim, PlayerAnimPtr.
-; Notes: applies ApplyWindDrift and ApplyPlayerFriction, then SetPlayerAnim and AdvancePlayerAnim.
-;   Quirk: in alt mode AltStateHandlers[8] reads the text bytes 'LE' at ds:7D7Fh as a code
-;   pointer (word 454Ch). Reached only with PlayerAltModeFlag set and PlayerHurtTimer >= 16h.
+; State 8 (hurt), forced while PlayerHurtTimer >= 16h. ApplyWindDrift, ApplyPlayerFriction, anim
+; 8 (frame 21h). In: BX = 10h. Quirk: AL is the low byte of the new PlayerVelX (left by the
+; friction), so CurrentAnimId takes that value. No AttackAnimLock check. In alt mode this state
+; is not called: AltStateHandlers[8] is the text 'LE' (454Ch, a bare ret).
 UpdatePlayerStateHurt:
     call ApplyWindDrift
     call ApplyPlayerFriction
@@ -3278,22 +3344,21 @@ UpdatePlayerStateHurt:
     call AdvancePlayerAnim
     ret
 
-; State 0 (stand, look-around, and falling/airborne with no input). Also the target of the
-; jump and charge states when they hand over.
-; In: AL = anim, BX = 2*anim (from the dispatch, or 8 from UpdatePlayerStateCharge).
-; Out: anim and frame, PlayerVelX, camera pans, PlayerActionTicks, CurrentAnimId cleared.
-; Notes: first gate: when ScriptedHoldFlag (byte 6BFEh) is zero and PlayerVelY != 0, the
-;   handler applies ApplyWindDrift again if JumpFrame > 4 and returns without setting an anim.
-;   Otherwise: |PlayerVelX| >= 8 sets anim 12h if PlayerFrameHigh bit 7 (facing) equals
-;   PlayerVelXHigh bit 7 (moving in the facing direction), else the turn anim (BX-indexed).
-;   |PlayerVelX| in 1..7 uses the turn anim. PlayerVelX == 0 with PlayerActionTicks >= 1Eh and
-;   no L/R-both and no 27E9 sets anim 10h and subtracts 3 from PlayerActionTicks.
-;   Otherwise, with 27E9 set or both L and R held: anim 13h (look-around) pans the camera right
-;   (ScrollViewRight) while PlayerX>>4 - CameraCol > 2 (unsigned), or left (ScrollViewLeft)
-;   while the offset < 11h (unsigned) when facing left. Otherwise an idle table at 79E0h is
-;   searched by word 27F0h & 1FFh. Its fourth pair starts with the pointer word 6272h, which is
-;   larger than any key, so it acts as an implicit end marker.
-;   Ends with CurrentAnimId = 0 so the next frame sets the anim again.
+; State 0 (idle). Also reached by tail jump from the jump state (refused jump, BX = 4) and the
+; crawl state (|VelX| > 20h, BX = 8). AttackAnimLock set: ContinueAttackAnim instead.
+; In: BX = dispatch index (2*state). Out: anim/frame, PlayerVelX, camera pan, PlayerActionTicks,
+;   StrokeCounter = 0, CurrentAnimId = 0 (except the airborne return).
+; Notes: wind and friction first. Airborne (not PlayerOnPlatform and PlayerVelY != 0): a second
+;   ApplyWindDrift when JumpFrame > 4, then return (frame left to ApplyAirMotionAnim).
+;   |VelX| >= 8 moving the way the body faces (frame bit 15 = VelX sign): skid anim 12h and dust
+;   every 4th frame; otherwise, or |VelX| 1..7: static first frame of AnimSeqPtrTable[BX].
+;   VelX 0: PlayerActionTicks >= 1Eh and no look request: out-of-breath anim 10h, ticks -= 3.
+;   Look request = InputLook (ds:27E9h; keypad 5, joystick button 2) or L and R both held: off a
+;   platform, look anim 13h and, unless LevelFlags bit 1 or ScrollFollowGate, one camera step
+;   toward the facing side (right while (PlayerX sar 4) - CameraCol > 2, left while < 11h,
+;   unsigned). Else the idle table at ds:79E0 keyed by SlowTickCount (ds:27F0h) & 1FFh (18.2 Hz):
+;   [10h,60h), [80h,B0h), [100h,200h) give glance anim 11h, other values the standing frame;
+;   the 4th pair starts with the code word 6272h, larger than any key, which ends the search.
 UpdatePlayerStateIdle:
     cmp byte ptr ds:AttackAnimLock, 0
     je loc_5CE5
@@ -3344,10 +3409,10 @@ loc_5D42:
 loc_5D49:
     cmp byte ptr ds:PlayerActionTicks, 1Eh
     jb loc_5D73
-    cmp byte ptr ds:byte_27E9, 0
+    cmp byte ptr ds:InputLook, 0
     jne loc_5D83
-    mov al, byte ptr byte_27EC
-    and al, byte ptr byte_27ED
+    mov al, byte ptr InputRight
+    and al, byte ptr InputLeft
     jne loc_5D83
     sub byte ptr PlayerActionTicks, 3
     mov bx, 20h
@@ -3356,10 +3421,10 @@ loc_5D49:
     call AdvancePlayerAnim
     jmp near ptr loc_5E08
 loc_5D73:
-    mov al, byte ptr byte_27EC
-    and al, byte ptr byte_27ED
+    mov al, byte ptr InputRight
+    and al, byte ptr InputLeft
     jne loc_5D83
-    cmp byte ptr ds:byte_27E9, 0
+    cmp byte ptr ds:InputLook, 0
     je loc_5DC9
 loc_5D83:
     cmp byte ptr ds:PlayerOnPlatform, 0
@@ -3389,7 +3454,7 @@ loc_5DBF:
     jmp short loc_5E08
 loc_5DC9:
     mov si, 79E0h
-    mov ax, word ptr word_27F0
+    mov ax, word ptr SlowTickCount
     and ax, 1FFh
 loc_5DD2:
     cmp ax, word ptr [si]
@@ -3421,10 +3486,10 @@ loc_5E0D:
     pop ax
     ret
 
-; Emits a trail record on every fourth frame (SnowFrameTick low two bits zero).
+; Emits a trail record on every fourth frame (SpritePassCounter low two bits zero).
 ; In: none. Out: EmitPlayerTrail when the test passes, else nothing.
 MaybeEmitPlayerTrail:
-    test byte ptr SnowFrameTick, 3
+    test byte ptr SpritePassCounter, 3
     jne loc_5E40
 
 ; Writes one trail record at the player position and advances PopupRingHead.
@@ -3468,12 +3533,13 @@ loc_5E5C:
     pop bx
     ret
 
-; State 4 (crouch-creep and charge). Entered when Down is held with L or R.
-; In: BX = 8 (2*anim; SetPlayerAnim indexes AnimSeqPtrTable with it). AL is not an input: it
-;   is the low byte of |PlayerVelX| when SetPlayerAnim runs (ApplyPlayerAcceleration keeps AX).
-; Out: PlayerVelX, PlayerActionTicks = 0, LandingBlockTimer = 4, anim.
-; Notes: if |PlayerVelX| > 20h (unsigned, absolute value) it tail-jumps to UpdatePlayerStateIdle.
-;   Otherwise it accelerates by 20h, sets the anim and charges (IncrementChargeLevel).
+; State 4 (crawl, charge). Entered when Down is held with L or R.
+; In: BX = 8. AL is not an input: SetPlayerAnim gets the low byte of |PlayerVelX| before the
+;   acceleration (ApplyPlayerAcceleration keeps AX), so CurrentAnimId is 0, 10h, 20h... (quirk:
+;   the script restarts while the speed changes; 20h at full crawl speed, see UpdateCameraShake).
+; Out: PlayerVelX, PlayerActionTicks = 0, LandingBlockTimer = 4, ChargeLevel, anim.
+; Notes: |PlayerVelX| > 20h (unsigned) tail-jumps to UpdatePlayerStateIdle; otherwise it
+;   accelerates with limit 20h. IncrementChargeLevel runs first in both cases.
 UpdatePlayerStateCharge:
     cmp byte ptr ds:AttackAnimLock, 0
     je loc_5E6C
@@ -3629,21 +3695,22 @@ loc_5F8C:
 ContinueAttackAnim:
     mov al, byte ptr CurrentAnimId
 
-; States 3, 6 and 7 (attack). The attack lock path (ContinueAttackAnim) enters the same code.
-; In: AL = state, BX = 2*state. Out: anim, PlayerVelY kick, projectile slot, sound,
-;   AttackRecoveryTimer, AttackAnimLock, PlayerAttackPower, PlayerSprite/Y.
-; Notes: AttackAnimLock = 40h when bit 6 of FrameFlagsRaw is clear, else 0. While the lock is set,
-;   the other handlers redirect here and only the frame and display are advanced (render path).
-;   Weapon record (5 bytes at word_7B04 + 5*PlayerWeaponType): +0 word frame-table pointer,
-;   +2 AttackRecoveryTimer (input lockout), +3 PlayerAttackPower (x4 when ChargeLevel != 0),
-;   +4 flags: bit 0 = projectile, kind = (flags >> 1) & 3.
-;   Sound: type 0 -> sfx 5, type 1 -> sfx 0, type 2 -> sfx 0Ah.
-;   PlayerVelY kick (not while byte 6BFEh is set): anim 6 -> 0, anim 3 -> -32, otherwise -48.
-;   A projectile is spawned when the flag bit is set and FindFreeProjectileSlot succeeds.
-;   Display: the frame table at the record pointer (8-byte rows, key/frame/x/y, 55AAh ends)
-;   gives PlayerSprite/PlayerRenderY relative to the player. PlayerSprite is FFFFh
-;   (hidden) while FallCounter is nonzero or no key matches.
-;   PlayerWeaponType 0..3: pickups 0Dh, 0B6h, 2Ch and 0E0h set them (loc_87AE..loc_87D8).
+; States 3, 6, 7 (attack); ContinueAttackAnim enters with AL = CurrentAnimId while the lock is on.
+; In: AL = anim key, BX = 2*state, CX = caller's leftover (see the tail).
+; Out: anim, PlayerVelX (friction), PlayerAttackPower, AttackAnimLock, on release:
+;   AttackRecoveryTimer, sound, PlayerVelY hop, projectile; overlay slot 0 (RenderSlots,
+;   PlayerRenderY, PlayerSprite).
+; Notes: power = WeaponPower[w] (x4 while ChargeLevel != 0). AttackAnimLock = 40h unless the frame
+;   just advanced has script flag 40h (the release frame). Lock frames only display the overlay:
+;   row of WeaponOverlayTable[w] whose key = body frame; X = PlayerX + (VelX sar 4) - dx,
+;   Y = PlayerY + (VelY sar 4) - dy (mirrored: + dx). Release: recovery, sound (w0 5, w1 0,
+;   else 0Ah), hop unless PlayerOnPlatform (anim 6: none, 3: -20h, else -30h and dust), then a
+;   projectile (WeaponFlags bit 0 and a free slot): kind, script, VelX (negated facing left),
+;   VelY; position = previous frame's RenderSlots/PlayerRenderY + velocity sar 4 (stale origin).
+;   Slot 0 is the melee hitbox, tested next frame by UpdateFollowerSlots.
+;   Quirk (tail registers): on the projectile and FallCounter paths PlayerSprite = FFFFh, but
+;   RenderSlots/PlayerRenderY are still written from leftover CX/BX/SI ([BX+SI+6]); hidden.
+;   PlayerWeaponType 0..3 is set by the pickups 0Dh, 0B6h, 2Ch and 0E0h (loc_87AE..loc_87D8).
 UpdatePlayerStateAttack:
     call SetPlayerAnim
     call AdvancePlayerAnim
@@ -3653,7 +3720,7 @@ UpdatePlayerStateAttack:
     mov al, 5
     mul byte ptr PlayerWeaponType
     mov bx, ax
-    mov al, byte ptr [bx+byte_7B07]
+    mov al, byte ptr [bx+WeaponPower]
     cmp byte ptr ds:ChargeLevel, 0
     je loc_5FC0
     shl al, 1
@@ -3667,7 +3734,7 @@ loc_5FC0:
     je loc_5FD2
     jmp near ptr loc_6081
 loc_5FD2:
-    mov al, byte ptr [bx+byte_7B06]
+    mov al, byte ptr [bx+WeaponRecoveryTime]
     mov byte ptr AttackRecoveryTimer, al
     mov dx, 5
     mov al, byte ptr PlayerWeaponType
@@ -3693,14 +3760,14 @@ loc_6004:
     jne loc_600F
     add word ptr PlayerVelY, dx
 loc_600F:
-    mov al, byte ptr [bx+byte_7B08]
+    mov al, byte ptr [bx+WeaponFlags]
     shr al, 1
     jae loc_6075
     call FindFreeProjectileSlot
     jb loc_6075
     and al, 3
     mov byte ptr [si+8], al
-    mov bx, word ptr [bx+word_7B04]
+    mov bx, word ptr [bx+WeaponOverlayTable]
 loc_6025:
     inc bx
     inc bx
@@ -3742,7 +3809,7 @@ loc_6075:
     mov ax, 0FFFFh
     jmp short loc_60AE
 loc_6081:
-    mov si, word ptr [bx+word_7B04]
+    mov si, word ptr [bx+WeaponOverlayTable]
     mov ax, word ptr PlayerFrameWord
     mov dh, ah
     and ah, 1Fh
@@ -3783,10 +3850,10 @@ loc_60AE:
 loc_60DE:
     ret
 
-; Ticks the 16 debris slots at 5450h (stride 12h).
+; Ticks the 16 score-popup slots at 5450h (stride 12h; SpawnDebrisElement fills them).
 ; In: none. Out: slot Y (+2), lifetime (+0Ch), free flags (frame word +4 = FFFFh).
-; Notes: each tick Y -= 1 and lifetime -= 1. The slot is freed only when the lifetime reaches
-;   exactly 0 (equality test; a lifetime starting at 0 never frees).
+; Notes: each tick Y -= 1 (the popup rises) and lifetime -= 1. The slot is freed only when the
+;   lifetime reaches exactly 0 (equality test; a lifetime at or below 0 runs 65536 frames).
 TickDebrisSlots:
     mov si, 5450h
     mov cx, 10h
@@ -3802,20 +3869,21 @@ loc_60F8:
     loop loc_60E5
     ret
 
-; Updates the 32 burst/particle slots at 50A8h (stride 12h): timer, motion, tile bounce, frames.
-; In: ES = LevelSegment. Out: slot position, velocities, frame word, countdown byte +11h.
-; Notes: timer (+0Ch) > 0 runs the physics. At 0 the countdown byte +11h is set to 0Fh. When
-;   the timer is negative and +11h is zero, the slot is freed. Key frames 136h, 134h, 12Ch and
-;   132h clamp the timer to 32h and skip the rest. Key 0E5h skips the rest.
-;   Physics: X += VelX sar 4. X < 0 clamps X to 0 and negates VelX. X >= 1000h negates VelX.
-;   VelY (+0Eh) gets +9 and Y += VelY sar 4. The +9 is stored only while the sum stays below
-;   100h (signed), otherwise VelY keeps its old value.
-;   Cell = (X>>4 low byte, Y>>4 low byte). Falling (VelY > 0) onto a tile with GroundTypeTable
-;   class != 0 negates and halves VelY and moves VelX 8 toward zero. Rising (VelY <= 0) under a
-;   tile with SideTileClassTable != 0 negates VelX and steps X by the new VelX.
-;   Frame animation: keys 46h..49h cycle (every second frame when SnowFrameTick bit 0 is 0).
-;   Quirk: the countdown byte +11h is never decremented in this routine, so a slot that has
-;   reached it stays frozen unless another routine rewrites it (not traced).
+; Updates the 32 burst/particle slots at 50A8h (stride 12h): lifetime, motion, tile bounce, frames.
+; In: none (loads ES = LevelSegment). Out: slot position, velocities, frame word, blink +11h.
+; Notes: lifetime +0Ch is decremented first: > 0 runs the physics; = 0 sets the blink countdown
+;   +11h = 0Fh; < 0 frees the slot once +11h is 0. DrawSpriteObjects decrements +11h every frame
+;   (saturating) and shows a blinking sprite every 4th frame, so an expired particle stands still
+;   and blinks for 15 frames, then disappears. Frames 136h, 134h, 12Ch, 132h clamp the lifetime
+;   to 32h and skip the tile tests; 0E5h skips them.
+;   Physics: X += VelX sar 4; X < 0 (signed) clamps X to 0 and negates VelX; X >= 1000h
+;   (unsigned) negates VelX. Y += VelY sar 4 (old VelY); VelY + 9 is stored while it stays
+;   below 100h (signed). Cell = (X>>4, Y>>4) low bytes. Moving down (VelY sar 4 > 0) onto a
+;   GroundTypeTable class != 0: VelY = (-VelY) sar 1 and VelX moves 8 toward zero, becoming 0
+;   when its high byte changes (quirk: also when |VelX| crosses a multiple of 100h). Otherwise
+;   a SideTileClassTable class != 0 in the cell above negates VelX and steps X by it.
+;   Frames 46h..49h cycle on even SpritePassCounter while VelX != 0 (the wrap to 46h drops the
+;   high flag bits).
 UpdateBurstParticles:
     mov si, 50A8h
     mov bp, 20h
@@ -3914,7 +3982,7 @@ loc_61CC:
     sar ax, cl
     add word ptr [si], ax
 loc_61E3:
-    test byte ptr SnowFrameTick, 1
+    test byte ptr SpritePassCounter, 1
     jne loc_6206
     cmp word ptr [si+6], 0
     je loc_6206
@@ -3936,14 +4004,14 @@ loc_6206:
 loc_620F:
     ret
 
-; Updates the four projectile slots at 4F2Eh (stride 12h).
-; In: none (ES unused). Out: slot positions, frame words, kind handler effects.
-; Notes: a slot whose frame word is -1 is skipped. Bit 5 of its flags byte (+5) clear frees the
-;   slot (frame = FFFFh). Otherwise X += VelX sar 4 and Y += VelY sar 4, the frame script
-;   advances (a negative word is a relative jump, then the next key is read) and
-;   ProjectileKindHandlers[2*kind] runs. kind = (flags >> 1) & 3 from the weapon record, so the
-;   shipped records only use kinds 0 and 1. ProjectileKindHandlers entries 2 and 3 are data words
-;   (0022h, 003Ah), not handlers.
+; Updates the four projectile slots at 4F2Eh (render slots 2..5, stride 12h).
+; In: none (ES unused). Out: slot positions, frame words, VelY (kind handler).
+; Notes: a slot whose frame word is FFFFh is skipped. Bit 5 of +5 (2000h, set by DrawSpriteObjects
+;   when the sprite was drawn) clear frees the slot: a projectile lives until it leaves the
+;   screen or hits (UpdateFollowerSlots, CheckBossHits). Otherwise X += VelX sar 4, Y += VelY sar
+;   4, the frame script advances (negative word = relative jump), mirror = sign of VelX, and
+;   ProjectileKindHandlers[kind] runs. No terrain collision. kind = (WeaponFlags >> 1) & 3: the
+;   shipped weapons use 0 and 1; entries 2 and 3 are data words (0022h, 003Ah), not handlers.
 UpdatePlayerProjectiles:
     mov si, 4F2Eh
     mov cx, 4
@@ -4022,29 +4090,35 @@ loc_6291:
     clc
     ret
 
-; The pause key. byte 280Dh is KeyDownTable[19h] (P; written by KeyboardIsr). Returns at once
-; when P is up. Otherwise waits for its release, the next press and that release.
-; In: none. Out: none. Notes: the waits end only through the keyboard interrupt.
-WaitFrameSyncFlag:
-    cmp byte ptr ds:byte_280D, 0
+; The pause (P, KeyDownP = KeyDownTable[19h]). Called by UpdatePlayer once per gameplay frame,
+; after TryShowCredits and before PollInputState. Returns at once when P is up. Otherwise waits
+; for its release, the next press and that release (busy loops, no timeout): one press pauses,
+; the next press resumes, on its release.
+; During the pause only interrupts run: the timer tick counts, music and sound (SB IRQ), the
+; keyboard (F3 toggles sound, ESC quits). The screen is not redrawn. The frame resumes where it
+; stopped (the routines before UpdatePlayer have run); WaitSoundTicks then finds more than 3 ticks
+; elapsed (a late frame; no catch-up). In demo playback the P bytes set LastScanCode, so the
+; following PollInputState ends the demo.
+WaitWhilePaused:
+    cmp byte ptr ds:KeyDownP, 0
     je loc_62B0
 loc_629B:
-    cmp byte ptr ds:byte_280D, 0
+    cmp byte ptr ds:KeyDownP, 0
     jne loc_629B
 loc_62A2:
-    cmp byte ptr ds:byte_280D, 0
+    cmp byte ptr ds:KeyDownP, 0
     je loc_62A2
 loc_62A9:
-    cmp byte ptr ds:byte_280D, 0
+    cmp byte ptr ds:KeyDownP, 0
     jne loc_62A9
 loc_62B0:
     ret
 
-; PlayerVelX += (facing * 16) sar MotionShift when HorizontalInputHeld != 0. Then clamps to
-; +/-BP (signed compares).
-; In: BP = positive limit. Out: PlayerVelX.
-; Notes: the step is 16 >> MotionShift in 12.4 units (1, 1/2, 1/4, 1/8 px per frame per frame).
-;   sar of a negative step rounds toward minus infinity.
+; PlayerVelX += (PlayerFacing * 16) sar MotionShift when HorizontalInputHeld != 0, then clamps to
+; +/-BP (signed compares; the clamp also applies without input).
+; In: BP = positive limit (1/16 px per frame). Out: PlayerVelX. Preserves AX (callers use it).
+; Notes: the step is 16, 8, 4 or 2 (1, 1/2, 1/4, 1/8 px per frame per frame) for MotionShift
+;   0..3; PlayerFacing 0 (after a reset) gives no step. sar of a negative step floors.
 ApplyPlayerAcceleration:
     push ax
     push cx
@@ -4095,10 +4169,9 @@ loc_6307:
     pop ax
     ret
 
-; PlayerVelY = min(PlayerVelY + g, BP), signed. g = 10h, or 4 when PlayerAirFlags == 1, and
-; the cap BP is divided by 8 in that case.
-; In: BP = cap. Out: PlayerVelY.
-; Notes: if PlayerVelY is already above the cap it is reduced to the cap.
+; PlayerVelY = min(PlayerVelY + g, BP), signed. g = 10h; when PlayerAirFlags == 1 exactly (alt-mode
+; glide) g = 4 and the cap is BP sar 3 (0C0h -> 18h). A dive (PlayerAirFlags 3) uses gravity 10h.
+; In: BP = cap. Out: PlayerVelY. Notes: a PlayerVelY above the cap is reduced to the cap.
 ApplyPlayerGravity:
     push ax
     push cx
@@ -4178,9 +4251,10 @@ loc_6386:
     mov bx, word ptr PlayerAnimPtr
     ret
 
-; Steps the animation script at BX. A negative word is a relative jump. Otherwise the frame word
-; goes to PlayerFrameWord (bit 7 of its high byte = facing) and FrameFlagsRaw keeps the whole
-; high byte (bit 6 = attack-frame flag). PlayerAnimPtr advances by one word.
+; Steps the animation script at BX. A negative word is a relative byte jump (one jump; the
+; target word is used as a frame even if negative). FrameFlagsRaw keeps the whole high byte
+; (bit 6 = attack-frame flag); PlayerFrameWord = (word & 1FFFh) | facing (PlayerFacing bit 7
+; as bit 15), which clears the player's drawn and flash bits. PlayerAnimPtr = next word.
 ; In: BX = script pointer. Out: PlayerFrameWord, FrameFlagsRaw, PlayerAnimPtr.
 AdvancePlayerAnim:
     push ax
@@ -4357,10 +4431,11 @@ FinishPlayerLanding:
     mov ax, word ptr PlayerY
     mov word ptr LastLandY, ax
     ret
-; Writes a wall-impact record (X<<3, Y<<3, three zero bytes) into the first free of 20 8-byte
-; slots at 6EA9h. A slot is free when its first word is 55AAh.
-; In: PlayerX, PlayerY. Out: one slot, or nothing when all 20 are in use.
-RecordWallImpact:
+; Spawns a firefly at the player: the first free of the 20 firefly records at 6EA9h (8 bytes,
+; free when the first word is 55AAh) gets X = PlayerX << 3, Y = PlayerY << 3 (1/8 px units of
+; UpdateFireflies) and zero bytes at +4, +5, +7. Nothing when all 20 are in use.
+; In: PlayerX, PlayerY. Out: one firefly record.
+SpawnFireflyAtPlayer:
     mov si, 6EA9h
 loc_64FD:
     cmp word ptr [si], 55AAh
@@ -4383,13 +4458,14 @@ loc_6522:
 loc_652B:
     ret
 
-; Side class 0. Calls RecordWallImpact when TileFlagsTable flag 10h is set for the tile at ES:DI.
-; In: ES:DI = side tile. Out: optional wall record.
+; Side class 0 (no wall). When the side tile at ES:DI has TileFlagsTable flag 10h (a firefly
+; bush), SpawnFireflyAtPlayer releases a firefly; one per frame while the player touches it.
+; In: ES:DI = side tile. Out: optional firefly record.
 SideTileWallImpactHandler:
     mov bl, byte ptr es:[di]
     xor bh, bh
     test byte ptr [bx-7FA2h], 10h
-    jne RecordWallImpact
+    jne SpawnFireflyAtPlayer
     ret
 
 ; Side class 1. Calls BlockPlayerHorizontal (wall block).
@@ -4469,14 +4545,15 @@ loc_65A5:
     ret
 
 ; Respawn request: called from the out-of-range path, the side class 2, the ceiling class 2, the
-; ground class 6, and by RespawnRequestFlag in UpdatePlayer. Calls TriggerPlayerRespawnCore.
+; ground class 6, and by KeyDownF1 in UpdatePlayer. Calls TriggerPlayerRespawnCore.
 ; In: none. Out: Lives, RespawnState, EndSignal.
 TriggerPlayerRespawn:
     call TriggerPlayerRespawnCore
     ret
 
-; Does nothing while RespawnState != 0. Otherwise, with Lives == 0 sets EndSignal =
-; 1. With lives left, Lives is decremented, byte 27D6h is cleared and RespawnState = 2.
+; Death. Does nothing while RespawnState != 0 (one death per restart). Lives == 0: EndSignal = 1
+; (game over through LifeLostPath). Otherwise Lives - 1, Energy = 0, RespawnState = 2;
+; UpdatePlayer's tail makes it 1 and UpdateLevelState then runs RespawnPath.
 TriggerPlayerRespawnCore:
     cmp byte ptr ds:RespawnState, 0
     jne loc_65CF
@@ -4491,18 +4568,20 @@ loc_65D0:
     mov byte ptr EndSignal, 1
     ret
 
-; Adds one to Lives unless it is already 63h (99). The self-modifying tail is reached only
-; when the count is already above 63h on entry. It writes 0CFh (IRET) to cs:26FAh, the first byte
-; of DrawSpriteObjects. From this routine's own increments the count never exceeds 63h.
+; Adds one to Lives unless it is already 63h (99). Callers: the life item and the 25000-point
+; extra life (UpdateHud). Anti-tamper trap: when Lives is already above 63h on entry (impossible
+; through this routine and the death decrement alone) it first writes 0CFh (IRET) to cs:26FAh,
+; the first byte of DrawSpriteObjects, so the next frame's sprite draw returns through IRET
+; into garbage.
 IncrementPlayerLives:
     push si
     mov si, 2172h
-    cmp byte ptr [si+byte_0666], 63h
+    cmp byte ptr [si+Lives-2172h], 63h
     je loc_65ED
     jb loc_65E9
     mov byte ptr cs:[26FAh], 0CFh
 loc_65E9:
-    inc byte ptr [si+byte_0666]
+    inc byte ptr [si+Lives-2172h]
 loc_65ED:
     pop si
     ret
@@ -4563,7 +4642,8 @@ GroundTileLand:
     call LandPlayerOnGround
     ret
 
-; Ground class 5. Clears MotionShift. Airborne when LandingBlockTimer != 0, else lands.
+; Ground type 5 (drop-through floor). Clears MotionShift. Airborne while LandingBlockTimer != 0
+; (Down held within the last 4 frames: crouch, crawl, alt-mode standing), else lands.
 GroundTileReleaseLand:
     mov byte ptr MotionShift, 0
     cmp byte ptr ds:LandingBlockTimer, 0
@@ -4572,20 +4652,22 @@ GroundTileReleaseLand:
 loc_6654:
     jmp near ptr SetPlayerAirborne
 
-; Ground class 2: lands (LandPlayerOnGround), then MotionShift = 1.
-GroundTileLandSlope1:
+; Ground type 2: lands (LandPlayerOnGround), then MotionShift = 1: slippery ground (acceleration
+; 8, friction 6). Not a slope: surface height comes from TileSolidProps in LandPlayerOnGround.
+GroundTileLandTraction1:
     call LandPlayerOnGround
     mov byte ptr MotionShift, 1
     ret
 
-; Ground class 3: lands, then MotionShift = 2.
-GroundTileLandSlope2:
+; Ground type 3: lands, then MotionShift = 2 (acceleration 4, friction 3; slippery).
+GroundTileLandTraction2:
     call LandPlayerOnGround
     mov byte ptr MotionShift, 2
     ret
 
-; Ground class 4: lands, then MotionShift = 3. Also reached as side class 4.
-GroundTileLandSlope3:
+; Ground type 4: lands, then MotionShift = 3 (acceleration 2, friction 1; very slippery). Also
+; reached as side class 4 through the SideTileHandlers alias (not in the shipped data).
+GroundTileLandTraction3:
     call LandPlayerOnGround
     mov byte ptr MotionShift, 3
     ret
@@ -4594,9 +4676,14 @@ GroundTileLandSlope3:
 CeilingTileNone:
     ret
 
-; Ceiling class 1. With PlayerVelY != 0: PlayerVelY = 0 and PlayerY = (PlayerY and FFF0h) + 10h.
-; Quirk: the +10h puts the feet one row below the ceiling row. With PlayerVelY == 0 a push-out
-;   branch reads the position record pointer word_6BB1 (not traced in this region).
+; Head class 1. With PlayerVelY != 0: PlayerVelY = 0 and PlayerY = (PlayerY and FFF0h) + 10h
+; (pushed down: feet one row below the head cell's row).
+; With PlayerVelY == 0 and a frame other than 0Ah/15h: push branch on the record at CeilingPushPtr
+; (X at +0, Y at +2): when its cell has side class bit 0, its X moves 16 toward the side whose
+; left neighbour is free. Quirk: CeilingPushPtr is never written (0), so this reads and moves the
+; word at ds:0000 (the 'KEYB.SQZ' text), and it leaves DX = +-10h (DH 00h/FFh) for the scan in
+; UpdatePlayerCollision. With the shipped maps that cell (2554h) is never solid where class-1
+; head tiles exist, so the branch only reads.
 CeilingTileHeadBump:
     cmp word ptr ds:PlayerVelY, 0
     je loc_668B
@@ -4612,7 +4699,7 @@ loc_668B:
     je loc_66D2
     push bx
     push di
-    mov di, word ptr ds:word_6BB1
+    mov di, word ptr ds:CeilingPushPtr
     mov cl, 4
     mov ax, word ptr [di+2]
     sar ax, cl
@@ -4634,7 +4721,7 @@ loc_668B:
     jne loc_66CA
     neg dx
 loc_66CA:
-    mov di, word ptr ds:word_6BB1
+    mov di, word ptr ds:CeilingPushPtr
     add word ptr [di], dx
 loc_66D0:
     pop di
@@ -4644,7 +4731,7 @@ loc_66D2:
 
 ; Dead code (no caller in the source tree). Tests two records for overlap (|dx| < 40h,
 ; |dy| < 46h) and uses the tables at 7191h and 752Ah. Kept as unused; meaning not confirmed.
-unused_66D3:
+TestHitboxOverlapInset:
     push ax
     push bx
     push dx
@@ -4717,7 +4804,7 @@ loc_675B:
     ret
 
 ; Dead code (no caller). Returns X + 0Ch, or X - 0Ah when bit 7 of byte +5 is set.
-unused_6760:
+GetFacingFrontX:
     mov ax, word ptr [si]
     mov dx, 0Ch
     test byte ptr [si+5], 80h
@@ -4726,16 +4813,21 @@ unused_6760:
 loc_676E:
     add ax, dx
     ret
+; Code-segment flag: 1 while UpdateCameraFixedStep runs (level entry), else 0. When set,
+; UpdateVerticalCamera scrolls 16 px per call and skips the LevelFlags bit 2 forced scroll.
 CameraFixedStep label byte
-; Code-segment flag byte, set and cleared in MODULE3 source lines 2304..2432 (another region).
-; Meaning not proven in this region.
 ; DATA: flag byte
     db 00h
 
-; One fade step of the 16-colour DAC palette (48 bytes). Each component moves toward its target
-; by the step counter PaletteFadeStep. FadeInActive swaps source and target. Both flags clear
-; when every component has reached its target.
-; In: FadeOutActive, FadeInActive. Out: DAC palette, PaletteFadeStep.
+; One step of the dark-zone palette fade (DAC entries 0..15, 48 components), run after
+; PresentFrame and in the iris loop. Active while FadeOutActive or FadeInActive.
+; PaletteFadeStep += 1; each component goes from the level palette (LevelPaletteTable) toward
+; the dark palette at ds:ACB7 (fade in: the reverse) by PaletteFadeStep from its start value,
+; clamped at the target. When no component moved, both flags clear.
+; In: FadeOutActive, FadeInActive, PaletteFadeStep, CurrentLevel. Out: DAC, step, flags.
+; Notes: no routine outside the fade reads the flags or the step (no state waits on it).
+;   Requests: contacts loc_876C (out) / loc_8790 (in) with LightsOffFlag, LevelTransitionStart (in),
+;   intro setup (in); each sets PaletteFadeStep = 0.
 StepPaletteFade:
     mov al, byte ptr FadeOutActive
     or al, byte ptr FadeInActive
@@ -4784,11 +4876,14 @@ loc_67C1:
 loc_67D6:
     ret
 
-; Placeholder kept. When byte 6CA7h == 1Fh, places an effect at the player (word_A336,
-; word_A338, word_A33A) via sub_8D1B and sets byte 6BFFh = 1 and byte 6C00h = 2Ch. Otherwise
-; clears bits 3..5 of byte 6CA8h when they are all set and sets word_6BE2 = 294h. The meaning
-; of byte 6CA7h is not established in this region.
-sub_67D7:
+; Collection rewards, once per frame after PresentFrame (MainFrameLoop, only when the level goes
+; on). BonusLetterMask == 1Fh (all five BONUS letters): a reward object (SpawnEffectBurst, frame
+; 6Eh, count 1, no velocity) at (PlayerX, PlayerY - 70h), BonusLetterMask = 0, BonusCompleteFlag
+; = 1, BonusFlashTimer = 2Ch (HUD flash). Otherwise, when bits 3..5 of SpecialItemMask (ds:6CA8h)
+; are all set: they are cleared and EnemyTransformTimer = 294h (660 frames).
+; Order: after UpdateHud and PresentFrame, so the frame that completes the word is shown with all
+; five letters before the mask clears; the burst and the freeze act from the next frame.
+ApplyCollectionRewards:
     cmp byte ptr ds:BonusLetterMask, 1Fh
     jne loc_680D
     mov ax, word ptr PlayerX
@@ -4803,40 +4898,44 @@ sub_67D7:
     mov cx, 1
     call SpawnEffectBurst
     mov byte ptr BonusLetterMask, 0
-    mov byte ptr byte_6BFF, 1
+    mov byte ptr BonusCompleteFlag, 1
     mov byte ptr BonusFlashTimer, 2Ch
     ret
 loc_680D:
-    mov al, byte ptr byte_6CA8
+    mov al, byte ptr SpecialItemMask
     and al, 38h
     cmp al, 38h
     jne loc_6821
-    and byte ptr byte_6CA8, 0C7h
-    mov word ptr word_6BE2, 294h
+    and byte ptr SpecialItemMask, 0C7h
+    mov word ptr EnemyTransformTimer, 294h
 loc_6821:
     ret
 
-; Per-frame update of the object lists; called once per frame from the main loop (1030:0220).
-; Order: boss (UpdateBossFight while BossState != 0FFh), level 5 (UpdateLevel5Sequence when
-; CurrentLevel = 5, LevelFlags & 0FEh = 0 and Level5Phase != 3), level 9 (RunLevel9Script when
-; CurrentLevel = 9); then the 12 child slots 4FD0h..50A7h; then the entity list at 8489h.
-; Child slot (18 bytes, see RECORDS): skipped when +4 = FFFFh; Y += YVel>>4; X += XVel>>4 unless
-; XVel = FFFFh; if owner flags & 08h, UpdateObjectTerrain; script step at +0Ch (a negative word
-; is a relative jump, other words are frame commands: low 13 bits frame, bits 13..15 copied to
-; ScriptFrameFlags); frame mapped to a sprite id; then ChildHandlerTable[owner kind].
-; Entity: skipped when +2 = FFFFh, when +4 & 04h (child busy), or when kind bit 7 is set and
-; byte_B198 != 1; otherwise EntityHandlerTable[kind] with SI = entity. CF = 0 from the handler
-; means a child was spawned (LastSpawnedChild); the walker then sets the child's script pointer
-; from the table at ds:A86Fh (lookup by kind and X - 138h).
+; Per-frame update of the object lists; called once per frame from the main loop and from the
+; death-bounce loop. Order: boss (UpdateBossFight while BossState != 0FFh), level 5
+; (UpdateLevel5Sequence when CurrentLevel = 5, LevelFlags & 0FEh = 0 and Level5Phase != 3),
+; level 9 (RunLevel9Script when CurrentLevel = 9); then the 12 child slots 4FD0h.. in ascending
+; order; then the entity list at 8489h in list order.
+; Child slot (skipped when +4 = FFFFh): Y += YVel sar 4 first, then X += XVel sar 4 unless
+;   XVel = FFFFh (the "face left, do not move" value; +1 faces right and also moves 0);
+;   UpdateObjectTerrain when owner flag 08h; script step (negative words are relative byte
+;   jumps; the next word >= 0 is the frame command); ScriptFrameFlags = (command bits 13..15)
+;   OR the LOW BYTE of EnemyTransformTimer (quirk: a running transform timer makes it nonzero);
+;   frame = (command & 1FFFh) + 138h, remapped through ChildFrameRemapTable while EnemyTransformTimer
+;   != 0 (a remapped frame does not advance the script; EnemyTransformTimer = 7 sets ShakeMagnitude 9);
+;   frame word = (old & 6000h) | (XVel bit 15 = mirror) | frame; ChildHandlerTable[owner kind].
+; Entity: skipped when +2 = FFFFh (retired), +4 & 04h (child alive), or kind bit 7 set and
+;   ExpertMode != 1 (expert-only); else EntityHandlerTable[kind] with SI = entity. CF = 0 means
+;   a child was spawned (LastSpawnedChild): its script pointer is set from ChildScriptTable
+;   (section kind & 7Fh, key ENT_SPRITE - 138h). A new child moves first next frame.
 ; In: object records in ds. Out: records updated; all registers and segments preserved.
 ; Notes: the entity walk ends at the first stride byte >= 32h (unsigned compare; MODULE2
-;   RebaseEntitySpriteRefs uses ja, so a stride of exactly 32h is treated differently there).
-;   Stride 0 loops forever. The kind is shifted as 8 bits (shl bl,1): kinds 80h..FFh act as
-;   kind-80h, and kinds 13..127 index past the 13-entry tables (no range check). The same 8-bit
-;   shift applies to the owner kind of a child.
-;   The ds:A86Fh lookup has no bound: a missing entry runs past the table.
-;   Children spawned during the child walk can be updated the same frame if their slot is above
-;   the walk index; entity spawns are first updated next frame (entities run after children).
+;   RebaseEntitySpriteRefs uses ja, so a stride of exactly 32h is treated differently there;
+;   shipped lists end with FFh). Stride 0 loops forever. The kind is shifted as 8 bits
+;   (shl bl,1): kinds 80h..FFh act as kind-80h, kinds 13..127 index past the 13-entry tables.
+;   No child handler allocates a child, so every spawn happens in the entity walk.
+;   IsInCameraWindow and the cull tests see the camera and player of the previous frame
+;   (UpdatePlayer and UpdateCameraFollow run later in the frame).
 UpdateObjects:
     cmp byte ptr ds:BossState, 0FFh
     je loc_682C
@@ -4888,12 +4987,12 @@ loc_688F:
     mov ax, dx
     and dh, 1Fh
     and ah, 0E0h
-    or ah, byte ptr word_6BE2
+    or ah, byte ptr EnemyTransformTimer
     mov byte ptr ScriptFrameFlags, ah
     add dx, 138h
-    cmp word ptr ds:word_6BE2, 0
+    cmp word ptr ds:EnemyTransformTimer, 0
     je loc_68D2
-    cmp word ptr ds:word_6BE2, 7
+    cmp word ptr ds:EnemyTransformTimer, 7
     jne loc_68B6
     mov byte ptr ShakeMagnitude, 9
 loc_68B6:
@@ -4958,7 +5057,7 @@ loc_6916:
     je loc_6984
     test byte ptr [si+4], 4
     jne loc_6984
-    cmp byte ptr ds:byte_B198, 1
+    cmp byte ptr ds:ExpertMode, 1
     je loc_6934
     test byte ptr [si+1], 80h
     jne loc_6984
@@ -5017,13 +5116,19 @@ loc_6984:
 loc_698B:
     ret
 
-; Terrain response for a child whose owner has flag 08h (called from UpdateObjects).
-; In: SI = child, [SI+6] = owner entity (flags at owner+4: 40h and 80h select the climb or bounce
-;   response). Reads LevelSegment tile bytes at (Y>>4, X>>4) and the translation tables at
-;   ds:7E5Eh and ds:7F5Eh; ComputeBobOffset gives a wobble term.
-; Out: child position, velocities, state; owner fields; the child script may be stepped back
-;   (ScriptStepBack) or forward (ScriptStepForward).
-; Notes: the 7E5Eh table is also the overflow area of AllocDebrisRecord (see there).
+; Terrain response of a child whose owner has flag 08h (called from UpdateObjects after the
+; velocity step). Cells: foot = (Y>>4, X>>4), the tile above it, and the wall cell one column
+; ahead (sign of XVel; none when XVel = 0) one row up, classed by SideTileClassTable.
+; Climber (owner 40h): a wall ahead starts climbing (ScriptStepForward, owner |= 80h,
+;   YVel = -10h, X += XVel sar 2); while climbing (40h and 80h) X is held (X -= XVel sar 4)
+;   until the wall ends (ScriptStepBack, YVel = 0, owner &= 7Fh, Y -= 10h).
+; Others: a wall ahead negates XVel and moves X back by the new XVel sar 4.
+; Ground (not while climbing): GroundTypeTable class of the tile above the foot, else of the
+;   foot tile: found -> Y snapped to that cell's top + ComputeBobOffset (slope height) and
+;   YVel = 0 (owner 20h) or -YVel sar 1 when that is beyond +-20h (bounce); none -> gravity,
+;   YVel += 10h while YVel < 100h (signed).
+; In: SI = child, [SI+6] = owner. Out: child X, Y, XVel, YVel, script; owner flag 80h.
+; Notes: SideTileClassTable (7E5Eh) is also the overflow area of AllocDebrisRecord.
 UpdateObjectTerrain:
     push ax
     push bx
@@ -5134,11 +5239,11 @@ loc_6A77:
     pop ax
     ret
 
-; Returns a small signed offset from a motion class byte.
-; In: AL = class byte, SI = child (X word at +0). The class is first translated through the
-;   256-byte table at ds:8E1Dh. If the result has bits 30h clear, AX = result (sign-extended).
-;   Otherwise AX = (X & 0Fh) / 3 + (result & 0Fh), negated when result bit 10h is clear.
-; Out: AX = signed offset. BX and DX are preserved.
+; Ground surface height inside a tile for a child (the child twin of SlopeHeightOffset).
+; In: AL = tile id, SI = child (X at +0). The id is translated through TileSolidProps; a
+;   property with bits 30h clear is a fixed signed offset; otherwise AX = q + (prop & 0Fh)
+;   (bit 10h set) or (prop & 0Fh) - q, with q = (X & 0Fh) / 3 (slope).
+; Out: AX = signed offset added to the cell top (Y & 0FFF0h). BX and DX are preserved.
 ComputeBobOffset:
     push bx
     push dx
@@ -5166,14 +5271,16 @@ loc_6AA5:
     pop bx
     ret
 ; Dispatch table for child records: index = owner kind byte [owner+1] (8-bit shifted, see
-; UpdateObjects). 13 entries, code offsets only:
+; UpdateObjects). The SAME kind indexes EntityHandlerTable: entity kind k spawns its child with
+; EntityHandlerTable[k] and the child runs ChildHandlerTable[k] every frame. 13 entries:
 ;   0 UpdateGroundChild      1 CullChildOnly        2 UpdateBobChild
 ;   3 UpdateWalkerChild      4 UpdateOrbitChild     5 UpdatePounceChild
 ;   6 UpdateWanderingChild   7 UpdateLeaperChild    8 UpdateHopChild
 ;   9 UpdatePatrolChild     10 UpdateChargerChild  11 UpdateLeapChild
 ;  12 UpdateLaunchedChild
-; Notes: each handler is called with SI = child, BX = owner, and all registers pushed. The
-;   handler may write memory and the child/owner fields; SI, BX, BP, CX, DX are restored.
+; Notes: each handler is called with SI = child, BX = 2*kind (handlers reload BX = owner
+;   themselves through CullChildAt or [si+6]) and CL = 4; all registers are restored around
+;   the call. Shipped levels use kinds 0..12 only.
 ChildHandlerTable label word
     dw offset UpdateGroundChild
     dw offset CullChildOnly
@@ -5212,15 +5319,19 @@ EntityHandlerTable label word
     dw offset SpawnChildRandomY
     dw offset SpawnChildOnApproach
 
-; Level 9 bytecode interpreter (CurrentLevel = 9). Reads the script at Level9ScriptPtr, one
-; command group per frame:
-;   FFh = SpawnDriftParticle; FEh = SpawnFallingParticle; FDh = StartSoundEffect 2;
-;   00h..7Fh = end of the group: Level9ScriptPtr += 1, DrawLevel9Panel with AL = the byte;
-;   80h..FCh = signed relative jump of the cursor (the repeat counter byte_A515 is decremented
-;     unless the byte is 83h).
-; The four 4F2Eh slots are tested against a window at X = B9h, Y = 1Eh; a hit sets the script to
-; 0A534h, decrements the countdown word_A519, and at zero calls EmitLevel9Sparkles.
-; In: none. Out: script cursor, countdown, counters; DS = data segment, ES = A000h (VGA).
+; Level 9 boss (CurrentLevel 9). Level9ScriptPtr = FFFFh (set by ResetLevelState) starts it:
+; schedule 0A4F9h, Level9BossEnergy 18h, Level9RepeatsLeft 0, Level9HitCycle 3. Gauge =
+; energy sar 2. At energy 0 only panel glyph 2 is drawn. Otherwise: at RepeatsLeft 0 the next
+; schedule entry {script, count} loads (FFFFh entry: relative wrap). The first thrown weapon
+; (slots 4F2Eh.., not the melee slot) whose point lies in X 0B9h..0EAh, Y 1Eh..4Fh hits: script
+; 0A534h, energy - 1 (saturating; 0 -> EmitLevel9Sparkles), every 4th hit script 0A540h. The
+; weapon is not freed: it counts again on every frame it stays in the window.
+; Script bytes: FFh SpawnDriftParticle, FEh SpawnFallingParticle, FDh sound 2; 00h..7Fh glyph:
+; Level9ScriptPtr + 1, DrawLevel9Panel, end of frame; 80h..FCh relative jump that decrements
+; Level9RepeatsLeft (saturating).
+; Out: Level9* state, pool particles, VRAM; ES = 0A000h (left set).
+; Notes: quirks: the jump test `cmp al, 3` is never true (every jump decrements); opcode bytes
+;   advance a local cursor only, so the glyph after an opcode is shown for one extra frame.
 RunLevel9Script:
     mov ax, seg DATA
     mov ds, ax
@@ -5228,24 +5339,24 @@ RunLevel9Script:
     mov es, ax
     cmp word ptr ds:Level9ScriptPtr, -1
     jne loc_6B04
-    mov word ptr word_A4F7, 0A4F9h
-    mov word ptr word_A519, 18h
-    mov byte ptr byte_A515, 0
-    mov byte ptr byte_A516, 3
+    mov word ptr Level9ScheduleCursor, 0A4F9h
+    mov word ptr Level9BossEnergy, 18h
+    mov byte ptr Level9RepeatsLeft, 0
+    mov byte ptr Level9HitCycle, 3
 loc_6B04:
-    mov cx, word ptr word_A519
+    mov cx, word ptr Level9BossEnergy
     sar cx, 1
     sar cx, 1
     call SetGaugeSprites
-    cmp word ptr ds:word_A519, 0
+    cmp word ptr ds:Level9BossEnergy, 0
     jne loc_6B1C
     mov al, 2
     call DrawLevel9Panel
     ret
 loc_6B1C:
-    cmp byte ptr ds:byte_A515, 0
+    cmp byte ptr ds:Level9RepeatsLeft, 0
     jne loc_6B43
-    mov bx, word ptr word_A4F7
+    mov bx, word ptr Level9ScheduleCursor
     mov ax, word ptr [bx]
     cmp ax, 0FFFFh
     jne loc_6B33
@@ -5254,9 +5365,9 @@ loc_6B1C:
 loc_6B33:
     mov word ptr Level9ScriptPtr, ax
     mov ax, word ptr [bx+2]
-    mov byte ptr byte_A515, al
+    mov byte ptr Level9RepeatsLeft, al
     add bx, 4
-    mov word ptr word_A4F7, bx
+    mov word ptr Level9ScheduleCursor, bx
 loc_6B43:
     mov si, 4F2Eh
     mov cx, 4
@@ -5272,13 +5383,13 @@ loc_6B49:
     cmp ax, 32h
     jae loc_6B8C
     mov word ptr Level9ScriptPtr, 0A534h
-    sub byte ptr word_A519, 1
-    adc byte ptr word_A519, 0
+    sub byte ptr Level9BossEnergy, 1
+    adc byte ptr Level9BossEnergy, 0
     jne loc_6B79
     call EmitLevel9Sparkles
 loc_6B79:
-    inc byte ptr byte_A516
-    and byte ptr byte_A516, 3
+    inc byte ptr Level9HitCycle
+    and byte ptr Level9HitCycle, 3
     jne loc_6B91
     mov word ptr Level9ScriptPtr, 0A540h
     jmp short loc_6B91
@@ -5312,8 +5423,8 @@ loc_6BB8:
     jns loc_6BD3
     cmp al, 3
     je loc_6BCA
-    sub byte ptr byte_A515, 1
-    adc byte ptr byte_A515, 0
+    sub byte ptr Level9RepeatsLeft, 1
+    adc byte ptr Level9RepeatsLeft, 0
 loc_6BCA:
     cbw
     add bx, ax
@@ -5324,9 +5435,9 @@ loc_6BD3:
     call DrawLevel9Panel
     ret
 
-; Emits four single particles (four calls to sub_8D1B with count 1) at (B9h, 1Eh) with sprite
-; 2137h; the X velocity steps by 10h per particle and the Y velocity by 10h. Out: 50A8h particle
-; slots (if free). Note the exact velocity rule is not fully traced.
+; The level 9 finale: four pool particles, frame 2137h (the warp item, type 102h), at (0B9h,
+; 1Eh) with velocities (20h, 0FF60h), (-20h, 0FF60h), (10h, 0FF50h), (-10h, 0FF50h). Taking one
+; sets LevelEndMode 0FFh (warp to WarpLevelTable[9] = 0Eh). None when the pool is full.
 EmitLevel9Sparkles:
     mov ax, 0B9h
     mov word ptr EffectOriginX, ax
@@ -5351,10 +5462,11 @@ loc_6C09:
     loop loc_6BF0
     ret
 
-; Draws one 6-column x 7-row block of the level-9 panel: the tile indices are read from
-; LevelSegment + 14h + 6*AL, each mapped to a 32-byte tile at ds:5E80h + index*32, and copied to
-; VRAM with the latch copy mode (SetLatchCopyMode), starting at 3F58h.
-; In: AL = row (multiplied by 6 in 8 bits). Out: VRAM written; DS restored.
+; Draws boss picture AL (presentation only): 6 x 7 tiles whose indices are the level map bytes
+; at row 0..6, column 14h + 6*AL + 0..5 (8-bit mul), each copied from the tile cache
+; (A000h:5E80h + 32*index) with the latch copy mode into the tile ring at 3F58h (ring column 12,
+; row 0; 2 bytes per tile row, 28h per ring row). Writes VRAM only, never the map.
+; In: AL = glyph, ES = 0A000h, LevelSegment. Out: VRAM; DS kept.
 DrawLevel9Panel:
     mov di, 3F40h
     add di, 18h
@@ -5506,13 +5618,20 @@ loc_6D31:
     pop cx
     ret
 
-; Level 5 sequence controller: Level5Phase (0..3) and byte_A324/A325/A328..A32C timers drive five
-; L6 projectile records at 7DAFh (see L5Projectile). Their positions are mirrored into render
-; slots 55EEh..(5 slots) each frame. The phase-2 and phase-0 spawns are at PlayerX + offset and
-; PlayerY - 96h (projectile spawn); the flash bit (xor 40h on +5) of the 5648h-group parts is
-; toggled on contact (loc_7001).
-; Calls SetGaugeSprites with count 2*(2 - Level5Phase). At phase 3 the sequence is over.
-; Out: records, timers, Level5Phase. Other routines (sub_94F3, sub_8D1B) are called for effects.
+; Level 5 tree sequence (CurrentLevel 5, LevelFlags & 0FEh = 0, Level5Phase != 3; armed by
+; TryCaveTrigger). Gauge 2*(2 - Level5Phase). Five leaves (L5Projectile, mirrored in slots
+; 98..102) fall and sway; one touching the player hurts it and is freed. Part poses from the
+; tables at 0A485h (A, slots 107/106), 0A4B5h (B, 105/104, phases 0-1) and 0A4E5h (C, 103, phase
+; 0). Hit recoil, then pose steps every Level5StepTimer frames: poses 0 and 2 of part A shake
+; (ShakeMagnitude 4), push PlayerX by 2 and drop a leaf (NextWindRandom); Level5StepsLeft steps
+; then a random rest of 40h..0B8h frames. Player contact with part A (hurt below Y 7BBh, x3
+; drain), the weapon hits on the phase target (slot 103 + 2 * phase: no cooldown, one hit per
+; weapon overlap), the phase change after Level5HitsLeft hits (5, then 7, 7), the right wall at
+; PlayerX > 3D8h. Phase 3: debris and the key (frame 63h) at slot 103 - (0C8h + 40h, 20h).
+; Out: Level5* state, leaves, slots 98..107, player velocity/energy, ShakeMagnitude.
+; Notes: quirks: phase-2 hits leave Level5PartAPose 0 -> 0FFh, which reads the pose table past its
+;   end (ds:0B079h, scan-code text) and moves slots 106/107 off the map until the next step; a
+;   new leaf's first contact test uses its mirror slot's stale position and frame.
 UpdateLevel5Sequence:
     mov cx, 2
     sub cx, word ptr Level5Phase
@@ -5586,94 +5705,94 @@ loc_6DD2:
     jmp near ptr loc_6D4C
 loc_6DDE:
     mov ax, 0FFFFh
-    mov word ptr word_5670, ax
-    mov word ptr word_565E, ax
+    mov word ptr BossSlot105Frame, ax
+    mov word ptr BossSlot104Frame, ax
     cmp word ptr ds:Level5Phase, 2
     jae loc_6E12
     mov al, 0Ch
-    mul byte ptr byte_A329
+    mul byte ptr Level5PartBPose
     mov si, ax
     add si, 0A4B5h
     lodsw
-    mov word ptr word_566C, ax
+    mov word ptr BossSlot105X, ax
     lodsw
-    mov word ptr word_566E, ax
+    mov word ptr BossSlot105Y, ax
     lodsw
-    mov word ptr word_5670, ax
+    mov word ptr BossSlot105Frame, ax
     lodsw
-    mov word ptr word_565A, ax
+    mov word ptr BossSlot104X, ax
     lodsw
-    mov word ptr word_565C, ax
+    mov word ptr BossSlot104Y, ax
     lodsw
-    mov word ptr word_565E, ax
+    mov word ptr BossSlot104Frame, ax
 loc_6E12:
     mov al, 0Ch
-    mul byte ptr byte_A32A
+    mul byte ptr Level5PartAPose
     mov si, ax
     add si, 0A485h
     lodsw
-    mov word ptr word_5690, ax
+    mov word ptr BossSlot107X, ax
     lodsw
-    mov word ptr word_5692, ax
+    mov word ptr BossSlot107Y, ax
     lodsw
-    mov word ptr word_5694, ax
+    mov word ptr BossSlot107Frame, ax
     lodsw
-    mov word ptr word_567E, ax
+    mov word ptr BossSlot106X, ax
     lodsw
-    mov word ptr word_5680, ax
+    mov word ptr BossSlot106Y, ax
     lodsw
-    mov word ptr word_5682, ax
+    mov word ptr BossSlot106Frame, ax
     mov al, 6
-    mul byte ptr byte_A328
+    mul byte ptr Level5PartCFrame
     mov si, ax
     add si, 0A4E5h
     lodsw
-    mov word ptr word_5648, ax
+    mov word ptr BossSlot103X, ax
     lodsw
-    mov word ptr word_564A, ax
+    mov word ptr BossSlot103Y, ax
     lodsw
     cmp word ptr ds:Level5Phase, 0
     je loc_6E55
     mov ax, 0FFFFh
 loc_6E55:
-    mov word ptr word_564C, ax
-    test byte ptr SnowFrameTick, 3
+    mov word ptr BossSlot103Frame, ax
+    test byte ptr SpritePassCounter, 3
     jne loc_6E6D
-    mov al, byte ptr byte_A328
+    mov al, byte ptr Level5PartCFrame
     inc al
     cmp al, 2
     jbe loc_6E6A
     xor al, al
 loc_6E6A:
-    mov byte ptr byte_A328, al
+    mov byte ptr Level5PartCFrame, al
 loc_6E6D:
-    cmp byte ptr ds:byte_A324, 1
+    cmp byte ptr ds:Level5HitRecoil, 1
     jb loc_6E8B
     jne loc_6E84
-    mov byte ptr byte_A329, 2
-    dec byte ptr byte_A32A
-    add byte ptr byte_A32B, 5
+    mov byte ptr Level5PartBPose, 2
+    dec byte ptr Level5PartAPose
+    add byte ptr Level5StepTimer, 5
 loc_6E84:
-    dec byte ptr byte_A324
+    dec byte ptr Level5HitRecoil
 loc_6E88:
     jmp near ptr loc_6F8F
 loc_6E8B:
-    cmp byte ptr ds:byte_A32B, 0
+    cmp byte ptr ds:Level5StepTimer, 0
     jne loc_6E88
-    mov al, byte ptr byte_A329
+    mov al, byte ptr Level5PartBPose
     inc al
     cmp al, 2
     jbe loc_6E9D
     xor al, al
 loc_6E9D:
-    mov byte ptr byte_A329, al
-    mov al, byte ptr byte_A32A
+    mov byte ptr Level5PartBPose, al
+    mov al, byte ptr Level5PartAPose
     inc al
     cmp al, 2
     jbe loc_6EAB
     xor al, al
 loc_6EAB:
-    mov byte ptr byte_A32A, al
+    mov byte ptr Level5PartAPose, al
     mov ah, 1
     cmp al, 1
     je loc_6F0F
@@ -5716,23 +5835,23 @@ loc_6EEF:
 loc_6F0E:
     pop ax
 loc_6F0F:
-    mov byte ptr byte_A32B, ah
-    dec byte ptr byte_A32C
+    mov byte ptr Level5StepTimer, ah
+    dec byte ptr Level5StepsLeft
     jne loc_6F3C
     call NextWindRandom
     and al, 0Fh
     shl al, 1
     shl al, 1
     shl al, 1
-    mov byte ptr byte_A32C, al
+    mov byte ptr Level5StepsLeft, al
     call NextWindRandom
     and al, 0Fh
     shl al, 1
     shl al, 1
     shl al, 1
     add al, 40h
-    mov byte ptr byte_A32B, al
-    mov byte ptr byte_A329, 0
+    mov byte ptr Level5StepTimer, al
+    mov byte ptr Level5PartBPose, 0
 loc_6F3C:
     cmp byte ptr ds:RespawnState, 0
     je loc_6F46
@@ -5772,7 +5891,7 @@ loc_6F99:
     cmp byte ptr ds:LandingFlag, 0
     je loc_6FBB
     mov ax, 0FFC0h
-    cmp byte ptr ds:byte_27EA, 0
+    cmp byte ptr ds:InputUp, 0
     je loc_6FB8
     mov ax, 0FF80h
 loc_6FB8:
@@ -5810,22 +5929,22 @@ loc_7001:
     xor byte ptr [si-0Dh], 40h
 loc_7010:
     mov word ptr [di+4], 0FFFFh
-    mov byte ptr byte_A324, 6
+    mov byte ptr Level5HitRecoil, 6
     cmp word ptr ds:Level5Phase, 2
     jae loc_702B
-    mov byte ptr byte_A329, 3
-    mov byte ptr byte_A32A, 3
+    mov byte ptr Level5PartBPose, 3
+    mov byte ptr Level5PartAPose, 3
 loc_702B:
-    dec byte ptr byte_A325
+    dec byte ptr Level5HitsLeft
     jne loc_70A5
-    mov byte ptr byte_A325, 7
+    mov byte ptr Level5HitsLeft, 7
     inc word ptr Level5Phase
     cmp word ptr ds:Level5Phase, 3
     jne loc_70A5
-    mov ax, word ptr word_5648
+    mov ax, word ptr BossSlot103X
     sub ax, 0C8h
     mov word ptr EffectOriginX, ax
-    mov ax, word ptr word_564A
+    mov ax, word ptr BossSlot103Y
     mov word ptr EffectOriginY, ax
     call SpawnFourDebrisParticles
     add word ptr EffectOriginX, 20h
@@ -5864,25 +5983,33 @@ loc_70A5:
     call DrainPlayerEnergy
 loc_70CB:
     mov ax, 1
-    sub byte ptr byte_A32B, al
-    adc byte ptr byte_A32B, ah
+    sub byte ptr Level5StepTimer, al
+    adc byte ptr Level5StepTimer, ah
     ret
 
-; Boss AI: state machine over BossState (0FFh = inactive; 6 = defeated, set in CheckBossHits;
-; 0..7 active). BossX/BossY move with BossVelX/BossVelY (1/16 px per frame) and are clamped against
-; the level tiles (LevelSegment, table 7F5Eh). BossEnergy is the boss energy; the gauge is
-; SetGaugeSprites(BossEnergy >> 3, capped at 8). Animation: BossAnimPtr (0A4xxh table) and
-; BossStateTimer control the frame ops (entries of 14h bytes at 0A571h + op*14h).
-; Out: BossState, BossX/Y, velocities, the boss part records 5648h..5690h, BossAnimPtr.
-; Notes: evidence for the name is the energy gauge (count = BossEnergy >> 3, the same shift as
-;   the spawn count in pre2_port 3.7) and the energy loss in CheckBossHits. States 1..5 are not
-;   individually named.
+; Sprite boss of levels 2 and 8 (called while BossState != 0FFh). Per frame: gauge
+; (SetGaugeSprites(BossEnergy shr 3), 0 unless slot 103 is live and was drawn and state != 6);
+; X += VelX sar 4 only when the new X is >= 0 and in BossMinX..BossMaxX (signed); Y += VelY sar 4;
+; with VelY >= 0 a ground tile (GroundTypeTable at row BossY sar 4, col BossX sar 4) snaps Y to
+; the tile top, sets ShakeMagnitude = 7 if VelY was nonzero, and zeroes both velocities, else
+; gravity +10h up to 0E0h. BossMirrored, BossDistX. Outside 190h px (X) / 0FAh px (Y) of the
+; player nothing else runs. Else the state machine (0 dormant, 1 watch, 2 leap and aimed jump,
+; 3 attack, 4 pound, 5 hit stagger, 6 defeated, 7 retreat; docs/specification/bosses.md 2.4),
+; the animation op (BossAnimPtr scripts at 0A427h, ops of 14h bytes at 0A571h) placed by
+; PlaceBossParts into slots 103..107, then CheckBossHits.
+; In: boss state, PlayerX/Y, AttackAnimLock, SpritePassCounter, BossLevelFactor, map.
+; Out: boss state, slots 103..107, gauge slots, ShakeMagnitude; on the defeat (state 6 with
+;   VelY >= 0): BossState = 0FFh, slots cleared, 16 debris pickups and the key (frame 63h) at
+;   slot 103 (part P4) - (40h, 20h); returns before the animation op.
+; Notes: quirks: ES is left = LevelSegment (tile probe); state 1 with energy < 3Ch and state 7
+;   leave BossStateTimer running into state 2; distance compares are unsigned; the 8-bit
+;   div of the aimed jump cannot fault (|dx| <= 0F0h).
 UpdateBossFight:
     mov cx, word ptr BossEnergy
     shr cx, 1
     shr cx, 1
     shr cx, 1
-    mov di, word ptr ds:word_564C
+    mov di, word ptr ds:BossSlot103Frame
     cmp di, -1
     je loc_70F7
     cmp byte ptr ds:BossState, 6
@@ -5898,9 +6025,9 @@ loc_70F9:
     sar ax, cl
     add ax, word ptr BossX
     js loc_7118
-    cmp word ptr word_91F7, ax
+    cmp word ptr BossMinX, ax
     jg loc_7118
-    cmp word ptr word_91F9, ax
+    cmp word ptr BossMaxX, ax
     jl loc_7118
     mov word ptr BossX, ax
 loc_7118:
@@ -5940,7 +6067,7 @@ loc_7172:
     jae loc_717E
     inc dx
 loc_717E:
-    mov byte ptr byte_A3FA, dl
+    mov byte ptr BossMirrored, dl
     mov ax, word ptr PlayerX
     sub ax, word ptr BossX
     jns loc_718D
@@ -5997,7 +6124,7 @@ loc_7203:
 loc_7221:
     cmp byte ptr ds:AttackAnimLock, 0
     je loc_7235
-    test byte ptr SnowFrameTick, 7
+    test byte ptr SpritePassCounter, 7
     jne loc_7235
     call IncrementBossCounter
     jmp near ptr loc_7534
@@ -6068,7 +6195,7 @@ loc_72F5:
     jmp near ptr loc_7534
 loc_72FF:
     jne loc_7349
-    mov al, byte ptr byte_91FB
+    mov al, byte ptr BossLevelFactor
     mov ah, 50h
     mul ah
     mov bx, ax
@@ -6215,14 +6342,14 @@ loc_747A:
 loc_7491:
     mov byte ptr BossState, 0FFh
     mov ax, 0FFFFh
-    mov word ptr word_564C, ax
-    mov word ptr word_565E, ax
-    mov word ptr word_5670, ax
-    mov word ptr word_5682, ax
-    mov word ptr word_5694, ax
-    mov ax, word ptr word_5648
+    mov word ptr BossSlot103Frame, ax
+    mov word ptr BossSlot104Frame, ax
+    mov word ptr BossSlot105Frame, ax
+    mov word ptr BossSlot106Frame, ax
+    mov word ptr BossSlot107Frame, ax
+    mov ax, word ptr BossSlot103X
     mov word ptr EffectOriginX, ax
-    mov ax, word ptr word_564A
+    mov ax, word ptr BossSlot103Y
     mov word ptr EffectOriginY, ax
     call SpawnFourDebrisParticles
     add word ptr EffectOriginX, 20h
@@ -6266,31 +6393,31 @@ loc_752E:
     jmp short loc_7534
 loc_7534:
     mov ax, word ptr BossAnimPtr
-    cmp word ptr word_6C0A, ax
+    cmp word ptr BossAnimLatch, ax
     je loc_7543
-    mov word ptr word_6C0A, ax
-    mov word ptr word_A3FF, ax
+    mov word ptr BossAnimLatch, ax
+    mov word ptr BossAnimCursor, ax
 loc_7543:
-    mov bx, word ptr word_A3FF
+    mov bx, word ptr BossAnimCursor
     mov al, byte ptr [bx]
     or al, al
     jns loc_7554
     cbw
-    add word ptr word_A3FF, ax
+    add word ptr BossAnimCursor, ax
     jmp short loc_7543
 loc_7554:
-    mov byte ptr byte_A3F9, al
+    mov byte ptr BossOpByte, al
     and al, 0BFh
-    inc word ptr word_A3FF
+    inc word ptr BossAnimCursor
     mov ah, 14h
     mul ah
     mov si, ax
     add si, 0A571h
     mov ax, word ptr BossX
-    mov word ptr word_A403, ax
+    mov word ptr BossPart0X, ax
     mov ax, word ptr BossY
-    mov word ptr word_A405, ax
-    call sub_93B2
+    mov word ptr BossPart0Y, ax
+    call PlaceBossParts
     call CheckBossHits
 loc_7579:
     ret
@@ -6301,12 +6428,12 @@ IncrementBossCounter:
     sbb byte ptr BossCounter, 0
     ret
 
-; Shows a gauge of CX sprites (0..8) in render slots 56A2h..5731h (8 slots): the first CX slots
-; get frame 135h, Y = 0AAh and X = 0Dh + 5*i; the others are set to FFFFh (empty). When CX != 0
-; the routine first calls ActivateResourceSlot with AX = 0Dh.
-; In: CX (larger values are capped at 8). Out: slots written; SI, BX, AX changed.
-; Notes: callers pass BossEnergy >> 3 (UpdateBossFight), 2*(2 - Level5Phase) (UpdateLevel5Sequence)
-;   and the level-9 countdown >> 2 (RunLevel9Script).
+; Shows a gauge of CX sprites (capped at 8, unsigned) in render slots 108..115 (56A2h..): the
+; first CX get frame 135h (drawn in screen coordinates) at (0Dh + 5*i, 0AAh), the rest FFFFh.
+; A nonzero CX first calls ActivateResourceSlot(0Dh) (MONSTER.TRK: the boss music starts with
+; the gauge). In: CX. Out: slots; SI, BX, AX changed.
+; Notes: callers pass BossEnergy shr 3, 2*(2 - Level5Phase) and Level9BossEnergy sar 2. The
+;   initial `mov ax, 8` is dead (AX = 0Dh is loaded before the first slot is written).
 SetGaugeSprites:
     mov si, 56A2h
     mov ax, 8
@@ -6338,10 +6465,11 @@ loc_75B9:
 loc_75C3:
     ret
 
-; Child kind 12: horizontal shot. State 0 sets XVel = +-(owner+0Dh << 4) toward the player and
-; moves to state 1. State 1 counts frames in owner+7 (reset to 0 while the child is drawn, bit
-; 20h of +5); at 9Ah the child goes to state 0FFh (death path loc_7CDA). No Y motion.
-; Notes: pre2_port idx 12 says falling/quake; this routine only moves in X.
+; Child kind 12: rolling/bouncing shot. State 0 sets XVel = +-(owner+0Dh << 4) toward the player
+; and moves to state 1. State 1 counts frames in owner+7 while the child is not drawn (bit 20h
+; of +5; reset to 0 while drawn); at 9Ah it takes state 0FFh (death path loc_7CDA).
+; Notes: vertical motion comes from UpdateObjectTerrain: SpawnChildOnApproach sets owner
+;   flags 8Fh (terrain 08h, no climb, 20h clear = bounces). pre2_port idx 12 says falling/quake.
 UpdateLaunchedChild:
     mov bx, word ptr [si+6]
     mov cl, 4
@@ -6424,11 +6552,14 @@ loc_765D:
 loc_7664:
     ret
 
-; Child kind 10: charger. State 0 sets owner flags |= 18h and goes to state 1 once YVel = 0; state 1
-; goes to state 2 (owner+7 = 1Eh, script step) if YVel is still 0, else back to state 0. State 2
-; sets XVel toward the player at owner+0Dh speed while owner+7 counts down; then state 3
-; (YVel = 0, owner+4 = 36h). State 3 removes the child (death path) when ScriptFrameFlags is set.
-; State 0FFh = death path.
+; Child kind 10: charger. Level 5 while shaking (not in states 3, 0FFh): owner+7 = 1 each frame.
+; State 0: owner flags |= 18h (terrain, not contactable); YVel = 0 (landed) -> state 1. State 1:
+; YVel still 0 -> state 2 (owner+7 = 1Eh, script step), else back to state 0. State 2: once a
+; frame with ScriptFrameFlags != 0 arrives while |XVel| < 10h, owner flags = 0Fh (contactable)
+; and XVel = +-owner+0Dh (unshifted) toward the player; while charging, owner+7 drops by 1 on
+; frames with SpritePassCounter & 3 = 0; at 0: state 3, YVel = 0, XVel = XVel sar 15 (0 or FFFFh),
+; owner flags 36h, script step. State 3 removes the child (death path, entity kept) at the
+; next ScriptFrameFlags. State 0FFh = death path.
 UpdateChargerChild:
     call CullChildFarFromPlayer
     mov al, byte ptr [si+0Eh]
@@ -6484,7 +6615,7 @@ loc_76C0:
 loc_76DE:
     mov word ptr [si+8], dx
 loc_76E1:
-    test byte ptr SnowFrameTick, 3
+    test byte ptr SpritePassCounter, 3
     jne loc_7702
     dec byte ptr [bx+7]
     jne loc_7702
@@ -6698,10 +6829,11 @@ loc_7890:
 loc_7897:
     ret
 
-; Child kind 7: leaper. State 0 faces the player (XVel = +-1). When the player is within owner+0Dh
-; tiles in X the child takes state 0Ah with YVel = owner+0Eh << 4 and XVel = +-(owner+0Eh << 4),
-; the sign from the child's +9 bit 50h and the player side. State 0Ah does nothing until the
-; death path or another routine changes the state.
+; Child kind 7: diving leaper. State 0 faces the player (XVel = +-1). When |dX| >> 4 <= owner+0Dh
+; it takes state 0Ah with YVel = cbw(owner+0Eh) << 4 and XVel = the same value, negated when
+; child +9 & 50h (the high byte of the XVel just set: FFh when the player is to the left), and
+; steps the script forward. State 0Ah keeps that straight line (no terrain, no gravity) until it
+; is culled (state >= 0Ah: full death path) or killed. State 0FFh = death path.
 UpdateLeaperChild:
     call CullChildFarFromPlayer
     mov cl, 4
@@ -6746,12 +6878,17 @@ loc_78E4:
 loc_78EB:
     ret
 
-; Child kind 6: wanderer. State 0 becomes state 1 when the player is within owner+0Dh tiles in X.
-; State 1 sets owner+11h/13h (fixed-point X/Y accumulators, X << 3 and Y << 3 at entry) and
-; moves toward the player when the squared distance (word_A30E, 32-bit) is below 10000 and
-; byte_6BD0 is set; otherwise it takes random steps (byte_6BC0/6BC1 from NextWindRandom and
-; StepRandomSeed). Child X/Y = accumulators >> 3.
-; Notes: pre2_port idx 6 says earthquake/screen-shake; this code has no screen-shake write.
+; Child kind 6: flying wanderer. Each frame XVel = +-1 (faces the player). State 0 becomes state 1
+; when |dX| >> 4 <= owner+0Dh: owner+10h = 18h, velocities owner+0Eh/0Fh = 0, accumulators
+; owner+11h = X << 3, owner+13h = Y << 3. State 1: threat when the squared distance (32-bit,
+; WanderDistSqLow/High) < 2710h and AttackAnimLock != 0: if |dY| >= 30h then owner+0Fh = C0h
+; (up), else owner+0Eh = 40h (68h when closer than 0E10h) pointing away from the player. Else
+; owner+10h counts down; below 0 it re-plans: owner+10h = 3 + (StepRandomSeed & 0Fh), X vel =
+; StepRandomSeed & 1Fh with the sign of WanderStepX, Y vel = min(8|WanderStepY| / |WanderStepX|,
+; 20h) (2 when WanderStepX = 0) with the sign of WanderStepY. Accumulators += cbw velocities;
+; child X/Y = accumulators sar 3 (1/8 px units). State 0FFh = death path.
+; Notes: RNG per re-plan: StepRandomSeed, NextWindRandom, NextWindRandom, StepRandomSeed.
+;   pre2_port idx 6 says earthquake/screen-shake; blues uses a fixed offset table (both wrong).
 UpdateWanderingChild:
     call CullChildFarFromPlayer
     mov cl, 4
@@ -6794,8 +6931,8 @@ loc_7937:
     neg ax
 loc_7945:
     mul ax
-    mov word ptr word_A30E, ax
-    mov word ptr word_A310, dx
+    mov word ptr WanderDistSqLow, ax
+    mov word ptr WanderDistSqHigh, dx
     xchg cx, ax
     mov ax, word ptr PlayerY
     sub ax, word ptr [si+2]
@@ -6804,16 +6941,16 @@ loc_7945:
 loc_7959:
     mov cx, ax
     mul ax
-    add word ptr word_A30E, ax
-    adc word ptr word_A310, dx
-    cmp word ptr ds:word_A310, 0
+    add word ptr WanderDistSqLow, ax
+    adc word ptr WanderDistSqHigh, dx
+    cmp word ptr ds:WanderDistSqHigh, 0
     jne loc_799F
-    cmp word ptr ds:word_A30E, 2710h
+    cmp word ptr ds:WanderDistSqLow, 2710h
     jae loc_799F
     cmp byte ptr ds:AttackAnimLock, 0
     je loc_799F
     mov al, 40h
-    cmp word ptr ds:word_A30E, 0E10h
+    cmp word ptr ds:WanderDistSqLow, 0E10h
     jae loc_7987
     mov al, 68h
 loc_7987:
@@ -6846,7 +6983,7 @@ loc_79A7:
     jge loc_79C5
     neg al
 loc_79C5:
-    mov byte ptr byte_6BC0, al
+    mov byte ptr WanderStepX, al
     call NextWindRandom
     and al, 0Fh
     mov dx, word ptr [si+2]
@@ -6855,25 +6992,25 @@ loc_79C5:
     jge loc_79DB
     neg al
 loc_79DB:
-    mov byte ptr byte_6BC1, al
+    mov byte ptr WanderStepY, al
     call StepRandomSeed
     and al, 1Fh
-    cmp byte ptr ds:byte_6BC0, 0
+    cmp byte ptr ds:WanderStepX, 0
     jge loc_79EC
     neg al
 loc_79EC:
     mov byte ptr [bx+0Eh], al
-    cmp byte ptr ds:byte_6BC0, 0
+    cmp byte ptr ds:WanderStepX, 0
     jne loc_79FA
     mov al, 2
     jmp short loc_7A16
 loc_79FA:
-    mov ch, byte ptr byte_6BC0
+    mov ch, byte ptr WanderStepX
     test ch, ch
     jns loc_7A04
     neg ch
 loc_7A04:
-    mov al, byte ptr byte_6BC1
+    mov al, byte ptr WanderStepY
     cbw
     test ax, ax
     jns loc_7A0E
@@ -6888,7 +7025,7 @@ loc_7A16:
     jb loc_7A1C
     mov al, 20h
 loc_7A1C:
-    cmp byte ptr ds:byte_6BC1, 0
+    cmp byte ptr ds:WanderStepY, 0
     jge loc_7A25
     neg al
 loc_7A25:
@@ -6927,10 +7064,11 @@ loc_7A5C:
     mov word ptr [si+8], dx
     ret
 
-; Child kind 5: pounce. State 0 faces the player; when |dX| >> 4 < owner+0Dh and |dY| >> 4 <
-; owner+0Eh it starts state 0Ah with XVel = +-(owner+0Fh << 4) (sign from child +9 bit 80h) and
-; YVel = owner+0Fh << 4. State 0Ah lands when |Y - PlayerY| <= 8: script step, state 0Bh (idle),
-; YVel = 0.
+; Child kind 5: pounce. State 0 faces the player (XVel = +-1); when |dX| >> 4 <= owner+0Dh and
+; |dY| >> 4 <= owner+0Eh it takes state 0Ah with YVel = owner+0Fh << 4 (zero-extended: always
+; down) and XVel = +-(owner+0Fh << 4), negative when child +9 bit 80h (the XVel just set points
+; left). State 0Ah: when |Y - PlayerY| <= 8, script step, state 0Bh, YVel = 0; the child then
+; keeps its XVel. State 0FFh = death path.
 UpdatePounceChild:
     call CullChildFarFromPlayer
     mov cl, 4
@@ -7052,10 +7190,10 @@ loc_7B4B:
 loc_7B52:
     ret
 
-; Orbit position: X = owner+9 + ((SineTable[a] >> 2) * r) >> 4, Y = owner+0Bh + ((byte_7090[a] >> 2)
-; * r) >> 4, with a = owner+0Fh (angle index), r = owner+0Dh (radius). The table at 7090h is the
-; cosine-like one for Y (pre2_port conflict O: the code uses SineTable for X).
-; In: SI = child, BX = owner. Out: child +0 and +2 set; AX, CH, DI changed.
+; Orbit position: X = owner+9 + ((SineTable[a] sar 2) * r) sar 4, Y = owner+0Bh +
+; ((CosineTable[a] sar 2) * r) sar 4, a = owner+0Fh (256 per turn), r = owner+0Dh: r pixels from the
+; anchor, straight down at a = 0 (CosineTable is the cosine table). Then the rope (SpawnDebrisLine
+; with angle a and length r). In: SI = child, BX = owner, CL = 4. Out: child +0 and +2.
 SetChildOrbitPosition:
     mov al, byte ptr [bx+0Fh]
     xor ah, ah
@@ -7071,7 +7209,7 @@ SetChildOrbitPosition:
     mov al, byte ptr [bx+0Fh]
     xor ah, ah
     mov di, ax
-    mov al, byte ptr [di+byte_7090]
+    mov al, byte ptr [di+CosineTable]
     sar al, 1
     sar al, 1
     imul ch
@@ -7158,9 +7296,12 @@ loc_7C25:
 loc_7C2C:
     ret
 
-; Child kind 2: vertical bob. In states 0 and 1 it first calls SpawnDebrisLine (kind 0).
-; State 0: YVel = +(owner+0Eh << 4) (down) until the Y offset from owner+0Bh reaches owner+0Dh,
-; then state 1 with YVel = -(owner+0Eh << 4) (up). States 2 and above: death path.
+; Child kind 2: vertical bob on a rope. In states 0 and 1 it first emits the rope
+; (SpawnDebrisLine, angle 0, length = low byte of Y - owner+0Bh).
+; State 0: YVel = +(cbw(owner+0Eh) << 4) (down) until the offset Y - owner+0Bh exceeds owner+0Dh
+; (signed byte compare of the offset's low byte), then state 1 with a script step. State 1:
+; YVel = -(owner+0Eh << 4) (up) until the offset is negative (word), then state 0 and
+; ScriptStepBack. Other states except 0FFh (death path) do nothing.
 UpdateBobChild:
     call CullChildFarFromPlayer
     mov cl, 4
@@ -7344,12 +7485,15 @@ loc_7D96:
 loc_7D98:
     jmp near ptr loc_7E95
 
-; Entity kind 10: when the player is inside the entity tile box (+9 X tile, +0Ah Y tile, +0Bh width,
-; +0Ch height) and the period has elapsed, spawns a child. X = PlayerX + ring offset (the index
-; word_A341 selects one of 8 words at ds:A343h; the index is updated each spawn), Y = the first
-; passable tile row found above PlayerY in the level column (LevelSegment, table 7F5Eh).
+; Entity kind 10: when the period has elapsed (timer +7 >> 2 >= +6) and the player's tile is
+; inside the entity tile box (+9 X tile, +0Ah Y tile, +0Bh width, +0Ch height; byte arithmetic),
+; spawns a child at X = PlayerX + PlayerBoxSpawnOffsets[PlayerBoxSpawnIndex] (index advanced on
+; every allocation), XVel = 0, or FFFFh (face left, no move) when the child is right of the
+; player; Y = 16 * row of the first ground cell with two free cells above, searched upward from
+; the player's row + 4 for at most 10 rows (stops below row 3; cells >= MapRows skipped).
 ; Level 5 blocks spawning while ShakeMagnitude is nonzero or Level5Phase = 3.
-; Out: CF = 0 when spawned; entity +4 = 17h, child +8 = +-direction.
+; Out: CF = 0 when spawned; entity +4 = 17h. A failed ground search leaves the slot free but
+;   LastSpawnedChild, the child X/XVel/+10h bytes and the ring index already written.
 SpawnChildOnPlayerBox:
     cmp byte ptr ds:CurrentLevel, 5
     jne loc_7DB0
@@ -7384,14 +7528,14 @@ loc_7DB0:
     jb loc_7D98
     mov byte ptr [di+10h], 0
     mov word ptr ds:LastSpawnedChild, di
-    mov bx, word ptr word_A341
+    mov bx, word ptr PlayerBoxSpawnIndex
     mov ax, word ptr PlayerX
     mov dx, ax
     add ax, word ptr [bx-5CBDh]
     inc bx
     inc bx
     and bx, 0Fh
-    mov word ptr word_A341, bx
+    mov word ptr PlayerBoxSpawnIndex, bx
     mov word ptr [di], ax
     cmp dx, ax
     mov dx, 0
@@ -7611,9 +7755,10 @@ loc_7FA6:
 loc_7FD8:
     ret
 
-; Emits three debris records (AllocDebrisRecord) for the owner in BX: X = owner +9 word,
-; Y = owner +0Bh word - 18h, kind byte = AL, phase byte stepping by DL >> 2. Preserves SI.
-; In: BX = owner entity, AL = kind, DL = spacing source. Out: three debris records (if free).
+; Emits a 3-dot rope (AllocDebrisRecord x3) for the owner in BX: anchor X = owner +9 word,
+; Y = owner +0Bh word - 18h, angle byte = AL, distances s, 2s, 3s with s = DL sar 2 (signed
+; byte shift: a length >= 80h gives negative steps). Preserves SI.
+; In: BX = owner entity, AL = angle, DL = rope length. Out: three chain-dot records (no bound).
 SpawnDebrisLine:
     sar dl, 1
     sar dl, 1
@@ -7645,10 +7790,13 @@ TickEntityTimer:
     cmp al, byte ptr [bx+6]
     ret
 
-; Returns DI = the first free record of the 20-record debris pool at 7DE6h (6 bytes each, word +0
-; = FFFFh is free). No other register changes.
-; Notes: there is no bound. When all 20 are used the search runs past 7E5Eh into the 256-byte xlat
-;   table that UpdateObjectTerrain reads; a word FFFFh there is taken and written (corruption).
+; Returns DI = the first free record of the 20-record chain-dot pool at 7DE6h (6 bytes each,
+; word +0 = FFFFh is free). No other register changes.
+; Notes: there is no bound. Dots live one frame (UpdateEffectParticles frees the 20 records
+;   after plotting), so 6 rope children (3 dots each) fit; a 7th in one frame runs past 7E5Eh
+;   into SideTileClassTable/GroundTypeTable/... until a word FFFFh at a 6-byte step: with the
+;   shipped level data that is ds:816Ah (inside TileForegroundGraphic), then 8170h, ...; those records are
+;   never freed again and corrupt the table until ResetLevelState copies the template back.
 AllocDebrisRecord:
     mov di, 7DE6h
 loc_8017:
@@ -7739,10 +7887,12 @@ CullChildFarFromPlayer:
     mov ax, word ptr [si]
     mov dx, word ptr [si+2]
 
-; Removes a child that is too far from the player, unless it is in a dying state or drawn.
-; In: SI = child, AX = X, DX = Y, BX = owner. Skipped when child state = 0FFh or child +5 & 20h.
-; Far when |X - PlayerX| > 140h or |Y - PlayerY| > 12Ch. Then state >= 0Ah goes to the full death
-; path (loc_7CFF); lower states: child +4 = FFFFh, owner flags &= ~04h, owner+7 = 0.
+; Removes a child that is too far from the player, unless it is dying or was drawn.
+; In: SI = child, AX = X, DX = Y (child or owner anchor). Skipped when child state = 0FFh or
+; child +5 & 20h (drawn on screen in the last DrawSpriteObjects pass). Far when
+; |X - PlayerX| > 140h or |Y - PlayerY| > 12Ch (unsigned after abs; PlayerX/Y of the previous
+; frame). Then state >= 0Ah takes the full death path (loc_7CFF: entity retired unless its keep
+; flag 02h); lower states only free the child, clear owner flag 04h and owner+7 (respawnable).
 CullChildAt:
     mov bx, word ptr [si+6]
     cmp byte ptr [si+0Eh], 0FFh
@@ -7789,11 +7939,13 @@ loc_80CF:
     pop si
     ret
 
-; Tests the hazard slots 4F0Ah and 4F2Eh..4F6Dh (five slots) with CheckHazardHitsBoss. A body
-; hit (CF = 1) costs BossEnergy the damage byte_7B19 (14h), unless the last damage was within 22
-; frames (word_A3FD). A damage hit sets flash bit 40h on the boss parts' +5, calls
-; IncrementBossCounter and plays SFX 8. When BossEnergy goes below zero BossState = 6.
-; Out: BossEnergy, BossState, flash flags, hazard slots.
+; Weapon hits on the boss: slot 4F0Ah (melee swing) then 4F2Eh.. (four thrown weapons) through
+; CheckHazardHitsBoss; the first body hit only. Ignored (record kept) while
+; |SpritePassCounter - BossHitTick| <= 16h. Else: BossHitTick, SFX 8, flash 40h on the five part
+; slots (visual, one frame), PlayerAltModeFlag = 0, BossCounter + 1, BossEnergy -= the latched
+; PlayerAttackPower. A negative result (sign test: exactly 0 is not a defeat) sets BossState 6
+; and VelY = 0FF80h (record kept). Otherwise damage > 14h knocks the boss away from the player
+; (VelX +-30h, VelY 0FFC0h or 0FF80h when falling, state 5); BossStateTimer = 0, record freed.
 CheckBossHits:
     mov si, 4F0Ah
     call CheckHazardHitsBoss
@@ -7807,22 +7959,22 @@ loc_80EC:
     loop loc_80EC
     ret
 loc_80F7:
-    mov ax, word ptr SnowFrameTick
+    mov ax, word ptr SpritePassCounter
     mov dx, ax
-    sub ax, word ptr word_A3FD
+    sub ax, word ptr BossHitTick
     jns loc_8104
     neg ax
 loc_8104:
     cmp ax, 16h
     jbe loc_8181
-    mov word ptr word_A3FD, dx
+    mov word ptr BossHitTick, dx
     mov dx, 8
     call StartSoundEffect
-    or byte ptr byte_564D, 40h
-    or byte ptr byte_565F, 40h
-    or byte ptr byte_5671, 40h
-    or byte ptr byte_5683, 40h
-    or byte ptr byte_5695, 40h
+    or byte ptr BossSlot103Flags, 40h
+    or byte ptr BossSlot104Flags, 40h
+    or byte ptr BossSlot105Flags, 40h
+    or byte ptr BossSlot106Flags, 40h
+    or byte ptr BossSlot107Flags, 40h
     mov byte ptr PlayerAltModeFlag, 0
     call IncrementBossCounter
     mov al, byte ptr PlayerAttackPower
@@ -7855,13 +8007,13 @@ loc_8176:
 loc_8181:
     ret
 
-; For slot SI: if empty, no hit. Otherwise tests the boss part at word_A423 first (frame 19Dh or
-; 19Ch: a hit there frees the slot with CF = 0, no damage) and then the body part at word_A425
-; (CF = 1 on overlap, sub_8D7B). Out: CF = 1 for a body hit.
+; One weapon record SI against the boss: an empty record (+4 = FFFFh) never hits. When part P3
+; (BossGuardPartSlot) shows frame 19Ch or 19Dh (mask 1FFFh) and overlaps, the record is freed
+; and CF = 0 (blocked). Otherwise CF = TestHitboxOverlap(SI, BossWeakPartSlot) (part P2).
 CheckHazardHitsBoss:
     cmp word ptr [si+4], -1
     je loc_81B2
-    mov di, word ptr ds:word_A423
+    mov di, word ptr ds:BossGuardPartSlot
     mov ax, word ptr [di+4]
     and ah, 1Fh
     cmp ax, 19Dh
@@ -7874,35 +8026,36 @@ loc_819C:
     mov word ptr [si+4], 0FFFFh
     jmp short loc_81B2
 loc_81A8:
-    mov di, word ptr ds:word_A425
+    mov di, word ptr ds:BossWeakPartSlot
     call TestHitboxOverlap
     ret
 
-unused_81B0:
+DeadStcReturn:
     stc
     ret
 loc_81B2:
     clc
     ret
 
-; Player (SI = 4F1Ch) against the boss parts. Skipped while byte_6BE4 (player dying) is nonzero.
-; Parts word_A421 and word_A423 go through ApplyBossPartContact. Part word_A425: on overlap
-; (sub_8D7B) the player bounces with PlayerVelY = FFC0h (FF80h when byte_27EA is set) and SFX 3.
+; Player against the boss parts (skipped while RespawnState != 0); uses the previous frame's
+; part slots. P4 (BossStrikePartSlot) and P3 (BossGuardPartSlot) hurt via ApplyBossPartContact;
+; a landing on P2 (BossWeakPartSlot, LandingFlag) bounces: PlayerVelY = 0FFC0h, or 0FF80h and
+; SFX 3 while InputUp is set. Called from boss states 2 (up to the leap), 3 and 4 only.
 CheckPlayerBossContact:
     cmp byte ptr ds:RespawnState, 0
     jne loc_81F2
     mov si, 4F1Ch
-    mov di, word ptr ds:word_A421
+    mov di, word ptr ds:BossStrikePartSlot
     call ApplyBossPartContact
-    mov di, word ptr ds:word_A423
+    mov di, word ptr ds:BossGuardPartSlot
     call ApplyBossPartContact
-    mov di, word ptr ds:word_A425
+    mov di, word ptr ds:BossWeakPartSlot
     call TestHitboxOverlap
     jae loc_81F2
     cmp byte ptr ds:LandingFlag, 0
     je loc_81F2
     mov ax, 0FFC0h
-    cmp byte ptr ds:byte_27EA, 0
+    cmp byte ptr ds:InputUp, 0
     je loc_81EF
     mov ax, 0FF80h
     mov dx, 3
@@ -7912,10 +8065,11 @@ loc_81EF:
 loc_81F2:
     ret
 
-; Player contact with one boss part (DI): when the part is drawn (+5 & 20h) and overlaps the
-; player (sub_8D7B), BossCounter -= (4 - byte_91FB) saturating at zero, DrainPlayerEnergy, SFX 1,
-; knockback: PlayerVelX = +-80h (away from BossX), PlayerVelY = 0FF80h, byte_4F24 = 3,
-; byte_4F2D = 2Ch, byte_6BD0 = 0, byte_6BC7 = 0.
+; One boss part DI against the player: needs a live, drawn (+5 bit 20h) part that overlaps.
+; BossCounter -= 4 - BossLevelFactor (a result with bit 7 set becomes 0), DrainPlayerEnergy,
+; SFX 1, PlayerHurtTimer = 2Ch, AttackAnimLock = 0, PlayerVelY = 0FF80h, MotionShift = 3,
+; PlayerVelX = +80h when PlayerX >= BossX else -80h, PlayerAirFlags = 0.
+; Notes: no PlayerHurtTimer test: every overlapping frame drains again.
 ApplyBossPartContact:
     cmp word ptr [di+4], -1
     je loc_81FF
@@ -7927,7 +8081,7 @@ loc_8201:
     call TestHitboxOverlap
     jae loc_824C
     mov al, 4
-    sub al, byte ptr byte_91FB
+    sub al, byte ptr BossLevelFactor
     sub byte ptr BossCounter, al
     jns loc_8217
     mov byte ptr BossCounter, 0
@@ -7950,17 +8104,19 @@ loc_8244:
 loc_824C:
     ret
 
-; Hurt cooldown: byte_6BC9 counts down; on each wrap it is reset to 5 and energy byte_27D6 is
-; decremented; a negative energy calls sub_65B3 (player death, other region; pre2_port Q18).
-; Always emits one particle (sub_8D1B) at PlayerX, PlayerY - 30h, sprite 2046h, velocity FF80h.
-; Out: byte_6BC9, byte_27D6, particle slot.
+; Takes one energy piece: EnergyPieces - 1; when it goes below 0 it is 5 again and Energy - 1;
+; Energy below 0 calls TriggerPlayerRespawnCore (death). Always spawns one food piece
+; (SpawnEffectBurst, frame 2046h, count 1) at (PlayerX, PlayerY - 30h) with velocity X +30h
+; (EnergyPieces even) or -30h (odd) and Y -80h; the player can collect it again.
+; Callers: boss part contact (every overlapping frame), level 5 contacts (1 or 3 calls).
+; Out: EnergyPieces, Energy, one effect record.
 DrainPlayerEnergy:
     push ax
     push cx
     push dx
-    dec byte ptr byte_6BC9
+    dec byte ptr EnergyPieces
     jns loc_8264
-    mov byte ptr byte_6BC9, 5
+    mov byte ptr EnergyPieces, 5
     dec byte ptr Energy
     jns loc_8264
     call TriggerPlayerRespawnCore
@@ -7972,7 +8128,7 @@ loc_8264:
     mov word ptr EffectOriginY, ax
     mov cx, 1
     mov ax, 30h
-    test byte ptr byte_6BC9, 1
+    test byte ptr EnergyPieces, 1
     je loc_8282
     neg ax
 loc_8282:
@@ -7991,7 +8147,7 @@ loc_8292:
 ; record (PlayerX/PlayerY, slot 4F1Ch). Each contact starts
 ; a stomp, hurt, pickup or hazard reaction, sometimes through SpawnEffectBurst and
 ; SpawnDebrisElement.
-; While PlayerHurtTimer (byte_4F2D) is nonzero the slot loop is skipped and only the pool runs.
+; While PlayerHurtTimer (PlayerHurtTimer) is nonzero the slot loop is skipped and only the pool runs.
 ; In: DS = DATA. Reads PlayerX, PlayerY, PlayerVelX, PlayerVelY, CurrentLevel and the slot records.
 ; Out: none. Slot and pool records, PlayerX/PlayerY, score and sound effects may change.
 ; Notes: slot record (18 bytes): +0 X, +2 Y, +4 frame word (FFFFh = free), +5 flags (20h active,
@@ -8019,7 +8175,7 @@ loc_82A8:
     je loc_8292
     call TestHitboxOverlap
     jae loc_8292
-    cmp word ptr ds:word_6BE2, 0
+    cmp word ptr ds:EnemyTransformTimer, 0
     je loc_82D5
     call DestroyObjectWithDebris
     jmp near ptr loc_83CE
@@ -8028,7 +8184,7 @@ loc_82D5:
     jne loc_82DF
     jmp near ptr loc_838A
 loc_82DF:
-    cmp byte ptr ds:byte_4F2B, 0
+    cmp byte ptr ds:PlayerVelYHigh, 0
     jge loc_82E9
     jmp near ptr loc_838A
 loc_82E9:
@@ -8089,7 +8245,7 @@ loc_8348:
     call SpawnDebrisElement
 loc_836D:
     mov ax, 0FFC0h
-    cmp byte ptr ds:byte_27EA, 0
+    cmp byte ptr ds:InputUp, 0
     je loc_837A
     mov ax, 0FF20h
 loc_837A:
@@ -8125,6 +8281,11 @@ loc_83CE:
     dec cx
     je loc_83D7
     jmp near ptr loc_82A8
+; Pickup pass: 32 effect-pool records (50A8h) then 20 draw-list records (52E8h). Eligible: frame
+; != FFFFh, lifetime +0Ch <= 0BCh (signed), drawn last frame (+5 bit 20h), overlapping the
+; player; frames 0E5h, 12Ch, 132h, 134h, 136h never. The frame is taken (+4 = FFFFh) and
+; dispatched by type = (frame & 1FFFh) - 35h (items spec). A source is freed only by handlers
+; that write its frame through the owner link +9; otherwise the item reappears next frame.
 loc_83D7:
     mov si, 50A8h
     mov di, 4F1Ch
@@ -8298,6 +8459,8 @@ loc_853F:
     mov word ptr [bx+4], 0FFFFh
 loc_854C:
     jmp near ptr loc_860E
+; Key items 2Dh..32h: KeyItemMask (SpecialItemMask) bit type - 2Dh. 2Eh turns every dormant exit
+; source (frame 116h) into an open exit (117h). Bits 3..5 together are consumed by ApplyCollectionRewards.
 loc_854F:
     mov dx, 8
     call StartSoundEffect
@@ -8307,7 +8470,7 @@ loc_854F:
     mov cl, al
     mov al, 1
     shl al, cl
-    or byte ptr byte_6CA8, al
+    or byte ptr SpecialItemMask, al
     cmp cl, 1
     jne loc_857E
     mov si, 8F1Dh
@@ -8323,6 +8486,9 @@ loc_857E:
     pop si
     pop cx
     jmp short loc_853F
+; Big bonus 33h..40h: a record whose +0Eh (Y velocity) is 80h or more bounces (velocity negated,
+; X velocity +-20h at random, frame restored) instead of being collected; otherwise tally item.
+; Types 33h..38h would index before ItemTallyCounts; no level or code produces them.
 loc_8582:
     mov dx, 4
     call StartSoundEffect
@@ -8344,6 +8510,9 @@ loc_85A5:
 loc_85B0:
     mov dx, 8
     call StartSoundEffect
+; Tally item: ItemTallyCounts[type - 39h] + 1, ItemTotal + 1, popup 4Ah + BonusItemClass (adds
+; its points at once), LevelItemsCollected + 1 for a placed item. The source is freed only by
+; SpawnDebrisElement, i.e. only when a debris record was free (quirk: full pool = re-collect).
 loc_85B6:
     sub ax, 39h
     mov bx, ax
@@ -8355,7 +8524,7 @@ loc_85B6:
     mov bx, word ptr [si+9]
     cmp bx, -1
     je loc_85D8
-    inc word ptr word_2A7A
+    inc word ptr LevelItemsCollected
 loc_85D8:
     jmp short loc_860B
 loc_85DA:
@@ -8366,13 +8535,13 @@ loc_85DA:
     je loc_85ED
     mov word ptr [bx+4], 0FFFFh
 loc_85ED:
-    inc byte ptr byte_6BC9
-    cmp byte ptr ds:byte_6BC9, 6
+    inc byte ptr EnergyPieces
+    cmp byte ptr ds:EnergyPieces, 6
     jb loc_860E
     cmp byte ptr ds:Energy, 3
     je loc_860E
     inc byte ptr Energy
-    mov byte ptr byte_6BC9, 0
+    mov byte ptr EnergyPieces, 0
     mov ax, 0E2h
 loc_860B:
     call SpawnDebrisElement
@@ -8418,12 +8587,12 @@ loc_8679:
     mov ax, 0E4h
     jmp short loc_860B
 
-; Fires the player's burst: 6 * byte_27D6 + byte_6BC9 particles from the player position.
-; In: byte_27D6 (charge count), byte_6BC9 (phase counter). Out: nothing when the count is 0;
-;   otherwise byte_27D6 = 0, byte_6BC9 = 0 and SpawnEffectBurst has run (frame 2046h,
+; Fires the player's burst: 6 * Energy + EnergyPieces particles from the player position.
+; In: Energy (charge count), EnergyPieces (phase counter). Out: nothing when the count is 0;
+;   otherwise Energy = 0, EnergyPieces = 0 and SpawnEffectBurst has run (frame 2046h,
 ;   seeds AX = 30h, DX = FF80h).
 ; Notes: origin is (PlayerX, PlayerY - 30h). Preserves CX. Callers are in ProcessPlayerContacts
-;   (loc_8618 sets byte_27D6 = 1 around the call; loc_864F calls it directly).
+;   (loc_8618 sets Energy = 1 around the call; loc_864F calls it directly).
 SpawnPlayerBurst:
     push cx
     mov ax, word ptr PlayerX
@@ -8434,12 +8603,12 @@ SpawnPlayerBurst:
     mov al, 6
     mul byte ptr Energy
     mov cx, ax
-    add cl, byte ptr byte_6BC9
+    add cl, byte ptr EnergyPieces
     je loc_86B5
     mov ax, 30h
     mov dx, 0FF80h
     mov byte ptr Energy, 0
-    mov byte ptr byte_6BC9, 0
+    mov byte ptr EnergyPieces, 0
     mov word ptr EffectFrame, 2046h
     call SpawnEffectBurst
 loc_86B5:
@@ -8537,23 +8706,23 @@ loc_8766:
     mov ax, 0E7h
     jmp near ptr loc_860B
 loc_876C:
-    cmp byte ptr ds:byte_6C04, 1
+    cmp byte ptr ds:LightsOffFlag, 1
     je loc_878D
     mov dx, 1
     call StartSoundEffect
     mov byte ptr FadeInActive, 0
     mov byte ptr FadeOutActive, 1
     mov byte ptr PaletteFadeStep, 0
-    mov byte ptr byte_6C04, 1
+    mov byte ptr LightsOffFlag, 1
 loc_878D:
     jmp near ptr loc_853F
 loc_8790:
-    cmp byte ptr ds:byte_6C04, 0
+    cmp byte ptr ds:LightsOffFlag, 0
     je loc_87AB
     mov byte ptr FadeOutActive, 0
     mov byte ptr FadeInActive, 1
     mov byte ptr PaletteFadeStep, 0
-    mov byte ptr byte_6C04, 0
+    mov byte ptr LightsOffFlag, 0
 loc_87AB:
     jmp near ptr loc_853F
 loc_87AE:
@@ -8586,6 +8755,8 @@ loc_87E6:
     call SpawnDebrisElement
     pop si
     jmp near ptr loc_853F
+; Checkpoint (type 0E4h, frame 119h): CheckpointX/Y = PlayerX/Y; every source 118h -> 119h, then
+; this source 119h -> 118h (one used checkpoint at a time). Returns: ends the pickup pass.
 loc_87FD:
     mov ax, word ptr PlayerX
     mov word ptr CheckpointX, ax
@@ -8606,6 +8777,8 @@ loc_8819:
     dec word ptr [bx+4]
 loc_8829:
     ret
+; Open exit (type 0E2h, only with PlayerY > 20h): CurrentLevel 2 -> 0Ch, 0Dh -> 2, 6 -> 0Eh,
+; 0Fh -> 6 (each test reads the level before any write); LevelEndMode = 1; ends the pass.
 loc_882A:
     mov al, byte ptr CurrentLevel
     cmp al, 2
@@ -8627,6 +8800,7 @@ loc_884A:
 loc_8853:
     mov byte ptr LevelEndMode, 1
     ret
+; Warp (type 102h, frame 137h): LevelEndMode = 0FFh; ends the pass.
 loc_8859:
     mov byte ptr LevelEndMode, 0FFh
     ret
@@ -8643,13 +8817,13 @@ loc_8867:
     pop cx
     jmp near ptr loc_85B0
 
-; Spawns one debris element (sprite frame AX) at the source record's position in the 16-entry
-; pool at 5450h. Codes 4Ah..5Ah also add the matching ScoreLow/ScoreHigh amount (table A353).
-; In: AX = frame/code, SI = source record (slot or pool). Out: flags clobbered;
-;   LastDebrisSlot = the new entry. The score is added before the pool search, so a full pool
-;   still scores.
-; Notes: new entry gets lifetime +0Ch = 2Ch. When SI is a pool record (SI >= 50A8h) its owner
-;   record (+9) is marked dead (+4 = FFFFh). Preserves all registers except flags.
+; Spawns one score popup / pickup sprite (frame AX) at the source record's position in the
+; 16-slot pool at 5450h (lowest free first). Frames 4Ah..5Ah also add BonusPointTable[AX-4Ah]
+; to ScoreLow/ScoreHigh, before the pool search, so a full pool still scores.
+; In: AX = frame, SI = source record. Out: LastDebrisSlot = the new slot (unchanged when the
+;   pool is full: callers then patch a stale slot); flags clobbered, other registers kept.
+; Notes: lifetime +0Ch = 2Ch. A source at or above 50A8h (effect pool or draw list) has its
+;   owner record (+9, unless FFFFh) marked dead (+4 = FFFFh): the picked-up item source.
 SpawnDebrisElement:
     push di
     push cx
@@ -8697,11 +8871,11 @@ loc_88D2:
     pop di
     ret
 
-; Runs the follower slots: the slot before the player at 4F0Ah (only while byte_6BC5 is 0) and the
+; Runs the follower slots: the slot before the player at 4F0Ah (only while PlayerAltModeFlag is 0) and the
 ; four records at 4F2Eh with stride 12h. Each active one is tested for an object hit
 ; (ApplyFollowerHitToObjects) and for a cell-change record (TriggerCellChangeGroup).
-; In: DS = DATA. Out: word_4F2A = FFB0h if the 4F0Ah slot hits while word_4F2A is 0.
-; Notes: FollowerOverlapMode (byte_A312) is 1 during the scan, so TestHitboxOverlap uses the
+; In: DS = DATA. Out: PlayerVelY = FFB0h if the 4F0Ah slot hits while PlayerVelY is 0.
+; Notes: FollowerOverlapMode (FollowerOverlapMode) is 1 during the scan, so TestHitboxOverlap uses the
 ;   follower test; it is reset to 0 at exit.
 UpdateFollowerSlots:
     mov si, 4F2Eh
@@ -8737,8 +8911,8 @@ loc_891C:
 ; effect sources at 8F1Dh (7 bytes each: +0 X, +2 Y, +4 frame or FFFFh free, +6 sway byte).
 ; Sources inside the camera window (cell column offset 0..16h, row offset 0..2Bh) are copied, at
 ; most 20. Each emitted source's Y advances by a sway value kept in +6 (stepped on even
-; SnowFrameTick).
-; In: CameraCol, CameraRow, SnowFrameTick. Out: draw list written; sources updated in place.
+; SpritePassCounter).
+; In: CameraCol, CameraRow, SpritePassCounter. Out: draw list written; sources updated in place.
 ; Notes: writes a FFFFh frame word into every unused list slot up to the 20-record limit.
 ;   Each list record stores its source pointer at +9.
 BuildEffectDrawList:
@@ -8765,7 +8939,7 @@ loc_8930:
     mov ax, word ptr [si]
     mov word ptr [di], ax
     xor ax, ax
-    test byte ptr SnowFrameTick, 1
+    test byte ptr SpritePassCounter, 1
     jne loc_8974
     mov al, byte ptr [si+6]
     cbw
@@ -8798,14 +8972,12 @@ loc_8992:
 loc_899D:
     ret
 
-; Tests the follower at SI against the 80 pending cell-change records at 8C8Dh (5 bytes each,
-; +3 cell word, FFFFh = none). For each record whose cell is within one column and one row of
-; the follower, the follower is killed ([si+4] = FFFFh) and TickCellChangeTimer is called on that
-; record. When it reports due (CF = 1), every not-yet-applied record in the 3x3 neighbourhood of
-; that record is applied through ApplyCellChangeRecord.
-; In: SI = follower slot. Out: [si+4] = FFFFh when a record matched; cells may change.
-; Notes: cell word = row in the high byte and column in the low byte. Applied-flag table at 0A2A8h
-;   (80 bytes) is cleared at each cluster application.
+; Secret cells hit by the follower at SI (player projectile or attack slot): every pending record
+; of the 80 at 8C8Dh with |column - (X sar 4)| <= 1 (8-bit, wraps) and |row*16 - (Y - 16)| < 16
+; kills the follower and is ticked (TickCellChangeTimer) in table order. The first due record
+; starts a flood fill: CellChangeMarks cleared, every pending record within one row and column
+; (8-bit differences) of a revealed cell is revealed in turn (explicit stack), ignoring their
+; own counters. Out: CF = 1 after a reveal, CF = 0 otherwise (the follower may still be killed).
 TriggerCellChangeGroup:
     push cx
     mov di, 8C8Dh
@@ -8903,13 +9075,15 @@ loc_8A57:
     pop cx
     ret
 
-; Advances the cell-change record at DI and reports whether its change is due.
-; In: DI = change record: +1 replacement tile, +2 timer byte (80h = armed countdown, 40h = spark
-;   mode), +3 cell word. Out: CF = 1 when the change is due (applied, or an armed countdown has
-;   run out), CF = 0 otherwise.
-; Notes: unarmed records advance at most once per 6 SnowFrameTick steps (word_A33C). The armed
-;   path bursts sparks through SpawnEffectBurst, then applies. Entered by a shared tail:
-;   the sub-routine pushes its own registers and jumps to the pops at ApplyCellChangeRecord.
+; One hit on the cell-change record at DI; emits the hit spark first. +2 selects the mode:
+; 80h..0FFh armed: decrement, no rate limit; at 80h -> 7Fh a random bonus item (frame 6Fh..75h)
+;   appears 70h px above the cell and the cell is revealed; above that CF = 1 without revealing
+;   the record itself (its neighbours are flooded by the caller).
+; Others are rate limited: ignored (CF = 0) unless |SpritePassCounter word - LastEffectTick| >= 6.
+; 40h: rock burst (2) and debris (4, frame 136h on level 8 else 0E5h), revealed.
+; 41h..7Fh: rock burst (4), +2 - 1, CF = 0. 00h..3Fh: one random item particle (RandomDebrisFrame),
+;   +2 - 1, revealed when +2 was 0.
+; In: DI = record, DX = its cell, SI = follower. Out: CF = 1 due, CF = 0 not due.
 TickCellChangeTimer:
     push ax
     push bx
@@ -8955,7 +9129,7 @@ loc_8A90:
     pop cx
     jmp near ptr loc_8B77
 loc_8AB1:
-    mov ax, word ptr SnowFrameTick
+    mov ax, word ptr SpritePassCounter
     push ax
     sub ax, word ptr LastEffectTick
     jns loc_8ABD
@@ -9038,13 +9212,10 @@ loc_8B61:
     jb loc_8B77
     jmp short loc_8BEB
 
-; Writes the record's replacement tile into the level map at its cell and redraws it if visible.
-; In: DI = change record (see TickCellChangeTimer). Out: CF = 1 always. Its +3 cell word is set
-;   to FFFFh. word_2A76 incremented (applied-change count).
-; Notes: the level map is LevelSegment with 256-byte rows: offset = row * 256 + column. A visible
-;   cell is blitted through BlitTileToRing and sets AnimVisibleFlag and GridDirtyFlag.
-;   PrevCameraCol is set to 55AAh to force a camera refresh. loc_8B77 is also the tail that
-;   TickCellChangeTimer jumps to; that caller pushes its own registers first.
+; Reveals the record at DI: SecretCellsRevealed + 1, +3 = FFFFh, the map cell gets +1 and is
+; redrawn when inside the 20x12 view (BlitTileToRing, AnimVisibleFlag, GridDirtyFlag,
+; PrevCameraCol = 55AAh). Out: CF = 1 always. loc_8B77 is also TickCellChangeTimer's tail (that
+; caller pushes its own registers first).
 ApplyCellChangeRecord:
     push ax
     push bx
@@ -9058,7 +9229,7 @@ ApplyCellChangeRecord:
 loc_8B77:
 ; shared tail: TickCellChangeTimer jumps here after pushing its own registers; this entry
 ; applies the record and always exits with CF = 1 through loc_8BE8.
-    inc word ptr word_2A76
+    inc word ptr SecretCellsRevealed
     mov ax, 0FFFFh
     xchg word ptr [di+3], ax
     mov bl, byte ptr [di+1]
@@ -9149,11 +9320,12 @@ RandomDebrisFrame:
     add ax, 2080h
     ret
 
-; Tests the follower at SI against the 12 render slots at 4FD0h. The first active, contactable
-; object that overlaps (TestHitboxOverlap) takes damage byte_7B19, and the follower is removed.
-; In: SI = follower slot. Out: CF = 1 when an object was hit (follower [si+4] = FFFFh), else 0.
-; Notes: the object's +5 gets 40h; its +0Fh hit points drop by byte_7B19. On a borrow the
-;   object is destroyed through DestroyObjectWithDebris (sound 2); otherwise X drops by vel/4.
+; Tests the weapon record SI against the 12 child slots at 4FD0h in ascending order. The first
+; live child (state != 0FFh, owner flag 10h clear) that overlaps (TestHitboxOverlap, full-width
+; mode) takes damage PlayerAttackPower from its hit points +0Fh and flashes (+5 |= 40h); the
+; weapon record is freed. In: SI = record. Out: CF = 1 when a child was hit.
+; Notes: no borrow: knock back X -= XVel sar 2; borrow (hit points below 0): sound 2 and
+;   DestroyObjectWithDebris. One child per record per frame.
 ApplyFollowerHitToObjects:
     mov di, 4FD0h
     mov dx, 0Ch
@@ -9193,13 +9365,16 @@ loc_8C70:
     clc
     ret
 
-; Destroys a render-slot object and spawns its debris and score popups.
-; In: DI = object record, BX = its sprite-definition record ([bx+8] = debris class byte).
-; Out: object +0Eh = FFh (dead). Debris count from table ds:A3F1h indexed by
-;   (object +10h >> 3) & 7.
-; Notes: each piece calls SpawnDebrisElement with code (bx+8) + 4Ah, with the position stepped by
-;   X += 9, Y += 7; the object then either bursts (SpawnEffectBurst, count 6) or, when bit 0
-;   (01h) of the sprite flags is set, is knocked back using byte_7B19. BX is restored on exit.
+; Kills child DI: score popups, then a burst or a knockback fall.
+; In: DI = child, BX = its owner entity (+8 = popup class, +4 flags), SI = the hitting record
+;   (+5 bit 80h = mirrored: knockback goes left). Out: child +0Eh = 0FFh (dying).
+; Notes: KillPopupCounts[(child+10h >> 3) & 7] popups, frame cbw(entity+8) + 4Ah (score
+;   frames): piece i = 0..n-1 at (X + 9i, Y + 7i), lifetime 2Ch - 4(n - i) (patched through
+;   LastDebrisSlot: a stale slot when the popup pool was full). Owner flag 01h clear: burst of
+;   6 particles (frame 2046h, seeds 30h/FF80h) at the child; its handler's dying branch then
+;   frees it on its next update. Flag 01h set: SkipScriptToMarker (death script after 7D00h),
+;   owner flag 08h cleared unless flags & 0C8h = 88h, YVel = -8*min(PlayerAttackPower, 19h),
+;   XVel = YVel sar 1, negated unless SI+5 bit 80h.
 DestroyObjectWithDebris:
     mov al, byte ptr [bx+8]
     cbw
@@ -9335,7 +9510,7 @@ loc_8D75:
 ; Axis-aligned overlap test of two sprite records.
 ; In: SI, DI = records (+0 X, +2 Y, +4 frame word; the frame index selects FrameWidths,
 ;   FrameHeights and FrameHotX). Out: CF = 1 when the boxes overlap, else CF = 0.
-; Side effects: LandingFlag (byte_A330) = 1 and LandingDepth (word_A331) set when SI stands on DI
+; Side effects: LandingFlag (LandingFlag) = 1 and LandingDepth (LandingDepth) set when SI stands on DI
 ;   with FollowerOverlapMode 0 (the player test). Clobbers those two words only.
 ; Notes: rejects |dx| >= 40h or |dy| >= 46h first. FollowerOverlapMode 1 skips the landing test
 ;   and uses the full width (the player test halves it). All registers are preserved.
@@ -9441,26 +9616,36 @@ loc_8E3D:
     clc
     ret
 
-; Front-end flow: MODE select, ENTER CODE and level start. Loads and fades in the start picture,
-; then loops until a menu request or a timeout.
-; In: none. Out: CurrentLevel and ExpertFlag (byte_B198, byte_083D/083E) are set for the level.
-; Notes: picture = PageInResource slot 8 shown at 160 entries (ShowMode13PictureFadeIn).
-;   MODE request (byte_27F6, or byte_282D | byte_2810) runs RunCallbackMapScreen with
-;   UpdateModeSelectFrame; ENTER CODE (byte_27F7) runs it with UpdateCodeEntryFrame and
-;   CurrentLevel = FFh. A negative CurrentLevel afterwards restarts this routine.
-;   When word_27F0 >= 10Eh with no request the level starts: fade out, load slot 0Ch, planar
-;   picture, RunLevelIntroScene, byte_2879 = 1 and CurrentLevel/ExpertFlag from 083E/083D.
-;   Exit path: DATA 003Fh..083Dh is filled with 55AAh words, then level (083Eh) and expert
-;   (083Dh) are stored there; word_78C4 = 78C6h when CpuClass >= 3; FadeOutPaletteToBlack.
-;   Entered from the main startup (MODULE1 0160).
+; Front-end flow: menu picture, MODE / ENTER CODE screens, attract timeout, level start.
+; In: nothing. Out: CurrentLevel and ExpertFlag/ExpertMode chosen (or the demo level, DemoPlayback
+;   = 1).
+; Entry resets DemoPlayback, InputLogCursor (demo log cursor), DemoInputValue/287D. Shows slot 8 (MENU.SQZ)
+;   with a
+; 160-entry fade and zeroes SlowTickCount. The wait loop does not call PollInputState; it reads
+;   key flags:
+;   '1' (KeyDown1) or Space/Enter (KeyDownSpace | KeyDownEnter) -> MODE: CurrentLevel = 0, mode 0Dh,
+;     RunCallbackMapScreen(UpdateModeSelectFrame). '1' is tested before '2'.
+;   '2' (KeyDown2) -> ENTER CODE: CurrentLevel = 0FFh,
+;   RunCallbackMapScreen(UpdateCodeEntryFrame);
+;     a negative CurrentLevel afterwards (cancelled) restarts this routine from the top.
+;   SlowTickCount >= 10Eh (270 ticks, 14.8 s) with no request -> attract: fade out, MENU2.SQZ
+;   (slot 0Ch)
+;     planar picture, RunLevelIntroScene, fade out, DemoPlayback = 1, CurrentLevel = DATA[083Eh],
+;     ExpertMode = DATA[083Dh] (the demo level and expert flag stored with the log).
+; Exit tail of a real start (not the attract path): DATA[003Fh..083Eh] is filled with 55AAh
+;   words, then
+;   DATA[083Eh] = CurrentLevel, DATA[083Dh] = ExpertMode = ExpertFlag; VScrollDirtyStepPtr = 78C6h when
+;   CpuClass >= 3 (only on this path); FadeOutPaletteToBlack. The fill erases the previous demo.
+; Notes: key flags are levels, not edges (a key held from the previous screen counts at once);
+;   joystick buttons do not leave the menu. Entered from LevelRestart with AX != 0.
 RunFrontEnd:
     mov ax, seg DATA
     mov ds, ax
     xor ax, ax
-    mov byte ptr byte_2879, al
-    mov word ptr word_287A, ax
-    mov byte ptr byte_287C, al
-    mov byte ptr byte_287D, al
+    mov byte ptr DemoPlayback, al
+    mov word ptr InputLogCursor, ax
+    mov byte ptr DemoInputValue, al
+    mov byte ptr DemoRepeatCount, al
     mov cx, 8
     call PageInResource
     mov word ptr LevelSegment, ax
@@ -9471,18 +9656,18 @@ RunFrontEnd:
     mov ax, seg DATA
     mov ds, ax
     xor ax, ax
-    mov word ptr word_27F0, ax
-    mov word ptr word_27F2, ax
+    mov word ptr SlowTickCount, ax
+    mov word ptr SlowTickCountHigh, ax
     xor al, al
 loc_8E7B:
-    cmp byte ptr byte_27F6, al
+    cmp byte ptr KeyDown1, al
     jne loc_8EC9
-    cmp byte ptr byte_27F7, al
+    cmp byte ptr KeyDown2, al
     jne loc_8EDE
-    mov al, byte ptr byte_282D
-    or al, byte ptr byte_2810
+    mov al, byte ptr KeyDownSpace
+    or al, byte ptr KeyDownEnter
     jne loc_8EC9
-    cmp word ptr ds:word_27F0, 10Eh
+    cmp word ptr ds:SlowTickCount, 10Eh
     jb loc_8E7B
     call FadeOutPaletteToBlack
     mov cx, 0Ch
@@ -9495,11 +9680,11 @@ loc_8E7B:
     mov ds, ax
     call RunLevelIntroScene
     call FadeOutPaletteToBlack
-    mov byte ptr byte_2879, 1
-    mov al, byte ptr ds:byte_083E
+    mov byte ptr DemoPlayback, 1
+    mov al, byte ptr ds:DemoStartLevel
     mov byte ptr CurrentLevel, al
-    mov al, byte ptr byte_083D
-    mov byte ptr byte_B198, al
+    mov al, byte ptr DemoExpertFlag
+    mov byte ptr ExpertMode, al
     jmp short loc_8F29
 loc_8EC9:
     mov byte ptr CurrentLevel, 0
@@ -9530,21 +9715,29 @@ loc_8EFD:
     mov al, byte ptr CurrentLevel
     stosb
     mov al, byte ptr ExpertFlag
-    mov byte ptr byte_B198, al
-    mov byte ptr byte_083D, al
+    mov byte ptr ExpertMode, al
+    mov byte ptr DemoExpertFlag, al
     cmp byte ptr cs:CpuClass, 3
     jb loc_8F29
-    mov word ptr word_78C4, 78C6h
+    mov word ptr VScrollDirtyStepPtr, 78C6h
 loc_8F29:
     call FadeOutPaletteToBlack
     ret
 
-; Level-start scene: saves the backdrop, places the player and three followers, then runs the
-; intro frames until byte_4F21 bit 20h clears, and a second walk-off loop.
-; In: DS = DATA. Out: player, camera and follower records reset. Frames drawn and presented.
-; Notes: the first loop adds about 5 to PlayerX per frame and the walk-off loop subtracts 7 until
-;   PlayerX is negative. The backdrop saved here is the 1F40h bytes of each plane at A000:0 into
-;   3F40h. Role inferred from the sequence, not from a named caller path.
+; Attract scene, used only by RunFrontEnd's idle timeout (there is no per-level intro scene).
+; Saves the whole planar picture (1F40h bytes of each plane at A000:0) to 3F40h, sets the
+;   player at
+; (0, 0A9h) with anim script 7BA7h and a chaser (render slot 2) at (30h, 0A9h) with script
+;   0AB4Bh.
+; Phase 1: until the player sprite is no longer drawn (bit 2000h of PlayerFrameHigh clear,
+;   i.e. culled off
+;   the right edge): player X += 5 per frame, chaser X += 5 (4 on every 4th frame).
+; Phase 2: chaser facing = FFFFh; slot 2 is copied over slots 3..9 and slots 2..4 are placed at
+;   PlayerX + 1Eh*k, PlayerY - 3*k; each frame the three move left 5 px and hop (vy += 8, y +=
+;   vy >> 4,
+;   vy negated when y > 0A9h) while PlayerX -= 7, until PlayerX < 0. About 120 frames (5 s) in
+;   total.
+; In: DS = DATA. Out: slots 1..4 and camera state reset; frames drawn and presented.
 RunLevelIntroScene:
     call SetLatchCopyMode
     mov ax, 0A000h
@@ -9568,11 +9761,11 @@ RunLevelIntroScene:
     mov word ptr PlayerFacing, ax
     mov word ptr PlayerVelX, ax
     mov word ptr PlayerAnimPtr, 7BA7h
-    mov word ptr word_4F2E, 30h
-    mov word ptr word_4F30, 0A9h
-    mov word ptr word_4F37, ax
-    mov word ptr word_4F34, ax
-    mov word ptr word_4F3A, 0AB4Bh
+    mov word ptr RenderSlot2X, 30h
+    mov word ptr RenderSlot2Y, 0A9h
+    mov word ptr RenderSlot2Facing, ax
+    mov word ptr RenderSlot2Owner, ax
+    mov word ptr RenderSlot2Script, 0AB4Bh
     mov byte ptr PlayerAltModeFlag, 0
     xor bp, bp
 loc_8F96:
@@ -9590,13 +9783,13 @@ loc_8F96:
     jne loc_8FBB
     dec ax
 loc_8FBB:
-    add word ptr word_4F2E, ax
+    add word ptr RenderSlot2X, ax
     test byte ptr PlayerFrameHigh, 20h
     jne loc_8F96
     push ds
     pop es
-    mov word ptr word_4F37, 0FFFFh
-    mov word ptr word_4F3C, 0
+    mov word ptr RenderSlot2Facing, 0FFFFh
+    mov word ptr RenderSlot2State, 0
     mov word ptr PlayerFacing, 0FFFFh
     mov si, 4F2Eh
     lea di, [si+12h]
@@ -9641,10 +9834,11 @@ loc_901F:
     jns loc_9002
     ret
 
-; Advances one render slot's animation script and writes its frame.
+; Advances one render slot's animation script and writes its frame (intro scene).
 ; In: SI = render slot; [si+0Ch] = script pointer. Out: [si+4] = frame word, [si+0Ch] advanced.
-; Notes: script word >= 0 is a frame number; negative is a relative jump to the loop start.
-;   Frame = (word & 1Fh) + 138h, with the flip bit (80h of [si+9]) copied into the high byte.
+; Notes: script word >= 0 is a frame; a negative word is a relative byte jump (one jump; the
+;   target word is used as is). Frame = (word & 1FFFh) + 138h with the flip bit (80h of
+;   [si+9]) as bit 15; bits 13/14 (drawn, flash) are cleared.
 StepSpriteAnimation:
     push ax
     push bx
@@ -9696,7 +9890,7 @@ RestoreBackdropToDrawPage:
 ; In: none (filename at ds:A2F8h). Out: title on screen; the morph runs to completion.
 ; Notes: asset layout (SQZ output): 0..2FFh 6-bit palette, 300h..0FA00h background,
 ;   10300h..(+7440h) logo strip (320x93) copied to A000:0. NextFreeSegment and LevelSegment
-;   are set to the asset segment. sub_919F fades in 255 entries first (FadeEntryCount = 0FFh).
+;   are set to the asset segment. ShowMode13PictureFadeIn fades in 255 entries first (FadeEntryCount = 0FFh).
 ;   The morph reads 768 bytes at ds:ACE7h as target and ramps each component by +/-2 toward it
 ;   (snap when |diff| = 1). Passes repeat while a pass snapped a component by one step. A retrace
 ;   is waited after every 82 (52h) component writes, and that counter is continuous across passes.
@@ -9788,7 +9982,7 @@ loc_911F:
 
 ; Shows TITUS.SQZ (filename at ds:A304h): 16-entry fade-in, hold, then fade out.
 ; In: none. Out: image on screen; DAC left as the faded palette.
-; Notes: sub_919F with FadeEntryCount = 10h. Waits 46h (70) retraces. FadeOutPaletteToBlack
+; Notes: ShowMode13PictureFadeIn with FadeEntryCount = 10h. Waits 46h (70) retraces. FadeOutPaletteToBlack
 ;   runs only when OptionBits bit 0 is set and OptionVByte is 5 (CheckVgaAdapter).
 ShowTitusScreen:
     mov ax, seg DATA
@@ -9815,14 +10009,16 @@ FadeEntryCount label byte
 ; DATA: bound and index bytes
     db 00h
 FadeEntryIndex label byte
-; UNKNOWN: not yet classified as code or data
+; DATA: mode-13 fade scratch: DAC entry index of the current pass (0 .. FadeEntryCount-1)
     db 00h
 
-; Shows a planar (mode 0Dh) picture: four 8000-byte planes followed by a 16-colour palette.
+; Shows a planar (mode 0Dh) picture: four 8000-byte planes (plane 0 first; 40 bytes per row,
+; 200 rows, bit 7 = leftmost pixel; plane k holds colour bit k) followed by a 16-colour DAC
+; palette of 16 x (R,G,B) 6-bit values at +7D00h (MENU2.SQZ is 32048 bytes: 32000 + 48).
 ; In: DS = picture segment, SI = 0. Out: picture in VRAM; DAC faded in.
 ; Notes: sets mode through SetLevelVideoMode and clears all DAC entries. Writes planes through map
 ;   masks 1, 2, 4, 8. The palette is at S:7D00h; S:7D30h..7FFFh is zeroed afterwards. The fade
-;   count is whatever FadeEntryCount holds (from the previous sub_919F, 0A0h in RunFrontEnd),
+;   count is whatever FadeEntryCount holds (from the previous ShowMode13PictureFadeIn, 0A0h in RunFrontEnd),
 ;   so entries 16..159 read zero targets and stay black. Fade rules as ShowMode13PictureFadeIn.
 ShowPlanarPicture:
     push ds
@@ -9864,10 +10060,14 @@ loc_9177:
     jmp short loc_91CF
 
 ; Shows a mode 13h picture and fades its palette in. Used for the title pictures.
-; In: CL = entry count (stored as FadeEntryCount). The picture comes from LevelSegment: 0..2FFh
-;   6-bit palette, 300h.. 320x200 pixels (SetPictureCopyPointers). DS is not an input.
+; In: CL = entry count (stored as FadeEntryCount). The picture comes from LevelSegment:
+;   0..2FFh = 256 DAC entries x (R,G,B), 6-bit values 0..3Fh; 300h.. = 320x200 chunky pixels,
+;   row-major, one palette index per byte (SetPictureCopyPointers); the SQZ block is 10300h
+;   bytes, so the last 1536 bytes after the 64000 pixel bytes are never shown. DS is not an input.
 ; Out: picture on screen; DS restored; BL = green of the last entry read.
 ; Notes: sets mode 13h (INT 10h), clears all 256 DAC entries, copies 64000 bytes, enables video.
+;   Only the first CL entries are faded up; every other entry stays black (pixels using a higher
+;   index display black). Callers: CASTLE FFh, THEEND 10h, MENU A0h, PRESENT FFh, TITUS 10h.
 ;   Fade-in (OptionBits bit 0 set): entries 0..count-1 step each component +2 toward the target
 ;   while it is <= 3Dh (so the value stops below the target when it is 3Eh or 3Fh). A retrace
 ;   wait happens every 32 entries; passes repeat until none changes. With bit 0 clear, 160 entries
@@ -10092,21 +10292,20 @@ loc_9327:
 loc_932E:
     ret
 
-; Returns the 16-bit level password for an index.
-; In: AX = index (0..12h for the ENTER CODE check; the level index for BuildDecorList, where
-;   CurrentLevel is +0Ah in expert mode). DX preserved.
-; Out: AX = rol16(((AX xor 55A3h) * BiosSeed) & 0FFFFh, CpuClass) (low word of the product).
-; Flags: from the final ROL. BiosSeed is computed once: when BiosSeedReady is 0,
-;   DX = fold of the 16 bytes F000:FFF0..FFFF (dl += b, dh = dh - b - carry);
-;   then option ROMs at C000h, then 0x400 paragraphs upward (0x400 paragraphs = 16 KB) until F0h.
-;   A segment whose first word is 0AA55h has its first 128 bytes summed (dl += b, dh ^= b). Next
-;   segment = segment + (ROM length byte at +2) * 20h paragraphs (512-byte units).
-;   BiosSeed = DX, or 0020h if DX was 0. BiosSeedReady = 1.
-; Notes: the password depends on this machine's BIOS ROM bytes and on CpuClass (cs:0005: 0, 2 or
-;   3, set by ProbeCpuClass; not a constant). A translator must supply BiosSeed and CpuClass.
+; Returns the 16-bit level code of an index: AX = rol16(((AX xor 55A3h) * BiosSeed) & 0FFFFh,
+; CpuClass) (low word of the product).
+; In: AX = index: stage + 10 in expert mode (0..12h for the ENTER CODE check; BuildDecorList
+;   passes CurrentLevel + 0Ah * ExpertMode). DX preserved. Flags: from the final ROL.
+; BiosSeed is computed on the first call (BiosSeedReady = 0): DX = fold of the 16 bytes
+;   F000:FFF0..FFFF (dl += b, dh = dh - b - carry of that add); then segments C000h, C400h, ...
+;   below F000h: a segment whose first word is 0AA55h has its first 128 bytes folded (dl += b,
+;   dh ^= b) and the next segment is + (byte at +2) * 20h paragraphs (its 512-byte length);
+;   others advance 400h paragraphs (16 KB). BiosSeed = DX, or 0020h if DX = 0.
+; Notes: the code depends on the machine (BIOS reset bytes and date, every option ROM header,
+;   always the VGA BIOS on a VGA machine) and on CpuClass (0, 2 or 3 from ProbeCpuClass). With a
+;   zero ROM area (the native configuration: seed 0020h) and CpuClass 3 stage 0 is A305h.
 ;   Quirks: a ROM whose length byte is 0 never advances (infinite loop). Option ROMs off the 16 KB
-;   grid are missed unless reached from an earlier ROM's length. The fold uses xor for ROM bytes
-;   and a borrow chain for the BIOS date bytes.
+;   grid are missed unless reached from an earlier ROM's length.
 ;   Callers: BuildDecorList (MODULE2 411C) for the displayed code; the ENTER CODE validation loop
 ;   (MODULE4 9A70..9AAA) compares the entered value with ComputePasswordCode(0..12h).
 ComputePasswordCode:
@@ -10175,26 +10374,32 @@ loc_939B:
     pop bx
     ret
 
-sub_93B2:
+; Places the boss pose: ComputeBossPose on the op at SI (five frame words), then copies the
+; (X, Y, frame) triples named by the op's five pointers into render slots 103..107 (5648h,
+; stride 12h; other fields untouched) and records the slots of P4, P3, P2 (pointers 0A41Bh,
+; 0A415h, 0A40Fh) in BossStrikePartSlot, BossGuardPartSlot, BossWeakPartSlot.
+; In: SI = op (0A571h + 14h * op), BossPart0X/Y = anchor, BossOpByte, BossMirrored.
+; Out: slots, part-slot pointers; SI past the op; DS = ES = DATA (ES changed for the caller).
+PlaceBossParts:
     mov ax, seg DATA
     mov ds, ax
     mov es, ax
-    call sub_93F6
+    call ComputeBossPose
     mov di, 5648h
     mov dx, 5
 loc_93C2:
     mov bx, word ptr [si]
     cmp bx, 0A415h
     jne loc_93CE
-    mov word ptr ds:word_A423, di
+    mov word ptr ds:BossGuardPartSlot, di
 loc_93CE:
     cmp bx, 0A41Bh
     jne loc_93D8
-    mov word ptr ds:word_A421, di
+    mov word ptr ds:BossStrikePartSlot, di
 loc_93D8:
     cmp bx, 0A40Fh
     jne loc_93E2
-    mov word ptr ds:word_A425, di
+    mov word ptr ds:BossWeakPartSlot, di
 loc_93E2:
     inc si
     inc si
@@ -10209,97 +10414,107 @@ loc_93E2:
     jne loc_93C2
     ret
 
-sub_93F6:
+; Boss skeleton: P0 = (BossPart0X/Y, frame F0); P1 = P0 + joint(F0, F1); P2..P4 = P1 +
+; joint(F1, Fk) (FindBossJointOffset; the X offset is negated when BossMirrored). With
+; BossOpByte bit 6 P1.Y += 2 and P2..P4.Y += 1. With BossMirrored every frame word's bit 15 is
+; toggled (xor on the high bytes BossPartNFrameHi: pre-mirrored table frames unmirror).
+; In: SI = five frame words F0..F4. Out: BossPart0..4 X/Y/Frame; SI += 10. AX BX DX kept.
+ComputeBossPose:
     push ax
     push bx
     push dx
     lodsw
-    mov word ptr word_A407, ax
+    mov word ptr BossPart0Frame, ax
     mov dx, ax
     lodsw
-    mov word ptr word_A40D, ax
-    call sub_94DC
+    mov word ptr BossPart1Frame, ax
+    call FindBossJointOffset
     mov dl, ah
     cbw
-    cmp byte ptr ds:byte_A3FA, 0
+    cmp byte ptr ds:BossMirrored, 0
     je loc_9412
     neg ax
 loc_9412:
-    add ax, word ptr word_A403
-    mov word ptr word_A409, ax
+    add ax, word ptr BossPart0X
+    mov word ptr BossPart1X, ax
     mov al, dl
     cbw
-    add ax, word ptr word_A405
-    mov word ptr word_A40B, ax
-    mov dx, word ptr word_A40D
+    add ax, word ptr BossPart0Y
+    mov word ptr BossPart1Y, ax
+    mov dx, word ptr BossPart1Frame
     lodsw
-    mov word ptr word_A413, ax
-    call sub_94DC
+    mov word ptr BossPart2Frame, ax
+    call FindBossJointOffset
     mov dl, ah
     cbw
-    cmp byte ptr ds:byte_A3FA, 0
+    cmp byte ptr ds:BossMirrored, 0
     je loc_943A
     neg ax
 loc_943A:
-    add ax, word ptr word_A409
-    mov word ptr word_A40F, ax
+    add ax, word ptr BossPart1X
+    mov word ptr BossPart2X, ax
     mov al, dl
     cbw
-    add ax, word ptr word_A40B
-    mov word ptr word_A411, ax
-    mov dx, word ptr word_A40D
+    add ax, word ptr BossPart1Y
+    mov word ptr BossPart2Y, ax
+    mov dx, word ptr BossPart1Frame
     lodsw
-    mov word ptr word_A419, ax
-    call sub_94DC
+    mov word ptr BossPart3Frame, ax
+    call FindBossJointOffset
     mov dl, ah
     cbw
-    cmp byte ptr ds:byte_A3FA, 0
+    cmp byte ptr ds:BossMirrored, 0
     je loc_9462
     neg ax
 loc_9462:
-    add ax, word ptr word_A409
-    mov word ptr word_A415, ax
+    add ax, word ptr BossPart1X
+    mov word ptr BossPart3X, ax
     mov al, dl
     cbw
-    add ax, word ptr word_A40B
-    mov word ptr word_A417, ax
-    mov dx, word ptr word_A40D
+    add ax, word ptr BossPart1Y
+    mov word ptr BossPart3Y, ax
+    mov dx, word ptr BossPart1Frame
     lodsw
-    mov word ptr word_A41F, ax
-    call sub_94DC
+    mov word ptr BossPart4Frame, ax
+    call FindBossJointOffset
     mov dl, ah
     cbw
-    cmp byte ptr ds:byte_A3FA, 0
+    cmp byte ptr ds:BossMirrored, 0
     je loc_948A
     neg ax
 loc_948A:
-    add ax, word ptr word_A409
-    mov word ptr word_A41B, ax
+    add ax, word ptr BossPart1X
+    mov word ptr BossPart4X, ax
     mov al, dl
     cbw
-    add ax, word ptr word_A40B
-    mov word ptr word_A41D, ax
-    test byte ptr byte_A3F9, 40h
+    add ax, word ptr BossPart1Y
+    mov word ptr BossPart4Y, ax
+    test byte ptr BossOpByte, 40h
     je loc_94B3
-    add word ptr word_A40B, 2
-    inc word ptr word_A411
-    inc word ptr word_A41D
-    inc word ptr word_A417
+    add word ptr BossPart1Y, 2
+    inc word ptr BossPart2Y
+    inc word ptr BossPart4Y
+    inc word ptr BossPart3Y
 loc_94B3:
-    cmp byte ptr ds:byte_A3FA, 0
+    cmp byte ptr ds:BossMirrored, 0
     je loc_94D8
-    xor word ptr word_A408, 80h
-    xor word ptr word_A40E, 80h
-    xor word ptr word_A414, 80h
-    xor word ptr word_A41A, 80h
-    xor word ptr word_A420, 80h
+    xor word ptr BossPart0FrameHi, 80h
+    xor word ptr BossPart1FrameHi, 80h
+    xor word ptr BossPart2FrameHi, 80h
+    xor word ptr BossPart3FrameHi, 80h
+    xor word ptr BossPart4FrameHi, 80h
 loc_94D8:
     pop dx
     pop bx
     pop ax
     ret
 
-sub_94DC:
+; Joint lookup: scans BossJointTable (0A6EDh, 6-byte entries {parent frame, child frame, s8 dx,
+; s8 dy}) for DX = parent, AX = child (exact words, mirror bit included).
+; Out: AX = the packed offset (AL = dx, AH = dy). BX kept.
+; Notes: no bound and no end marker: a missing pair scans past the 46 entries; every pair used
+;   by the shipped op table is present.
+FindBossJointOffset:
     push bx
     mov bx, 0A6EDh
 loc_94E0:

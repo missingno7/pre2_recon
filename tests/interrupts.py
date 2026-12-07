@@ -42,16 +42,16 @@ def base(m, dos=0, ticks=0x0010, div=0, motor=0, bios_ticks=0, t27f0=0):
     m.wb(0x0000, 0xCF, seg=STUB_SEG)                                      # IRET
     m.write(CODE_SEG, m.code('Int08SwapSlot'), struct.pack('<HH', 0x0000, STUB_SEG))   # dword slot
     cwrite(m, 'TimerTickCount', ticks, size=2)
-    cwrite(m, 'cvar_1D6B', div)
-    cwrite(m, 'cvar_1D69', 0, size=2)
+    cwrite(m, 'SlowTickDivider', div)
+    cwrite(m, 'SampleTickDivider', 0, size=2)
     dwrite(m, 'DosCallActive', dos)                  # the in-DOS flag (DATA:2877h)
     m.wb(0x40, motor, seg=0x0040)                    # motor timeout counter (40h:40h)
     m.wb(0x3F, 0x0F, seg=0x0040)
     m.ww(0x6C, bios_ticks & 0xFFFF, seg=0x0040)
     m.ww(0x6E, bios_ticks >> 16, seg=0x0040)
     m.ww(0x70, 0, seg=0x0040)
-    dwrite(m, 'word_27F0', t27f0, size=2)
-    dwrite(m, 'word_27F2', 0, size=2)
+    dwrite(m, 'SlowTickCount', t27f0, size=2)
+    dwrite(m, 'SlowTickCountHigh', 0, size=2)
     cwrite(m, 'SbDetected', 0)
     cwrite(m, 'AdLibEnabled', 0)
     cwrite(m, 'SoundState', 0)
@@ -85,7 +85,7 @@ bios('BIOS body: motor 5 -> 4, day counter +1', motor=5, bios_ticks=0x00010000)
 bios('BIOS body: motor 1 -> 0 turns the motors off', motor=1, bios_ticks=0x00000010)
 bios('BIOS body: 40:6Ch carry into 40:6Eh', motor=7, bios_ticks=0x0000FFFF)
 bios('BIOS body: midnight wrap at 1800B0h', motor=7, bios_ticks=0x001800AF)
-bios('BIOS body: word_27F0 carry into word_27F2', motor=7, t27f0=0xFFFF)
+bios('BIOS body: SlowTickCount carry into SlowTickCountHigh', motor=7, t27f0=0xFFFF)
 bios('BIOS body: DOS busy chains to the previous vector', dos=1, motor=7)
 
 # -- speaker sequence: SpeakerTimerIsr ----------------------------------------------------------
@@ -108,7 +108,7 @@ speaker('speaker: tick path with a full wrap of the divisor', record=dict(diviso
 def sample_setup(**kw):
     def setup(m):
         base(m, **kw.get('base', {}))
-        cwrite(m, 'cvar_1D69', kw.get('n', 5), size=2)
+        cwrite(m, 'SampleTickDivider', kw.get('n', 5), size=2)
         cwrite(m, 'SoundState', kw.get('sound', 1))
         dwrite(m, 'SfxBytesLeft', kw.get('left', 0x10), size=2)
         dwrite(m, 'SfxPlayPos', kw.get('pos', 0x0100), size=2)

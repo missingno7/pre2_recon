@@ -58,11 +58,11 @@ void audio_assets_song(Audio *a, const AudioCmd *cmd) {
         uint16_t w = rd16(mseg, si); si = (uint16_t)(si + 2);
         SET_DW(DS_InstrumentTable + di, (uint16_t)((uint16_t)(w << 8 | w >> 8) << 1));
         w = rd16(mseg, si); si = (uint16_t)(si + 2);
-        SET_DW(DS_word_0BD4 + di, (uint16_t)(w << 8 | w >> 8));
+        SET_DW(DS_InstrumentVolume + di, (uint16_t)(w << 8 | w >> 8));
         w = rd16(mseg, si); si = (uint16_t)(si + 2);
-        SET_DW(DS_word_0BD6 + di, (uint16_t)((uint16_t)(w << 8 | w >> 8) << 1));
+        SET_DW(DS_InstrumentLoopStart + di, (uint16_t)((uint16_t)(w << 8 | w >> 8) << 1));
         w = rd16(mseg, si); si = (uint16_t)(si + 2);
-        SET_DW(DS_word_0BD8 + di, (uint16_t)((uint16_t)(w << 8 | w >> 8) << 1));
+        SET_DW(DS_InstrumentLoopLength + di, (uint16_t)((uint16_t)(w << 8 | w >> 8) << 1));
         di = (uint16_t)(di + 0x10);
         count--;
     } while (count != 0);
@@ -99,9 +99,9 @@ void audio_assets_song(Audio *a, const AudioCmd *cmd) {
     for (uint16_t k = 0; k < instruments; k++) {
         uint16_t offset = si;
         si &= 0x0F;
-        SET_DW(DS_word_0BDA + bx, si);
+        SET_DW(DS_InstrumentSampleOffset + bx, si);
         seg = (uint16_t)(seg + (offset >> 4));
-        SET_DW(DS_word_0BDC + bx, seg);
+        SET_DW(DS_InstrumentSampleSegment + bx, seg);
         uint16_t bp = DW(DS_InstrumentTable + bx);
         if (bp != 0) {
             uint16_t d = si;

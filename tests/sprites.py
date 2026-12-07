@@ -87,7 +87,7 @@ def scene_setup(objs, cam=(0, 0), fine=0, shake=0, drawpage=0, tick=0, seed=1, w
         m.wb(m.data('FineScroll'), fine)
         m.ww(m.data('ShakeRows'), shake)
         m.ww(m.data('DrawPage'), drawpage)
-        m.ww(m.data('SnowFrameTick'), tick)
+        m.ww(m.data('SpritePassCounter'), tick)
     return setup
 
 
@@ -159,7 +159,7 @@ for mirror in (False, True):
                         (101, 60, 'fractional X=101'), (100, 10, 'top clip'), (100, 190, 'bottom clip')):
         CASES.append(draw_case(f'{tag} flash: {label}', [obj(0, x, y, 0, mirror, flash=True)]))
 
-# Blink countdown and SnowFrameTick (the routine adds 1 to the tick before the test).
+# Blink countdown and SpritePassCounter (the routine adds 1 to the tick before the test).
 BLINK = [(1, 0, 'blink=1 tick=0'), (1, 1, 'blink=1 tick=1'), (1, 2, 'blink=1 tick=2'),
          (1, 3, 'blink=1 tick=3'), (2, 4, 'blink=2 tick=4'), (255, 1, 'blink=255 tick=1'),
          (0, 1, 'blink=0 tick=1'), (1, 0xFFFF, 'blink=1 tick=FFFFh')]

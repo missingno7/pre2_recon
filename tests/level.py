@@ -7,7 +7,7 @@ backdrop, class tables, map, patch lists and render slots are the shipped data. 
 code-segment variables, the VGA planes and latches (every case) and the extra ranges listed.
 
 Game over, ending and exit paths of UpdateLevelState run from a started level (the start-up
-state of tests/game.py's boot, built here: ALLFONTS in word_003D, the sprite sheet, resource
+state of tests/game.py's boot, built here: ALLFONTS in FontSheetSegment, the sprite sheet, resource
 slots in disk mode, then LoadLevel). The button waits (WaitForButtonPressRelease) are driven by
 a press/release script on both sides (C: pre2_test_poll from platform_poll; oracle: a code hook
 at the PollInputState calls of the wait) or, in demo mode, by the input playback log.
@@ -33,14 +33,14 @@ LEVELS = (0, 4, 5, 9, 11)
 BIG = 300_000_000                  # budget for frame loops (tally flights, exit walks)
 
 # -- helpers ----------------------------------------------------------------------------
-HUD_SEG = 0x9800                     # the HUD sheet (word_003D): not in a level state, so filled here
+HUD_SEG = 0x9800                     # the HUD sheet (FontSheetSegment): not in a level state, so filled here
 
 def hud_sheet(m, seed=81):
     """A HUD graphic sheet of seeded bytes (the shipped sheet is loaded at startup, not by
     LoadLevel): both sides read the same bytes, so the planar copies are compared on content."""
     rng = random.Random(seed)
     m.write(HUD_SEG, 0, bytes(rng.randrange(256) for _ in range(0x4000)))
-    m.ww(m.data('word_003D'), HUD_SEG)
+    m.ww(m.data('FontSheetSegment'), HUD_SEG)
 
 def case(title, routine, cfunc, setup=None, regs=None, out_regs=(), ranges=(), level=None,
          files=True, budget=50_000_000, tick_model=False):
@@ -75,7 +75,7 @@ def hud_state(m, lives=3, energy=3, score=0, elb=None, bonus_mask=0, flash=0, ti
     m.wb(m.data('RespawnState'), 0)
     m.wb(m.data('BonusFlashTimer'), flash)
     m.wb(m.data('BonusLetterMask'), bonus_mask)
-    m.wb(m.data('SnowFrameTick'), tick)
+    m.wb(m.data('SpritePassCounter'), tick)
     if caches is None:
         m.ww(m.data('HudCacheScoreLow'), 0x1111)
         m.ww(m.data('HudCacheScoreHigh'), 0x2222)
@@ -135,9 +135,9 @@ def hud_cases():
     cs.append(case('UpdateHud: caches equal, nothing redraws', 'UpdateHud', 'c_UpdateHud', level=4,
                    setup=lambda m: (pages(m), hud_state(m, lives=2, energy=2, score=75000, bonus_mask=0x0A,
                                                         caches='same'))))
-    cs.append(case('UpdateHud: bonus flash, SnowFrameTick odd', 'UpdateHud', 'c_UpdateHud', level=4,
+    cs.append(case('UpdateHud: bonus flash, SpritePassCounter odd', 'UpdateHud', 'c_UpdateHud', level=4,
                    setup=lambda m: (pages(m), hud_state(m, score=300, flash=1, tick=1))))
-    cs.append(case('UpdateHud: bonus flash, SnowFrameTick even', 'UpdateHud', 'c_UpdateHud', level=4,
+    cs.append(case('UpdateHud: bonus flash, SpritePassCounter even', 'UpdateHud', 'c_UpdateHud', level=4,
                    setup=lambda m: (pages(m), hud_state(m, score=300, flash=3, tick=2))))
     for mask in (0x00, 0x07, 0x10, 0x1F):
         cs.append(case(f'UpdateHud: BONUS letter mask {mask:02X}', 'UpdateHud', 'c_UpdateHud', level=4,
@@ -179,27 +179,27 @@ def pose_cases():
                            ds(m, 'PlayerAltModeFlag', 1), ds(m, 'PlayerAirFlags', 0),
                            ds(m, 'PlayerFrameWord', pose_key(m, kk) | 0x8000),
                            ds(m, 'AltMomentumStep', 1), ds(m, 'PlayerX', 0x0A80), ds(m, 'PlayerY', 0x0600),
-                           ds(m, 'StrokeCounter', 0x20), ds(m, 'byte_27EA', 0), ds(m, 'byte_27EB', 0)))(k)))
+                           ds(m, 'StrokeCounter', 0x20), ds(m, 'InputUp', 0), ds(m, 'InputDown', 0)))(k)))
     cs.append(case('UpdatePlayerRenderSlot: airborne, velocity 0x50, momentum 2', 'UpdatePlayerRenderSlot',
                    'c_UpdatePlayerRenderSlot', level=4,
                    setup=lambda m: (
                        ds(m, 'PlayerAltModeFlag', 1), ds(m, 'PlayerAirFlags', 1),
                        ds(m, 'PlayerFrameWord', pose_key(m, 1)), ds(m, 'PlayerVelX', 0x50, 2),
                        ds(m, 'AltMomentumStep', 2), ds(m, 'PlayerX', 0x0900), ds(m, 'PlayerY', 0x0800),
-                       ds(m, 'StrokeCounter', 0x30), ds(m, 'byte_27EA', 0), ds(m, 'byte_27EB', 0))))
+                       ds(m, 'StrokeCounter', 0x30), ds(m, 'InputUp', 0), ds(m, 'InputDown', 0))))
     cs.append(case('UpdatePlayerRenderSlot: airborne, fast negative velocity, momentum 5', 'UpdatePlayerRenderSlot',
                    'c_UpdatePlayerRenderSlot', level=4,
                    setup=lambda m: (
                        ds(m, 'PlayerAltModeFlag', 1), ds(m, 'PlayerAirFlags', 1),
                        ds(m, 'PlayerFrameWord', pose_key(m, 3) | 0x4000), ds(m, 'PlayerVelX', 0xFF30, 2),
                        ds(m, 'AltMomentumStep', 5), ds(m, 'PlayerX', 0x0900), ds(m, 'PlayerY', 0x0800),
-                       ds(m, 'byte_27EA', 0), ds(m, 'byte_27EB', 0))))
+                       ds(m, 'InputUp', 0), ds(m, 'InputDown', 0))))
     cs.append(case('UpdatePlayerRenderSlot: step key set, momentum unchanged', 'UpdatePlayerRenderSlot',
                    'c_UpdatePlayerRenderSlot', level=4,
                    setup=lambda m: (
                        ds(m, 'PlayerAltModeFlag', 1), ds(m, 'PlayerAirFlags', 0),
                        ds(m, 'PlayerFrameWord', pose_key(m, 4)), ds(m, 'AltMomentumStep', 3),
-                       ds(m, 'byte_27EA', 1), ds(m, 'PlayerX', 0x0700), ds(m, 'PlayerY', 0x0500))))
+                       ds(m, 'InputUp', 1), ds(m, 'PlayerX', 0x0700), ds(m, 'PlayerY', 0x0500))))
     cs.append(case('UpdatePlayerRenderSlot: no pose key matches', 'UpdatePlayerRenderSlot',
                    'c_UpdatePlayerRenderSlot', level=4,
                    setup=lambda m: (ds(m, 'PlayerAltModeFlag', 1), ds(m, 'PlayerAirFlags', 0),
@@ -285,7 +285,7 @@ def shake_cases():
         cs.append(case(f'UpdateCameraShake: magnitude {mag:02X} ({tag})', 'UpdateCameraShake',
                        'c_UpdateCameraShake', level=4,
                        setup=(lambda mg, tk, an: lambda m: (
-                           ds(m, 'ShakeMagnitude', mg), ds(m, 'SnowFrameTick', tk), ds(m, 'CurrentAnimId', an),
+                           ds(m, 'ShakeMagnitude', mg), ds(m, 'SpritePassCounter', tk), ds(m, 'CurrentAnimId', an),
                            ds(m, 'PlayerY', 0x0500, 2), ds(m, 'ShakeRows', 0x33, 2)))(mag, tick, anim)))
     return cs
 
@@ -320,7 +320,7 @@ def firefly_setup(seed, tick, px, py, row, col):
             m.wb(base + 5, rng.randrange(256))
             m.wb(base + 6, rng.choice((0, 0xFF, 3, 0x80, 1)))
             m.wb(base + 7, rng.randrange(256))
-        ds(m, 'SnowFrameTick', tick)
+        ds(m, 'SpritePassCounter', tick)
         ds(m, 'PlayerX', px, 2); ds(m, 'PlayerY', py, 2)
         ds(m, 'CameraRow', row, 2); ds(m, 'CameraCol', col, 2)
         ds(m, 'RandomSeed', 0x1234 + seed, 2)
@@ -363,7 +363,7 @@ def trigger_cases():
             m.wb(base + 2, col); m.wb(base + 3, row)
             m.wb(base + 4, 0x40); m.wb(base + 5, 0x30)
             m.wb(base + 6, flag)
-            ds(m, 'SnowFrameTick', 1)
+            ds(m, 'SpritePassCounter', 1)
         return f
     for lv in (4, 5):
         cs.append(case(f'TryCaveTrigger: record hit, view already on target, redraw tail (level {lv})',
@@ -372,7 +372,7 @@ def trigger_cases():
     def prox(seed, px, py, tick, states):
         def f(m):
             rng = random.Random(seed)
-            ds(m, 'PlayerX', px, 2); ds(m, 'PlayerY', py, 2); ds(m, 'SnowFrameTick', tick)
+            ds(m, 'PlayerX', px, 2); ds(m, 'PlayerY', py, 2); ds(m, 'SpritePassCounter', tick)
             for k in range(15):
                 base = 0x83F3 + 0x0A * k
                 tile = ((rng.randrange(0, 0x30) & 0xFF) << 8) | rng.randrange(0, 0x40)
@@ -392,7 +392,7 @@ def trigger_cases():
                    'c_UpdateProximityTriggers', level=4, setup=prox(52, 0x0800, 0x0600, 1, (near, far))))
     cs.append(case('UpdateProximityTriggers: fired triggers, tick 1 (no reveal step)', 'UpdateProximityTriggers',
                    'c_UpdateProximityTriggers', level=5, setup=prox(53, 0x0800, 0x0600, 1, (fired, far))))
-    # tick 0 and 4 (SnowFrameTick & 3 == 0): the reveal step runs, with RedrawTileIfVisible in AX/DI form
+    # tick 0 and 4 (SpritePassCounter & 3 == 0): the reveal step runs, with RedrawTileIfVisible in AX/DI form
     cs.append(case('UpdateProximityTriggers: fired triggers, reveal step (tick 0)', 'UpdateProximityTriggers',
                    'c_UpdateProximityTriggers', level=5, setup=prox(55, 0x0800, 0x0600, 0, (fired, far))))
     cs.append(case('UpdateProximityTriggers: fired, near and idle triggers, reveal step (tick 4)', 'UpdateProximityTriggers',
@@ -408,8 +408,8 @@ def trigger_cases():
 def tally_cases():
     cs = []
     def tally(total_main, total_decor, sum_a, sum_b):
-        return lambda m: (pages(m), ds(m, 'CollectTotalMain', total_main, 2), ds(m, 'CollectTotalDecor', total_decor, 2),
-                          ds(m, 'word_2A76', sum_a, 2), ds(m, 'word_2A7A', sum_b, 2))
+        return lambda m: (pages(m), ds(m, 'SecretCellTotal', total_main, 2), ds(m, 'LevelItemTotal', total_decor, 2),
+                          ds(m, 'SecretCellsRevealed', sum_a, 2), ds(m, 'LevelItemsCollected', sum_b, 2))
     for tm, td, a, b, tag in ((0, 0, 0, 0, 'no items: 100'), (5, 5, 3, 2, '5 of 10: 50'),
                               (300, 0, 200, 100, 'wrap at 256 (sum 300)'),
                               (1, 0, 1, 0, 'one of one'), (200, 100, 0x1FF, 0, 'sum 511, low byte FF'),
@@ -418,8 +418,8 @@ def tally_cases():
                        setup=tally(tm, td, a, b)))
     cs.append(case('RenderTallyPanel: score 123456, 50 of 100', 'RenderTallyPanel', 'c_RenderTallyPanel', level=4,
                    setup=lambda m: (pages(m), ds(m, 'ScoreLow', 123456 & 0xFFFF, 2), ds(m, 'ScoreHigh', 123456 >> 16, 2),
-                                    ds(m, 'CollectTotalMain', 60, 2), ds(m, 'CollectTotalDecor', 40, 2),
-                                    ds(m, 'word_2A76', 30, 2), ds(m, 'word_2A7A', 20, 2))))
+                                    ds(m, 'SecretCellTotal', 60, 2), ds(m, 'LevelItemTotal', 40, 2),
+                                    ds(m, 'SecretCellsRevealed', 30, 2), ds(m, 'LevelItemsCollected', 20, 2))))
     cs.append(case('DrawHudText: label with spaces', 'DrawHudText', 'c_DrawHudText', level=4,
                    setup=lambda m: pages(m), regs=dict(SI=0x7D8F, DI=0x2000 + 0x230)))
     def tally_counts(m):
@@ -431,7 +431,7 @@ def tally_cases():
     for v, tick in ((0x68, 0), (0x6D, 4), (0x6D, 3), (0x3F, 8), (0x6E, 0)):
         cs.append(case(f'AnimateTallyPotFlame: word {v:04X}, tick {tick}', 'AnimateTallyPotFlame',
                        'c_AnimateTallyPotFlame', level=4,
-                       setup=(lambda vv, tk: lambda m: (ds(m, 'word_4F56', vv, 2), ds(m, 'SnowFrameTick', tk)))(v, tick)))
+                       setup=(lambda vv, tk: lambda m: (ds(m, 'RenderSlot4Frame', vv, 2), ds(m, 'SpritePassCounter', tk)))(v, tick)))
     cs.append(case('ClearDrawPage: page 2000h cleared, VGA planes compared', 'ClearDrawPage', 'c_ClearDrawPage',
                    level=4, setup=lambda m: pages(m, dp=0x2000, dd=0)))
     cs.append(case('ResetRenderSlots: slot block cleared, start position', 'ResetRenderSlots', 'c_ResetRenderSlots',
@@ -513,8 +513,8 @@ def cam(row=5, col=5, px=0x0900, py=0x0700, vy=0, vx=0, gate=0, flags=0, fixed=N
         ds(m, 'ScrollFollowGate', gate); ds(m, 'LevelFlags', flags)
         ds(m, 'PlayerOnPlatform', on_plat); ds(m, 'HScrollDir', hdir); ds(m, 'VScrollActive', vscroll)
         ds(m, 'PlayerVelXHigh', vx_hi); ds(m, 'GridDirtyFlag', gdirty)
-        ds(m, 'word_6BF1', w6bf, 2)
-        if lph is not None: ds(m, 'LevelPropHeader', lph, 2)
+        ds(m, 'VScrollTargetRow', w6bf, 2)
+        if lph is not None: ds(m, 'CameraBandTopRow', lph, 2)
         if fixed is not None: cs_byte(m, 'CameraFixedStep', fixed)
     return f
 
@@ -567,11 +567,11 @@ def state(mode=0, level=4, respawn=0, endsig=0, demo=0, item_total=0, tally=None
         ds(m, 'CurrentLevel', level)
         ds(m, 'RespawnState', respawn)
         ds(m, 'EndSignal', endsig)
-        ds(m, 'byte_2879', demo)
+        ds(m, 'DemoPlayback', demo)
         ds(m, 'ItemTotal', item_total, 2)
         for k, v in (tally or {}).items():
             m.wb(m.data('ItemTallyCounts') + k, v)
-        ds(m, 'SnowFrameTick', 0)
+        ds(m, 'SpritePassCounter', 0)
         ds(m, 'PlayerX', 0x0900, 2); ds(m, 'PlayerY', 0x0700, 2)
         ds(m, 'CheckpointX', 0x0900, 2); ds(m, 'CheckpointY', 0x0700, 2)
     return f
@@ -604,7 +604,7 @@ def level_cases():
         def f(m):
             pages(m)
             ds(m, 'PlayerX', 0x0900, 2); ds(m, 'PlayerY', 0x0700, 2)
-            ds(m, 'SnowFrameTick', 0)
+            ds(m, 'SpritePassCounter', 0)
         return f
     cs.append(case('PlayDeathBounce: 60 frames, ES preserved (level 4)', 'PlayDeathBounce', 'c_PlayDeathBounce',
                    level=4, regs={'ES': 0x4321}, setup=bounce(4), budget=BIG * 4, tick_model=True))
@@ -640,7 +640,7 @@ def cave_scroll_cases():
             ds(m, 'PlayerX', (tile & 0xFF) << 4, 2); ds(m, 'PlayerY', (tile >> 8) << 4, 2)
             ds(m, 'CameraRow', row, 2); ds(m, 'CameraCol', col, 2)
             ds(m, 'PlayerVelX', 0x30, 2); ds(m, 'PlayerVelY', 0x20, 2)
-            ds(m, 'SnowFrameTick', 1)
+            ds(m, 'SpritePassCounter', 1)
         cs.append(case(f'TryCaveTrigger: {title} (level {level}, record {k})', 'TryCaveTrigger',
                        'c_TryCaveTrigger', level=level, regs={'ES': 0x4321}, setup=f, budget=BIG * 8,
                        ranges=R.FULL_RANGES))
@@ -682,7 +682,7 @@ def vcam_cases():
     # moving: dx < 3 raises the target row to 8, then scrolls up through the step table
     for gd in (0, 1):
         vc(f'UpdateVerticalCamera: rising, d 1, step table page {gd}', 0x20, 1, vy=-0x20, lph=0x0E, fixed=0, gdirty=gd)
-        vc(f'UpdateVerticalCamera: rising, d 2, step table page {gd}, high LevelPropHeader', 0x30, 2, vy=-0x40,
+        vc(f'UpdateVerticalCamera: rising, d 2, step table page {gd}, high CameraBandTopRow', 0x30, 2, vy=-0x40,
            lph=0x20, fixed=0, gdirty=gd)
         vc(f'UpdateVerticalCamera: rising, d 0, target above the map top, page {gd}', 0x10, 0, vy=-0x40, lph=0,
            fixed=0, gdirty=gd, fine=0)
@@ -692,11 +692,11 @@ def vcam_cases():
        w6bf=8, vy=0x10, lph=0, fixed=0, gdirty=0)
     vc('UpdateVerticalCamera: stale scroll, up scroll with page 1', 0x20, 1, vscroll=1, w6bf=8, vy=0x10, lph=0,
        fixed=0, gdirty=1)
-    vc('UpdateVerticalCamera: stale scroll, LevelPropHeader above the row limit (up)', 0x20, 5, vscroll=1,
+    vc('UpdateVerticalCamera: stale scroll, CameraBandTopRow above the row limit (up)', 0x20, 5, vscroll=1,
        w6bf=5, vy=0x10, lph=2, fixed=0, gdirty=0)
     vc('UpdateVerticalCamera: falling, d 10 (down scroll, target 3), page 0', 6, 10, vy=0x30, lph=0, fixed=0)
     vc('UpdateVerticalCamera: falling, d 10, page 1', 6, 10, vy=0x30, lph=0, fixed=0, gdirty=1)
-    vc('UpdateVerticalCamera: falling, below the LevelPropHeader band, fixed step', 6, 10, vy=0x30, lph=0x10, fixed=1)
+    vc('UpdateVerticalCamera: falling, below the CameraBandTopRow band, fixed step', 6, 10, vy=0x30, lph=0x10, fixed=1)
     vc('UpdateVerticalCamera: falling, stale scroll with the row at the target (no scroll)', 6, 3, vscroll=1,
        w6bf=3, vy=0x30, lph=0, fixed=0)
     return cs
@@ -887,7 +887,7 @@ def press_release_c(d):
 _boot_state = {}
 def boot_lite(m):
     """Start-up state a screen needs: the font/HUD sheet and sprite sheet loaded by the oracle
-    (tests/game.py boot: ALLFONTS in word_003D, LoadSpriteSheet), word_0039 = the heap base,
+    (tests/game.py boot: ALLFONTS in FontSheetSegment, LoadSpriteSheet), SceneHeapBase = the heap base,
     resource slots in disk mode, sound off. Built once per run, restored from a snapshot."""
     R.base(m)
     if 'mem' not in _boot_state:
@@ -895,9 +895,9 @@ def boot_lite(m):
         m.ints[0x21] = DosFiles()
         m.ww(m.data('NextFreeSegment'), R.FREE)
         r = m.call('LoadSqzFile', {'DX': 0x15}, budget=200_000_000)        # ALLFONTS.SQZ
-        m.ww(m.data('word_003D'), r['AX'])
+        m.ww(m.data('FontSheetSegment'), r['AX'])
         m.call('LoadSpriteSheet', budget=300_000_000)
-        m.ww(m.data('word_0039'), m.rw(m.data('NextFreeSegment')))
+        m.ww(m.data('SceneHeapBase'), m.rw(m.data('NextFreeSegment')))
         flags = m.data('ResourceFlags')
         for i in range(18):
             m.wb(flags + i, m.rb(flags + i) & ~0x02)
@@ -945,13 +945,13 @@ def kd(m, *scancodes):
         m.wb(m.data('KeyDownTable') + sc, 0xFF)
 
 def playback_log(m, words):
-    """Demo playback of PollInputState (byte_2879 = 1): one word per poll at DATA:003Fh."""
-    m.wb(m.data('byte_2879'), 1)
-    m.ww(m.data('word_287A'), 0); m.wb(m.data('byte_287C'), 0); m.wb(m.data('byte_287D'), 0)
+    """Demo playback of PollInputState (DemoPlayback = 1): one word per poll at DATA:003Fh."""
+    m.wb(m.data('DemoPlayback'), 1)
+    m.ww(m.data('InputLogCursor'), 0); m.wb(m.data('DemoInputValue'), 0); m.wb(m.data('DemoRepeatCount'), 0)
     for k, w in enumerate(words):
         m.ww(0x3F + 2 * k, w)
 
-BUTTON_DOWN, BUTTON_UP = 0x0010, 0x0000      # playback value bit 4 = byte_27E8 (fire)
+BUTTON_DOWN, BUTTON_UP = 0x0010, 0x0000      # playback value bit 4 = InputFire (fire)
 
 def level_exit_cases():
     cs = []
@@ -989,8 +989,8 @@ def level_exit_cases():
                         state(mode=1, level=4)))
     cs.append(exit_case('UpdateLevelState: mode 1, ItemTotal 0, demo: the exit ends in the game over path',
                         lambda m: (state(mode=1, level=4, demo=1)(m), playback_log(m, []))))
-    cs.append(exit_case('UpdateLevelState: mode 1, byte_6C04 set: fade flags switch to fade-in',
-                        lambda m: (state(mode=1, level=4)(m), m.wb(m.data('byte_6C04'), 1),
+    cs.append(exit_case('UpdateLevelState: mode 1, LightsOffFlag set: fade flags switch to fade-in',
+                        lambda m: (state(mode=1, level=4)(m), m.wb(m.data('LightsOffFlag'), 1),
                                    m.wb(m.data('FadeOutActive'), 1), m.wb(m.data('PaletteFadeStep'), 5))))
     cs.append(exit_case('UpdateLevelState: mode 1, player left of and above the exit spot (walk right/down)',
                         lambda m: (state(mode=1, level=4)(m), m.ww(m.data('PlayerX'), 0x0020),

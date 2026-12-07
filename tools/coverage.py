@@ -32,7 +32,7 @@ EXCEPTIONS = {
     'ResetLzwDictionary': ('INLINE', 'sqz.c LZW decoder'),
     'ReadLzwCode': ('INLINE', 'sqz.c LZW decoder (refill)'),
     'LzssNextBitWord': ('INLINE', 'sqz.c LZSS bit reader (lz_refill), file mode'),
-    'unused_16F9': ('INLINE', 'second entry of LzssNextBitWord, sqz.c'),
+    'UnusedLzssBitStep': ('INLINE', 'second entry of LzssNextBitWord, sqz.c'),
     'IgnoreEffect': ('INLINE', 'sound.c effect dispatch default'),
     'DecodeLzssStream': ('ALTERNATIVE', 'memory mode: resources held in conventional copies, EMS or XMS (system.c PageInResource modes 1-3)'),
     'LoadResourceToEms': ('ALTERNATIVE', 'EMS resource placement (startup.c: STARTUP_UNSUPPORTED when EMS is present)'),

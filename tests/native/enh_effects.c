@@ -34,7 +34,7 @@ int main(int argc, char **argv)
     }
     UpdateEffectParticles();
     for(int i=0;i<116;i++) SET_DW(DS_RenderSlots+i*18+4,0xffff);
-    SET_DW(DS_SnowFrameTick,1);DrawSpriteObjects();
+    SET_DW(DS_SpritePassCounter,1);DrawSpriteObjects();
     UpdateFireflies();
     SET_DW(DS_ScriptPointer,0xf000);SET_DW(0xf000,0xffff);SET_DW(DS_SnowWind,255);
     for(int i=0;i<256;i++) SET_DW(DS_FlakeTable+i*2,i*20);

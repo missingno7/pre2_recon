@@ -6,7 +6,7 @@ the compatibility mode, including original capacities. Height remains 176 pixels
 geometry before level entry and keeps it for that level. Demos and the attract
 mode use the original 320x176 geometry. `rt_set_wide_sim_width(width)` latches
 the request before `rt_init`; it does not change an executing level. LevelStart
-selects the variant only when DATA byte_2879 (demo playback) is zero. The front-end
+selects the variant only when DATA DemoPlayback (demo playback) is zero. The front-end
 intro runs before that selection, and exit/tally/game-over explicitly select the
 320 stage. The configuration stays latched for the next level; it is not a live
 host presentation control. The native region table in
@@ -69,7 +69,7 @@ a collision wall. None was promoted to `proven_extent=1`.
 when the gate is zero. The idle-look branch of `UpdatePlayerStateIdle`
 (`loc_5D83`) calls the original scrolling leaves. For destination column P,
 left-looking reaches `max(0,P-17)`; right-looking reaches `min(P-2,L)`, where
-`L=CameraLeftLimit` if that signed limit is at least `P-20`, otherwise 236.
+`L=CameraRightLimitCol` if that signed limit is at least `P-20`, otherwise 236.
 `ScrollViewLeft` checks zero; `ScrollViewRight` checks this conditional limit
 (`MODULE2.ASM`, `loc_3457`/`loc_345A`/`loc_3487`). A wall cannot prevent these
 camera-only pans. Normal movement may reach still more; the measured pans are
@@ -102,7 +102,7 @@ three tile-zero classification bytes against every decoded level. Source/destina
 | F | 06h: the 00h cave records recur verbatim in a different 128-row map; 00h's shapes cannot be inherited. The fixed bonus locations still need isolation. |
 | G | 07h: paired cave routes share ordinary follow; room walls and all mutable openings have not been bounded. |
 | H | 08h: the EC right-camera limit is established, but the left separation of the D0/EC destination areas is not. |
-| I | 0Dh: LevelPropHeader 9 is conditional on player Y; reveals change floor classes. A universal camera-floor invariant separating the lower bonuses is not proved. |
+| I | 0Dh: CameraBandTopRow 9 is conditional on player Y; reveals change floor classes. A universal camera-floor invariant separating the lower bonuses is not proved. |
 
 Every unproven record is listed below. X is the measured stationary idle-look
 camera interval in tile columns; Y is the settled camera top in pixels. These

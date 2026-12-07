@@ -137,7 +137,7 @@ not become wide world scenery.
 The per-frame `room` is `ScrollFollowGate` (set by `TryCaveTrigger`), and `level_flags`
 are captured without reinterpretation: mask 2 suppresses horizontal follow and mask
 4 forces vertical scrolling. `camera_limit_row` is `max(MapRows-11,0)` from
-`ScrollViewDown`. `camera_limit_column` retains `CameraLeftLimit`: `ScrollViewRight`
+`ScrollViewDown`. `camera_limit_column` retains `CameraRightLimitCol`: `ScrollViewRight`
 conditionally switches from it to 236 based on player X, so it is **not** advertised
 as an unconditional presentation-camera clamp. The renderer accepts any presentation
 camera; the coming presenter chooses follow/clamp behaviour from these facts.

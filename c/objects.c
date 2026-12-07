@@ -244,7 +244,7 @@ static void SetChildOrbitPosition(uint16_t si, uint16_t owner)
     uint8_t s = sar8(DB((uint16_t)(DS_SineTable + a)), 2);
     int16_t prod = (int16_t)((int8_t)s * (int8_t)ch);
     WW(si, RS_X, (uint16_t)(sar16((uint16_t)prod, 4) + RW(owner, ENT_BOX)));
-    s = sar8(DB((uint16_t)(DS_byte_7090 + a)), 2);
+    s = sar8(DB((uint16_t)(DS_CosineTable + a)), 2);
     prod = (int16_t)((int8_t)s * (int8_t)ch);
     WW(si, RS_Y, (uint16_t)(sar16((uint16_t)prod, 4) + RW(owner, 0x0B)));
     SpawnDebrisLine(owner, RB(owner, 0x0F), RB(owner, 0x0D));
@@ -518,8 +518,8 @@ int UpdateWanderingChild(uint16_t si)
     uint32_t sq = (uint32_t)abs16(bp) * abs16(bp);
     uint16_t cx = abs16((uint16_t)(DW(DS_PlayerY) - RW(si, RS_Y)));
     sq += (uint32_t)cx * cx;
-    SET_DW(DS_word_A30E, (uint16_t)sq);
-    SET_DW(DS_word_A310, (uint16_t)(sq >> 16));
+    SET_DW(DS_WanderDistSqLow, (uint16_t)sq);
+    SET_DW(DS_WanderDistSqHigh, (uint16_t)(sq >> 16));
     if (sq < 0x2710u && DB(DS_AttackAnimLock) != 0) {
         uint8_t al = (sq < 0x0E10u) ? 0x68 : 0x40;
         if (cx >= 0x30) {
@@ -538,22 +538,22 @@ int UpdateWanderingChild(uint16_t si)
             /* NextWindRandom starts with mov ah,0, so the 'and ah,7' term of the ASM is zero */
             uint8_t v = (uint8_t)(r & 0x0F);
             if ((int16_t)DW(DS_PlayerX) < (int16_t)RW(si, RS_X)) v = neg8(v);
-            SET_DB(DS_byte_6BC0, v);
+            SET_DB(DS_WanderStepX, v);
             r = NextWindRandom();
             v = (uint8_t)(r & 0x0F);
             if ((int16_t)DW(DS_PlayerY) < (int16_t)(uint16_t)(RW(si, RS_Y) + 0x32)) v = neg8(v);
-            SET_DB(DS_byte_6BC1, v);
+            SET_DB(DS_WanderStepY, v);
             seed = StepRandomSeed();
             uint8_t e = (uint8_t)(seed & 0x1F);
-            if ((int8_t)DB(DS_byte_6BC0) < 0) e = neg8(e);
+            if ((int8_t)DB(DS_WanderStepX) < 0) e = neg8(e);
             WB(owner, 0x0E, e);
             uint8_t q;
-            if (DB(DS_byte_6BC0) == 0) {
+            if (DB(DS_WanderStepX) == 0) {
                 q = 2;
             } else {
-                uint8_t ch = DB(DS_byte_6BC0);
+                uint8_t ch = DB(DS_WanderStepX);
                 if ((int8_t)ch < 0) ch = neg8(ch);
-                uint16_t ax = abs16(cbw(DB(DS_byte_6BC1)));
+                uint16_t ax = abs16(cbw(DB(DS_WanderStepY)));
                 ax = (uint16_t)(ax << 3);
                 if (ch == 0) return OBJ_DIVIDE_ERROR;
                 uint16_t quo = (uint16_t)(ax / ch);
@@ -561,7 +561,7 @@ int UpdateWanderingChild(uint16_t si)
                 q = (uint8_t)quo;
             }
             if (q >= 0x20) q = 0x20;
-            if ((int8_t)DB(DS_byte_6BC1) < 0) q = neg8(q);
+            if ((int8_t)DB(DS_WanderStepY) < 0) q = neg8(q);
             WB(owner, 0x0F, q);
         }
     }
@@ -729,7 +729,7 @@ int UpdateChargerChild(uint16_t si)
             if (!((int16_t)RW(si, RS_X) < (int16_t)DW(DS_PlayerX))) dx = neg16(dx);
             WW(si, RS_XVEL, dx);
         }
-        if (DB(DS_SnowFrameTick) & 3) return OBJ_OK;
+        if (DB(DS_SpritePassCounter) & 3) return OBJ_OK;
         WB(owner, ENT_TIMER, RB(owner, ENT_TIMER) - 1);
         if (RB(owner, ENT_TIMER) != 0) return OBJ_OK;
         WB(si, RS_STATE, 3);
@@ -947,11 +947,11 @@ int SpawnChildOnPlayerBox(uint16_t si)
     if (AllocChildRecord(&di)) return 1;
     WB(di, RS_COUNT, 0);
     SET_DW(DS_LastSpawnedChild, di);
-    uint16_t bx = DW(DS_word_A341);
+    uint16_t bx = DW(DS_PlayerBoxSpawnIndex);
     uint16_t px16 = DW(DS_PlayerX);
     uint16_t x = (uint16_t)(px16 + DW((uint16_t)(bx + 0xA343)));
     bx = (uint16_t)((bx + 2) & 0x0F);
-    SET_DW(DS_word_A341, bx);
+    SET_DW(DS_PlayerBoxSpawnIndex, bx);
     WW(di, RS_X, x);
     WW(di, RS_XVEL, ((int16_t)px16 >= (int16_t)x) ? 0 : 0xFFFF);
     uint16_t lseg = DW(DS_LevelSegment);
@@ -1023,14 +1023,14 @@ int SpawnChildOnApproach(uint16_t si)
 /* ---- the boss ------------------------------------------------------------------------------ */
 
 /* Player contact with one boss part (DI): when the part is drawn (+5 & 20h) and overlaps the
- * player, BossCounter -= 4 - byte_91FB (saturating at zero, with the ASM's sign test), the
+ * player, BossCounter -= 4 - BossLevelFactor (saturating at zero, with the ASM's sign test), the
  * player takes DrainPlayerEnergy and a knockback away from BossX; SFX 1. */
 static void ApplyBossPartContact(uint16_t di)
 {
     if (RW(di, 4) == 0xFFFF) return;
     if (!(RB(di, 5) & 0x20)) return;
     if (!TestHitboxOverlap(PLAYER_REC, di)) return;
-    uint8_t al = (uint8_t)(4 - DB(DS_byte_91FB));
+    uint8_t al = (uint8_t)(4 - DB(DS_BossLevelFactor));
     uint8_t r = (uint8_t)(DB(DS_BossCounter) - al);
     SET_DB(DS_BossCounter, (r & 0x80) ? 0 : r);
     DrainPlayerEnergy();
@@ -1050,27 +1050,27 @@ static void ApplyBossPartContact(uint16_t di)
 static void CheckPlayerBossContact(void)
 {
     if (DB(DS_RespawnState) != 0) return;
-    ApplyBossPartContact(DW(DS_word_A421));
-    ApplyBossPartContact(DW(DS_word_A423));
-    if (!TestHitboxOverlap(PLAYER_REC, DW(DS_word_A425))) return;
+    ApplyBossPartContact(DW(DS_BossStrikePartSlot));
+    ApplyBossPartContact(DW(DS_BossGuardPartSlot));
+    if (!TestHitboxOverlap(PLAYER_REC, DW(DS_BossWeakPartSlot))) return;
     if (DB(DS_LandingFlag) == 0) return;
     uint16_t ax = 0xFFC0;
-    if (DB(DS_byte_27EA) != 0) {
+    if (DB(DS_InputUp) != 0) {
         ax = 0xFF80;
-        audio_source(AUDIO_SRC_BOSS, DW(DS_word_A425), DW(DW(DS_word_A425)), DW((uint16_t)(DW(DS_word_A425) + 2)));
+        audio_source(AUDIO_SRC_BOSS, DW(DS_BossWeakPartSlot), DW(DW(DS_BossWeakPartSlot)), DW((uint16_t)(DW(DS_BossWeakPartSlot) + 2)));
         StartSoundEffect(3);
     }
     SET_DW(DS_PlayerVelY, ax);
 }
 
-/* DrainPlayerEnergy (cs:824D): hurt cooldown byte_6BC9 (reset to 5 on each wrap, energy -1),
+/* DrainPlayerEnergy (cs:824D): hurt cooldown EnergyPieces (reset to 5 on each wrap, energy -1),
  * a respawn request when the energy goes negative, and one particle at the player. */
 void DrainPlayerEnergy(void)
 {
-    uint8_t b = (uint8_t)(DB(DS_byte_6BC9) - 1);
-    SET_DB(DS_byte_6BC9, b);
+    uint8_t b = (uint8_t)(DB(DS_EnergyPieces) - 1);
+    SET_DB(DS_EnergyPieces, b);
     if (b & 0x80) {
-        SET_DB(DS_byte_6BC9, 5);
+        SET_DB(DS_EnergyPieces, 5);
         uint8_t e = (uint8_t)(DB(DS_Energy) - 1);
         SET_DB(DS_Energy, e);
         if (e & 0x80) TriggerPlayerRespawnCore();
@@ -1078,7 +1078,7 @@ void DrainPlayerEnergy(void)
     SET_DW(DS_EffectOriginX, DW(DS_PlayerX));
     SET_DW(DS_EffectOriginY, (uint16_t)(DW(DS_PlayerY) - 0x30));
     uint16_t ax = 0x30;
-    if (DB(DS_byte_6BC9) & 1) ax = neg16(ax);
+    if (DB(DS_EnergyPieces) & 1) ax = neg16(ax);
     SET_DW(DS_EffectFrame, 0x2046);
     uint16_t dy = 0xFF80;
     SpawnEffectBurst(ax, &dy, 1);
@@ -1090,12 +1090,12 @@ void IncrementBossCounter(void)
     SET_DB(DS_BossCounter, sat_inc8(DB(DS_BossCounter)));
 }
 
-/* Hazard test of one slot (cs:8182): the part at word_A423 (frame 19Dh/19Ch) frees the slot
- * without damage; otherwise the body part at word_A425 decides. Returns CF. */
+/* Hazard test of one slot (cs:8182): the part at BossGuardPartSlot (frame 19Dh/19Ch) frees the slot
+ * without damage; otherwise the body part at BossWeakPartSlot decides. Returns CF. */
 static int CheckHazardHitsBoss(uint16_t si)
 {
     if (RW(si, 4) == 0xFFFF) return 0;
-    uint16_t di = DW(DS_word_A423);
+    uint16_t di = DW(DS_BossGuardPartSlot);
     uint16_t ax = RW(di, 4) & 0x1FFF;
     if (ax == 0x19D || ax == 0x19C) {
         if (TestHitboxOverlap(si, di)) {
@@ -1103,24 +1103,24 @@ static int CheckHazardHitsBoss(uint16_t si)
             return 0;
         }
     }
-    return TestHitboxOverlap(si, DW(DS_word_A425));
+    return TestHitboxOverlap(si, DW(DS_BossWeakPartSlot));
 }
 
-/* Boss damage from a hazard hit (loc_80F7..loc_8181): the hit cooldown (word_A3FD, 22 frames),
+/* Boss damage from a hazard hit (loc_80F7..loc_8181): the hit cooldown (BossHitTick, 22 frames),
  * SFX 8, the part flash bits, BossEnergy -= PlayerAttackPower. The ASM tests the sign of the
  * 16-bit result for the defeat (BossState 6). */
 static void BossHit(uint16_t si)
 {
-    uint16_t tick = DW(DS_SnowFrameTick);
-    if (abs16((uint16_t)(tick - DW(DS_word_A3FD))) <= 0x16) return;
-    SET_DW(DS_word_A3FD, tick);
+    uint16_t tick = DW(DS_SpritePassCounter);
+    if (abs16((uint16_t)(tick - DW(DS_BossHitTick))) <= 0x16) return;
+    SET_DW(DS_BossHitTick, tick);
     audio_source(AUDIO_SRC_RECORD, si, DW(si), DW((uint16_t)(si + 2)));
     StartSoundEffect(8);
-    SET_DB(DS_byte_564D, DB(DS_byte_564D) | 0x40);
-    SET_DB(DS_byte_565F, DB(DS_byte_565F) | 0x40);
-    SET_DB(DS_byte_5671, DB(DS_byte_5671) | 0x40);
-    SET_DB(DS_byte_5683, DB(DS_byte_5683) | 0x40);
-    SET_DB(DS_byte_5695, DB(DS_byte_5695) | 0x40);
+    SET_DB(DS_BossSlot103Flags, DB(DS_BossSlot103Flags) | 0x40);
+    SET_DB(DS_BossSlot104Flags, DB(DS_BossSlot104Flags) | 0x40);
+    SET_DB(DS_BossSlot105Flags, DB(DS_BossSlot105Flags) | 0x40);
+    SET_DB(DS_BossSlot106Flags, DB(DS_BossSlot106Flags) | 0x40);
+    SET_DB(DS_BossSlot107Flags, DB(DS_BossSlot107Flags) | 0x40);
     SET_DB(DS_PlayerAltModeFlag, 0);
     IncrementBossCounter();
     uint16_t dmg = DB(DS_PlayerAttackPower);
@@ -1178,7 +1178,7 @@ int SetGaugeSprites(uint16_t cx)
 }
 
 /* UpdateBossFight (cs:70D7): the boss state machine over BossState (0FFh = inactive; 6 = defeated,
- * set in BossHit; 0..7 active). Movement, tile clamps, animation op (sub_93B2) and hazard test. */
+ * set in BossHit; 0..7 active). Movement, tile clamps, animation op (PlaceBossParts) and hazard test. */
 int UpdateBossFight(void)
 {
     uint16_t cx, di, ax, dist, anim, bx, diff, a, q, v, vx, vy, lim, t;
@@ -1186,14 +1186,14 @@ int UpdateBossFight(void)
     int st;
 
     cx = (uint16_t)(DW(DS_BossEnergy) >> 3);
-    di = DW(DS_word_564C);
+    di = DW(DS_BossSlot103Frame);
     if (di == 0xFFFF || DB(DS_BossState) == 6 || !(di & 0x2000)) cx = 0;
     st = SetGaugeSprites(cx);
     if (st) return st;
 
     ax = (uint16_t)(sar16(DW(DS_BossVelX), 4) + DW(DS_BossX));
-    if (!((int16_t)ax < 0) && !((int16_t)DW(DS_word_91F7) > (int16_t)ax) &&
-        !((int16_t)DW(DS_word_91F9) < (int16_t)ax))
+    if (!((int16_t)ax < 0) && !((int16_t)DW(DS_BossMinX) > (int16_t)ax) &&
+        !((int16_t)DW(DS_BossMaxX) < (int16_t)ax))
         SET_DW(DS_BossX, ax);
 
     SET_DW(DS_BossY, (uint16_t)(DW(DS_BossY) + sar16(DW(DS_BossVelY), 4)));
@@ -1209,7 +1209,7 @@ int UpdateBossFight(void)
 loc_7165:
     if (!((int16_t)DW(DS_BossVelY) >= (int16_t)0xE0)) SET_DW(DS_BossVelY, (uint16_t)(DW(DS_BossVelY) + 0x10));
 loc_7172:
-    SET_DB(DS_byte_A3FA, DW(DS_BossX) < DW(DS_PlayerX) ? 1 : 0);
+    SET_DB(DS_BossMirrored, DW(DS_BossX) < DW(DS_PlayerX) ? 1 : 0);
     dist = abs16((uint16_t)(DW(DS_PlayerX) - DW(DS_BossX)));
     SET_DW(DS_BossDistX, dist);
     if (dist > 0x190) return OBJ_OK;
@@ -1251,7 +1251,7 @@ st1:   /* loc_71E0 */
         SET_DB(DS_BossState, 2);
         IncrementBossCounter();
         SET_DW(DS_BossStateTimer, 0);
-    } else if (DB(DS_AttackAnimLock) != 0 && (DB(DS_SnowFrameTick) & 7) == 0) {
+    } else if (DB(DS_AttackAnimLock) != 0 && (DB(DS_SpritePassCounter) & 7) == 0) {
         IncrementBossCounter();
     } else if (DB(DS_BossCounter) >= 0x0A) {
         SET_DB(DS_BossState, 3);
@@ -1302,7 +1302,7 @@ st2:   /* loc_726C */
         }
         goto anim;
     }
-    bx = (uint16_t)(DB(DS_byte_91FB) * 0x50);
+    bx = (uint16_t)(DB(DS_BossLevelFactor) * 0x50);
     SET_DW(DS_BossAnimPtr, 0xA45E);
     diff = (uint16_t)(DW(DS_BossX) - DW(DS_PlayerX));
     a = abs16(diff);
@@ -1387,13 +1387,13 @@ st6:   /* loc_747A: the defeat */
     SET_DW(DS_BossAnimPtr, 0xA480);
     if ((int16_t)DW(DS_BossVelY) < 0) goto anim;
     SET_DB(DS_BossState, 0xFF);
-    SET_DW(DS_word_564C, 0xFFFF);
-    SET_DW(DS_word_565E, 0xFFFF);
-    SET_DW(DS_word_5670, 0xFFFF);
-    SET_DW(DS_word_5682, 0xFFFF);
-    SET_DW(DS_word_5694, 0xFFFF);
-    SET_DW(DS_EffectOriginX, DW(DS_word_5648));
-    SET_DW(DS_EffectOriginY, DW(DS_word_564A));
+    SET_DW(DS_BossSlot103Frame, 0xFFFF);
+    SET_DW(DS_BossSlot104Frame, 0xFFFF);
+    SET_DW(DS_BossSlot105Frame, 0xFFFF);
+    SET_DW(DS_BossSlot106Frame, 0xFFFF);
+    SET_DW(DS_BossSlot107Frame, 0xFFFF);
+    SET_DW(DS_EffectOriginX, DW(DS_BossSlot103X));
+    SET_DW(DS_EffectOriginY, DW(DS_BossSlot103Y));
     SpawnFourDebrisParticles();
     SET_DW(DS_EffectOriginX, (uint16_t)(DW(DS_EffectOriginX) + 0x20));
     SET_DW(DS_EffectOriginY, (uint16_t)(DW(DS_EffectOriginY) + 0x20));
@@ -1427,25 +1427,25 @@ st7:   /* loc_74EA */
 
 anim:  /* loc_7534: the animation op, its boss-part records and the hazard test */
     anim = DW(DS_BossAnimPtr);
-    if (DW(DS_word_6C0A) != anim) {
-        SET_DW(DS_word_6C0A, anim);
-        SET_DW(DS_word_A3FF, anim);
+    if (DW(DS_BossAnimLatch) != anim) {
+        SET_DW(DS_BossAnimLatch, anim);
+        SET_DW(DS_BossAnimCursor, anim);
     }
     for (;;) {
-        bx = DW(DS_word_A3FF);
+        bx = DW(DS_BossAnimCursor);
         b = DB(bx);
         if (!(b & 0x80)) break;
-        SET_DW(DS_word_A3FF, (uint16_t)(DW(DS_word_A3FF) + cbw(b)));
+        SET_DW(DS_BossAnimCursor, (uint16_t)(DW(DS_BossAnimCursor) + cbw(b)));
     }
     al = DB(bx);
-    SET_DB(DS_byte_A3F9, al);
+    SET_DB(DS_BossOpByte, al);
     al = (uint8_t)(al & 0xBF);
-    SET_DW(DS_word_A3FF, (uint16_t)(DW(DS_word_A3FF) + 1));
-    SET_DW(DS_word_A403, DW(DS_BossX));
-    SET_DW(DS_word_A405, DW(DS_BossY));
+    SET_DW(DS_BossAnimCursor, (uint16_t)(DW(DS_BossAnimCursor) + 1));
+    SET_DW(DS_BossPart0X, DW(DS_BossX));
+    SET_DW(DS_BossPart0Y, DW(DS_BossY));
     {
         uint16_t di_out = 0;
-        sub_93B2((uint16_t)((uint16_t)al * 0x14 + BOSS_OPS_BASE), &di_out);
+        PlaceBossParts((uint16_t)((uint16_t)al * 0x14 + BOSS_OPS_BASE), &di_out);
     }
     CheckBossHits();
     return OBJ_OK;
@@ -1495,55 +1495,55 @@ int UpdateLevel5Sequence(void)
         WW(di, RS_FRAME, bp);
     }
     /* loc_6DDE: phase tables for the parts */
-    SET_DW(DS_word_5670, 0xFFFF);
-    SET_DW(DS_word_565E, 0xFFFF);
+    SET_DW(DS_BossSlot105Frame, 0xFFFF);
+    SET_DW(DS_BossSlot104Frame, 0xFFFF);
     if (DW(DS_Level5Phase) < 2) {
-        uint16_t si = (uint16_t)(0x0C * DB(DS_byte_A329) + 0xA4B5);
-        SET_DW(DS_word_566C, DW(si));
-        SET_DW(DS_word_566E, DW((uint16_t)(si + 2)));
-        SET_DW(DS_word_5670, DW((uint16_t)(si + 4)));
-        SET_DW(DS_word_565A, DW((uint16_t)(si + 6)));
-        SET_DW(DS_word_565C, DW((uint16_t)(si + 8)));
-        SET_DW(DS_word_565E, DW((uint16_t)(si + 10)));
+        uint16_t si = (uint16_t)(0x0C * DB(DS_Level5PartBPose) + 0xA4B5);
+        SET_DW(DS_BossSlot105X, DW(si));
+        SET_DW(DS_BossSlot105Y, DW((uint16_t)(si + 2)));
+        SET_DW(DS_BossSlot105Frame, DW((uint16_t)(si + 4)));
+        SET_DW(DS_BossSlot104X, DW((uint16_t)(si + 6)));
+        SET_DW(DS_BossSlot104Y, DW((uint16_t)(si + 8)));
+        SET_DW(DS_BossSlot104Frame, DW((uint16_t)(si + 10)));
     }
     {
-        uint16_t si = (uint16_t)(0x0C * DB(DS_byte_A32A) + 0xA485);
-        SET_DW(DS_word_5690, DW(si));
-        SET_DW(DS_word_5692, DW((uint16_t)(si + 2)));
-        SET_DW(DS_word_5694, DW((uint16_t)(si + 4)));
-        SET_DW(DS_word_567E, DW((uint16_t)(si + 6)));
-        SET_DW(DS_word_5680, DW((uint16_t)(si + 8)));
-        SET_DW(DS_word_5682, DW((uint16_t)(si + 10)));
+        uint16_t si = (uint16_t)(0x0C * DB(DS_Level5PartAPose) + 0xA485);
+        SET_DW(DS_BossSlot107X, DW(si));
+        SET_DW(DS_BossSlot107Y, DW((uint16_t)(si + 2)));
+        SET_DW(DS_BossSlot107Frame, DW((uint16_t)(si + 4)));
+        SET_DW(DS_BossSlot106X, DW((uint16_t)(si + 6)));
+        SET_DW(DS_BossSlot106Y, DW((uint16_t)(si + 8)));
+        SET_DW(DS_BossSlot106Frame, DW((uint16_t)(si + 10)));
     }
     {
-        uint16_t si = (uint16_t)(6 * DB(DS_byte_A328) + 0xA4E5);
-        SET_DW(DS_word_5648, DW(si));
-        SET_DW(DS_word_564A, DW((uint16_t)(si + 2)));
+        uint16_t si = (uint16_t)(6 * DB(DS_Level5PartCFrame) + 0xA4E5);
+        SET_DW(DS_BossSlot103X, DW(si));
+        SET_DW(DS_BossSlot103Y, DW((uint16_t)(si + 2)));
         uint16_t third = DW((uint16_t)(si + 4));
-        SET_DW(DS_word_564C, DW(DS_Level5Phase) == 0 ? third : 0xFFFF);
+        SET_DW(DS_BossSlot103Frame, DW(DS_Level5Phase) == 0 ? third : 0xFFFF);
     }
-    if (!(DB(DS_SnowFrameTick) & 3)) {
-        uint8_t al = (uint8_t)(DB(DS_byte_A328) + 1);
+    if (!(DB(DS_SpritePassCounter) & 3)) {
+        uint8_t al = (uint8_t)(DB(DS_Level5PartCFrame) + 1);
         if (al > 2) al = 0;
-        SET_DB(DS_byte_A328, al);
+        SET_DB(DS_Level5PartCFrame, al);
     }
-    if (DB(DS_byte_A324) == 1) {
-        SET_DB(DS_byte_A329, 2);
-        SET_DB(DS_byte_A32A, (uint8_t)(DB(DS_byte_A32A) - 1));
-        SET_DB(DS_byte_A32B, (uint8_t)(DB(DS_byte_A32B) + 5));
+    if (DB(DS_Level5HitRecoil) == 1) {
+        SET_DB(DS_Level5PartBPose, 2);
+        SET_DB(DS_Level5PartAPose, (uint8_t)(DB(DS_Level5PartAPose) - 1));
+        SET_DB(DS_Level5StepTimer, (uint8_t)(DB(DS_Level5StepTimer) + 5));
     }
-    if (DB(DS_byte_A324) != 0) {
-        SET_DB(DS_byte_A324, (uint8_t)(DB(DS_byte_A324) - 1));
+    if (DB(DS_Level5HitRecoil) != 0) {
+        SET_DB(DS_Level5HitRecoil, (uint8_t)(DB(DS_Level5HitRecoil) - 1));
         goto loc_6F8F;
     }
-    if (DB(DS_byte_A32B) != 0) goto loc_6F8F;
+    if (DB(DS_Level5StepTimer) != 0) goto loc_6F8F;
     {
-        uint8_t al = (uint8_t)(DB(DS_byte_A329) + 1);
+        uint8_t al = (uint8_t)(DB(DS_Level5PartBPose) + 1);
         if (al > 2) al = 0;
-        SET_DB(DS_byte_A329, al);
-        al = (uint8_t)(DB(DS_byte_A32A) + 1);
+        SET_DB(DS_Level5PartBPose, al);
+        al = (uint8_t)(DB(DS_Level5PartAPose) + 1);
         if (al > 2) al = 0;
-        SET_DB(DS_byte_A32A, al);
+        SET_DB(DS_Level5PartAPose, al);
         uint8_t ah = 1;
         if (al != 1) {
             ah = 3;
@@ -1567,12 +1567,12 @@ int UpdateLevel5Sequence(void)
                 WB(p, L5P_DRIFT_STEP, 4);
             }
         }
-        SET_DB(DS_byte_A32B, ah);
-        SET_DB(DS_byte_A32C, (uint8_t)(DB(DS_byte_A32C) - 1));
-        if (DB(DS_byte_A32C) == 0) {
-            SET_DB(DS_byte_A32C, (uint8_t)((NextWindRandom() & 0x0F) << 3));
-            SET_DB(DS_byte_A32B, (uint8_t)(((NextWindRandom() & 0x0F) << 3) + 0x40));
-            SET_DB(DS_byte_A329, 0);
+        SET_DB(DS_Level5StepTimer, ah);
+        SET_DB(DS_Level5StepsLeft, (uint8_t)(DB(DS_Level5StepsLeft) - 1));
+        if (DB(DS_Level5StepsLeft) == 0) {
+            SET_DB(DS_Level5StepsLeft, (uint8_t)((NextWindRandom() & 0x0F) << 3));
+            SET_DB(DS_Level5StepTimer, (uint8_t)(((NextWindRandom() & 0x0F) << 3) + 0x40));
+            SET_DB(DS_Level5PartBPose, 0);
         }
     }
     goto loc_6F3C;
@@ -1602,7 +1602,7 @@ loc_6F8F:
     if (DB(DS_LandingFlag) == 0) goto loc_6FBB;
     {
         uint16_t ax = 0xFFC0;
-        if (DB(DS_byte_27EA) != 0) ax = 0xFF80;
+        if (DB(DS_InputUp) != 0) ax = 0xFF80;
         SET_DW(DS_PlayerVelY, ax);
     }
 
@@ -1629,18 +1629,18 @@ loc_7001:
         WB(si, 5, RB(si, 5) ^ 0x40);
         if (DW(DS_Level5Phase) != 0) WB((uint16_t)(si - 0x0D), 0, RB((uint16_t)(si - 0x0D), 0) ^ 0x40);
         WW(di, 4, 0xFFFF);
-        SET_DB(DS_byte_A324, 6);
+        SET_DB(DS_Level5HitRecoil, 6);
         if (DW(DS_Level5Phase) < 2) {
-            SET_DB(DS_byte_A329, 3);
-            SET_DB(DS_byte_A32A, 3);
+            SET_DB(DS_Level5PartBPose, 3);
+            SET_DB(DS_Level5PartAPose, 3);
         }
-        SET_DB(DS_byte_A325, (uint8_t)(DB(DS_byte_A325) - 1));
-        if (DB(DS_byte_A325) != 0) goto loc_70A5;
-        SET_DB(DS_byte_A325, 7);
+        SET_DB(DS_Level5HitsLeft, (uint8_t)(DB(DS_Level5HitsLeft) - 1));
+        if (DB(DS_Level5HitsLeft) != 0) goto loc_70A5;
+        SET_DB(DS_Level5HitsLeft, 7);
         SET_DW(DS_Level5Phase, (uint16_t)(DW(DS_Level5Phase) + 1));
         if (DW(DS_Level5Phase) != 3) goto loc_70A5;
-        SET_DW(DS_EffectOriginX, (uint16_t)(DW(DS_word_5648) - 0xC8));
-        SET_DW(DS_EffectOriginY, DW(DS_word_564A));
+        SET_DW(DS_EffectOriginX, (uint16_t)(DW(DS_BossSlot103X) - 0xC8));
+        SET_DW(DS_EffectOriginY, DW(DS_BossSlot103Y));
         SpawnFourDebrisParticles();
         SET_DW(DS_EffectOriginX, (uint16_t)(DW(DS_EffectOriginX) + 0x20));
         SET_DW(DS_EffectOriginY, (uint16_t)(DW(DS_EffectOriginY) + 0x20));
@@ -1667,7 +1667,7 @@ loc_70A5:
     DrainPlayerEnergy();
 
 loc_70CB:
-    SET_DB(DS_byte_A32B, sat_dec8(DB(DS_byte_A32B)));
+    SET_DB(DS_Level5StepTimer, sat_dec8(DB(DS_Level5StepTimer)));
     return OBJ_OK;
 }
 
@@ -1724,28 +1724,28 @@ int RunLevel9Script(void)
 {
     SET_ES(0xA000);                           /* ES = VGA window for the rest of the frame (never restored) */
     if (DW(DS_Level9ScriptPtr) == 0xFFFF) {
-        SET_DW(DS_word_A4F7, 0xA4F9);
-        SET_DW(DS_word_A519, 0x18);
-        SET_DB(DS_byte_A515, 0);
-        SET_DB(DS_byte_A516, 3);
+        SET_DW(DS_Level9ScheduleCursor, 0xA4F9);
+        SET_DW(DS_Level9BossEnergy, 0x18);
+        SET_DB(DS_Level9RepeatsLeft, 0);
+        SET_DB(DS_Level9HitCycle, 3);
     }
-    int st = SetGaugeSprites((uint16_t)((int16_t)DW(DS_word_A519) >> 2));
+    int st = SetGaugeSprites((uint16_t)((int16_t)DW(DS_Level9BossEnergy) >> 2));
     if (st) return st;
-    if (DW(DS_word_A519) == 0) {
+    if (DW(DS_Level9BossEnergy) == 0) {
         DrawLevel9Panel(2);
         return OBJ_OK;
     }
-    if (DB(DS_byte_A515) == 0) {
-        uint16_t bx = DW(DS_word_A4F7);
+    if (DB(DS_Level9RepeatsLeft) == 0) {
+        uint16_t bx = DW(DS_Level9ScheduleCursor);
         uint16_t ax = DW(bx);
         if (ax == 0xFFFF) {
             bx = (uint16_t)(bx + DW((uint16_t)(bx + 2)));
             ax = DW(bx);
         }
         SET_DW(DS_Level9ScriptPtr, ax);
-        SET_DB(DS_byte_A515, DB((uint16_t)(bx + 2)));
+        SET_DB(DS_Level9RepeatsLeft, DB((uint16_t)(bx + 2)));
         bx = (uint16_t)(bx + 4);
-        SET_DW(DS_word_A4F7, bx);
+        SET_DW(DS_Level9ScheduleCursor, bx);
     }
     uint16_t si = HAZARD_SLOT1;
     for (int n = 4; n > 0; n--, si = (uint16_t)(si + RS_SIZE)) {
@@ -1753,12 +1753,12 @@ int RunLevel9Script(void)
         if (((uint16_t)(RW(si, 0) - 0xB9)) >= 0x32) continue;
         if (((uint16_t)(RW(si, 2) - 0x1E)) >= 0x32) continue;
         SET_DW(DS_Level9ScriptPtr, 0xA534);
-        uint8_t nv = sat_dec8(DB(DS_word_A519));
-        SET_DB(DS_word_A519, nv);
+        uint8_t nv = sat_dec8(DB(DS_Level9BossEnergy));
+        SET_DB(DS_Level9BossEnergy, nv);
         if (nv == 0) EmitLevel9Sparkles();
-        SET_DB(DS_byte_A516, (uint8_t)(DB(DS_byte_A516) + 1));
-        SET_DB(DS_byte_A516, DB(DS_byte_A516) & 3);
-        if (DB(DS_byte_A516) == 0) SET_DW(DS_Level9ScriptPtr, 0xA540);
+        SET_DB(DS_Level9HitCycle, (uint8_t)(DB(DS_Level9HitCycle) + 1));
+        SET_DB(DS_Level9HitCycle, DB(DS_Level9HitCycle) & 3);
+        if (DB(DS_Level9HitCycle) == 0) SET_DW(DS_Level9ScriptPtr, 0xA540);
         break;
     }
     uint16_t bx = DW(DS_Level9ScriptPtr);
@@ -1772,7 +1772,7 @@ int RunLevel9Script(void)
             DrawLevel9Panel(al);
             return OBJ_OK;
         }
-        if (al != 3) SET_DB(DS_byte_A515, sat_dec8(DB(DS_byte_A515)));
+        if (al != 3) SET_DB(DS_Level9RepeatsLeft, sat_dec8(DB(DS_Level9RepeatsLeft)));
         bx = (uint16_t)(bx + cbw(al));
         SET_DW(DS_Level9ScriptPtr, bx);
     }
@@ -1816,8 +1816,8 @@ void SpawnFallingParticle(void)
     WW(si, RS_STATE, 0);
 }
 
-/* unused_81B0 (cs:81B0): a bare STC, nothing calls it. */
-int unused_81B0(void)
+/* DeadStcReturn (cs:81B0): a bare STC, nothing calls it. */
+int DeadStcReturn(void)
 {
     return 1;
 }
@@ -1895,14 +1895,14 @@ int UpdateObjects(void)
             if ((int16_t)dx >= 0) break;
             bx = (uint16_t)(bx + dx);
         }
-        uint8_t ah = (uint8_t)((dx >> 8) & 0xE0) | DB(DS_word_6BE2);
+        uint8_t ah = (uint8_t)((dx >> 8) & 0xE0) | DB(DS_EnemyTransformTimer);
         SET_DB(DS_ScriptFrameFlags, ah);
         dx = (uint16_t)(dx + 0x138);
         int notfound = 0;
-        if (DW(DS_word_6BE2) == 0) {
+        if (DW(DS_EnemyTransformTimer) == 0) {
             notfound = 1;
         } else {
-            if (DW(DS_word_6BE2) == 7) SET_DB(DS_ShakeMagnitude, 9);
+            if (DW(DS_EnemyTransformTimer) == 7) SET_DB(DS_ShakeMagnitude, 9);
             dx &= 0x1FFF;
             uint16_t di = FRAME_MAP;
             for (;;) {
@@ -1934,7 +1934,7 @@ int UpdateObjects(void)
         uint8_t stride = DB(e);
         if (stride >= 0x32) break;
         if (RW(e, ENT_SPRITE) != 0xFFFF && !(RB(e, ENT_FLAGS) & 4) &&
-            (DB(DS_byte_B198) == 1 || !(RB(e, ENT_KIND) & 0x80))) {
+            (DB(DS_ExpertMode) == 1 || !(RB(e, ENT_KIND) & 0x80))) {
             uint16_t index = (uint8_t)(RB(e, ENT_KIND) << 1);
             int cf = 0;
             uint16_t es_saved = pre2_es;      /* the handler call sits between push es / pop es */
@@ -2061,7 +2061,7 @@ EXPORT int c_DrainPlayerEnergy(Regs *r) { DrainPlayerEnergy(); r->ds = DATA_SEG;
 
 EXPORT int c_IncrementBossCounter(Regs *r) { IncrementBossCounter(); r->ds = DATA_SEG; return 0; }
 
-EXPORT int c_unused_81B0(Regs *r) { set_cf(r, unused_81B0()); r->ds = DATA_SEG; return 0; }
+EXPORT int c_DeadStcReturn(Regs *r) { set_cf(r, DeadStcReturn()); r->ds = DATA_SEG; return 0; }
 
 EXPORT int c_CheckHazardHitsBoss(Regs *r) { set_cf(r, CheckHazardHitsBoss(r->si)); r->ds = DATA_SEG; return 0; }
 

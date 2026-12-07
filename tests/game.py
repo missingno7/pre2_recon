@@ -1,11 +1,11 @@
-"""Top level (c/game.c) vs the original: level start (loc_01AB .. MainFrameLoop) and runs of
+"""Top level (c/game.c) vs the original: level start (LevelStart .. MainFrameLoop) and runs of
 MainFrameLoop iterations from a real started level.
 
 Boot-lite state, produced by the oracle itself: memory top, free paragraph pointer, the
-ALLFONTS sheet in word_003D (the HUD/font graphics loaded at startup), the sprite sheet
-(LoadSpriteSheet), word_0039, every resource slot set to disk loading (bit 02h cleared, as
+ALLFONTS sheet in FontSheetSegment (the HUD/font graphics loaded at startup), the sprite sheet
+(LoadSpriteSheet), SceneHeapBase, every resource slot set to disk loading (bit 02h cleared, as
 InitResourceMemory does without /L), sound off (SoundState 0, no SB). The level start case
-enters at loc_01AB with the ES the original would hold (A000h on the CurrentLevel < 0Ah
+enters at LevelStart with the ES the original would hold (A000h on the CurrentLevel < 0Ah
 path, after ShowWorldMapScrollIn) and stops at MainFrameLoop. The frame cases start from a
 cached level start, preset the timer so each PresentFrame's tick wait ends at once, and
 stop at the loop's back edge after N iterations (the C entry runs N MainFrameSteps).
@@ -27,9 +27,9 @@ def boot(m):
     for i in range(0x800): m.wb(0x3F + i, m.rb(i, seg=r['AX']))         # ds:003F, as ProgramEntry
     m.ww(m.data('NextFreeSegment'), R.FREE)
     r = m.call('LoadSqzFile', {'DX': 0x15}, budget=200_000_000)        # ALLFONTS.SQZ
-    m.ww(m.data('word_003D'), r['AX'])
+    m.ww(m.data('FontSheetSegment'), r['AX'])
     m.call('LoadSpriteSheet', budget=300_000_000)
-    m.ww(m.data('word_0039'), m.rw(m.data('NextFreeSegment')))
+    m.ww(m.data('SceneHeapBase'), m.rw(m.data('NextFreeSegment')))
     flags = m.data('ResourceFlags')
     for i in range(18):
         m.wb(flags + i, m.rb(flags + i) & ~0x02)
@@ -67,19 +67,19 @@ def level_setup(level, es):
         clear_stops(m)
         booted(m)
         m.wb(m.data('CurrentLevel'), level)
-        m.wb(m.data('byte_B198'), 0)
+        m.wb(m.data('ExpertMode'), 0)
         tick = m.rw(m.code('TimerTickCount'), seg=CODE_SEG)
-        m.ww(m.data('word_27EE'), (tick - 3) & 0xFFFF)          # PresentFrame's tick wait ends at once
+        m.ww(m.data('LastFrameTick'), (tick - 3) & 0xFFFF)          # PresentFrame's tick wait ends at once
         stop_after(m, 'MainFrameLoop')
     return s
 
 CASES = []
 for level in (0, 3, 7):
-    CASES.append(Case(f'level start, level {level} (ES = A000h: the slot fill goes to VRAM)', 'loc_01AB',
-                      'c_loc_01AB', regs={'ES': 0xA000}, setup=level_setup(level, 0xA000), files=True,
+    CASES.append(Case(f'level start, level {level} (ES = A000h: the slot fill goes to VRAM)', 'LevelStart',
+                      'c_LevelStart', regs={'ES': 0xA000}, setup=level_setup(level, 0xA000), files=True,
                       budget=400_000_000, tick_model=True, port_inputs={0x201: 0xFF}))
 for level, es in ((0x0B, DATA_SEG), (0x0C, 0xA000)):
-    CASES.append(Case(f'level start, level {level:X}h with ES = {es:04X}h', 'loc_01AB', 'c_loc_01AB',
+    CASES.append(Case(f'level start, level {level:X}h with ES = {es:04X}h', 'LevelStart', 'c_LevelStart',
                       regs={'ES': es}, setup=level_setup(level, es), files=True, budget=400_000_000,
                       tick_model=True, port_inputs={0x201: 0xFF}))
 
@@ -91,10 +91,10 @@ def started(m, level):
         booted(m)
         m.wb(m.data('CurrentLevel'), level)
         tick = m.rw(m.code('TimerTickCount'), seg=CODE_SEG)
-        m.ww(m.data('word_27EE'), (tick - 3) & 0xFFFF)
+        m.ww(m.data('LastFrameTick'), (tick - 3) & 0xFFFF)
         stop_after(m, 'MainFrameLoop')
         case_dos = m.ints.get(0x21); m.ints[0x21] = DosFiles()
-        m.call('loc_01AB', {'ES': 0xA000}, budget=400_000_000)
+        m.call('LevelStart', {'ES': 0xA000}, budget=400_000_000)
         m.ints[0x21] = case_dos
         clear_stops(m)
         m.ports.log.clear()
@@ -108,7 +108,7 @@ def frames_setup(level, n, keys=()):
         clear_stops(m)
         started(m, level)
         tick = m.rw(m.code('TimerTickCount'), seg=CODE_SEG)
-        m.ww(m.data('word_27EE'), (tick - 3) & 0xFFFF)          # first frame wait ends at once
+        m.ww(m.data('LastFrameTick'), (tick - 3) & 0xFFFF)          # first frame wait ends at once
         for k in keys: m.wb(m.data('KeyDownTable') + k, 0xFF)
         stop_after(m, m.code('loc_0261') + 15, n)              # the jmp short MainFrameLoop
         stop_after(m, 'LevelRestart')
@@ -136,7 +136,7 @@ def restart_setup(level, **state):
         clear_stops(m)
         started(m, level)
         tick = m.rw(m.code('TimerTickCount'), seg=CODE_SEG)
-        m.ww(m.data('word_27EE'), (tick - 3) & 0xFFFF)
+        m.ww(m.data('LastFrameTick'), (tick - 3) & 0xFFFF)
         for name, v in state.items(): m.wb(m.data(name), v)
         stop_after(m, 'MainFrameLoop', 2)      # the entry is the first hit
         stop_after(m, 'RunFrontEnd')           # AX = 1 paths are not part of these cases
@@ -191,7 +191,7 @@ def press_release_c(d):
 
 # ---- every level: the level start and three frames ----------------------------------------
 for level in (1, 2, 4, 5, 6, 8, 9, 0x0A, 0x0D, 0x0E, 0x0F):
-    CASES.append(Case(f'level start, level {level:X}h (ES = A000h)', 'loc_01AB', 'c_loc_01AB',
+    CASES.append(Case(f'level start, level {level:X}h (ES = A000h)', 'LevelStart', 'c_LevelStart',
                       regs={'ES': 0xA000}, setup=level_setup(level, 0xA000), files=True,
                       budget=400_000_000, tick_model=True, port_inputs={0x201: 0xFF}))
 for level in (1, 2, 4, 5, 6, 7, 8, 9, 0x0A, 0x0B, 0x0C, 0x0D, 0x0E, 0x0F):
@@ -215,7 +215,7 @@ for level, what, state in (
         (0, 'game over: EndSignal 1 in level 0 (death bounce, game-over screen left by RETURN, front end)',
          {'EndSignal': 1, 'held': (RETURN_KEY,)}),
         (0x0B, 'game over in bonus level 0Bh', {'EndSignal': 1, 'held': (RETURN_KEY,)}),
-        (7, 'beginner reaches level 8: exit of level 7, CASTLE picture, front end', {'LevelEndMode': 1, 'byte_B198': 0})):
+        (7, 'beginner reaches level 8: exit of level 7, CASTLE picture, front end', {'LevelEndMode': 1, 'ExpertMode': 0})):
     CASES.append(Case(f'restart: {what}', 'MainFrameLoop', 'c_MainFrameLoopRestart', regs={'CX': 1},
                       setup=restart_keys_setup(level, **state), files=True, budget=4_000_000_000,
                       tick_model=True, port_inputs={0x201: 0xFF}, c_setup=press_release_c))
@@ -239,13 +239,13 @@ def demo_frames_setup(level, n, expert):
     base = frames_setup(level, n)
     def s(m):
         base(m)
-        m.wb(m.data('byte_2879'), 1); m.ww(m.data('word_287A'), 0)
-        m.wb(m.data('byte_287C'), 0); m.wb(m.data('byte_287D'), 0); m.wb(m.data('byte_B198'), expert)
+        m.wb(m.data('DemoPlayback'), 1); m.ww(m.data('InputLogCursor'), 0)
+        m.wb(m.data('DemoInputValue'), 0); m.wb(m.data('DemoRepeatCount'), 0); m.wb(m.data('ExpertMode'), expert)
     return s
 CASES.append(Case('demo playback: level 0 expert from the KEYB log, 12 frames', 'MainFrameLoop', 'c_MainFrameLoop',
                   regs={'CX': 12}, setup=demo_frames_setup(0, 12, 1), files=True, budget=1_500_000_000,
                   tick_model=True, port_inputs={0x201: 0xFF}))
 CASES.append(Case('restart: demo aborted by a key (LastScanCode): game over without its screen, front end',
                   'MainFrameLoop', 'c_MainFrameLoopRestart', regs={'CX': 1},
-                  setup=restart_keys_setup(0, byte_2879=1, LastScanCode=0x1C), files=True, budget=4_000_000_000,
+                  setup=restart_keys_setup(0, DemoPlayback=1, LastScanCode=0x1C), files=True, budget=4_000_000_000,
                   tick_model=True, port_inputs={0x201: 0xFF}, c_setup=press_release_c))

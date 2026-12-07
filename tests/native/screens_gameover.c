@@ -41,8 +41,8 @@ static void event(const SceneEvent *e)
 static void poll(int waiting)
 {
     if (!waiting) return;
-    if (last_tick != DW(DS_SnowFrameTick)) {
-        last_tick = DW(DS_SnowFrameTick); checked++;
+    if (last_tick != DW(DS_SpritePassCounter)) {
+        last_tick = DW(DS_SpritePassCounter); checked++;
         unsigned bad = 0, first = 0;
         for (unsigned a = 0; a < 65536; a++) if (!rectangles[a]) for (unsigned d = 0; d < 8; d++) {
             unsigned colour = 0;
@@ -59,7 +59,7 @@ static void poll(int waiting)
         }
     }
     SET_CW(CS_TimerTickCount, (uint16_t)(CW(CS_TimerTickCount) + 3));
-    SET_DW(DS_word_27F0, (uint16_t)(DW(DS_word_27F0) + 3));
+    SET_DW(DS_SlowTickCount, (uint16_t)(DW(DS_SlowTickCount) + 3));
 }
 
 int main(int argc, char **argv)
@@ -69,7 +69,7 @@ int main(int argc, char **argv)
     pre2_host_poll = poll; pre2_host_io = 0; vga_status_hook = status; vga_access_hook = 0;
     SET_CB(CS_OptionVByte, 5); SET_CW(CS_OptionBits, 0); SET_CW(CS_ConventionalTopSeg, 0xA000);
     SET_DW(DS_NextFreeSegment, 0x4000); SET_DB(DS_ResourceFlags + 11, 8);
-    SET_DB(DS_byte_27E4, 0xFF); SET_CB(CS_CpuClass, 3); SET_CB(CS_SbDetected, 0);
+    SET_DB(DS_JoystickShift, 0xFF); SET_CB(CS_CpuClass, 3); SET_CB(CS_SbDetected, 0);
     SetLevelVideoMode();
     if (LoadSpriteSheet()) return 1;
     RunGameOverScreen();

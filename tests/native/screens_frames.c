@@ -60,7 +60,7 @@ static void service(void)
     if (!enter_code) { script_service(); return; }
     if (strcmp(pre2_phase, "RunFrontEnd()")) { script_service(); return; }
     if (script.down) { rt_key_at(0x9C, rt_now()); script.down = 0; }
-    if (!requested) { SET_DB(DS_byte_27F7, 1); requested = 1; }
+    if (!requested) { SET_DB(DS_KeyDown2, 1); requested = 1; }
 }
 
 static void display(uint64_t t, uint16_t start)

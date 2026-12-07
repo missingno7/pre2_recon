@@ -5,7 +5,7 @@
  * interrupt entry and are not part of these functions.
  *
  *   loc_07AD        tick path: TimerTickCount, the 4-tick divider, then loc_17C0 or EOI.
- *   loc_17C0        BIOS tick body: word_27F0/27F2 count, 40:40h motor timeout, 40:6Ch
+ *   loc_17C0        BIOS tick body: SlowTickCount/27F2 count, 40:40h motor timeout, 40:6Ch
  *                   day counter with the midnight wrap at 1800B0h. While DOS is busy
  *                   (the in-DOS flag, see below) it chains to the previous INT 08h vector.
  *   SpeakerTimerIsr PC speaker sequence (PIT ch2, port 42h), then the tick path. Installed

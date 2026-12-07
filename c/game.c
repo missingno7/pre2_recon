@@ -110,7 +110,7 @@ int ProgramEntry(void)
     STEP(SetLevelVideoMode());
     if ((r = load(0x000C, &seg))) return r;             /* KEYB.SQZ */
     SET_DW(DS_NextFreeSegment, seg);
-    SET_DW(DS_word_003D, seg);
+    SET_DW(DS_FontSheetSegment, seg);
     SET_ES(DATA_SEG);
     for (uint16_t i = 0; i < 0x800; i++) wr8(DATA_SEG, (uint16_t)(0x3F + i), rd8(seg, i));
     port_out8(0x40, 0x00); port_out8(0x40, 0x40);       /* PIT ch0 divisor 4000h */
@@ -127,10 +127,10 @@ int ProgramEntry(void)
     if ((r = STEP(InitResourceMemory()))) return r;
     if (CW(CS_OptionBits) & 2) {
         if ((r = load(0x0022, &seg))) return r;         /* FRONT.SQZ */
-        SET_DW(DS_word_003B, seg);
+        SET_DW(DS_ForegroundTileSegment, seg);
     }
     if ((r = STEP(LoadSpriteSheet()))) return r;
-    SET_DW(DS_word_0039, DW(DS_NextFreeSegment));
+    SET_DW(DS_SceneHeapBase, DW(DS_NextFreeSegment));
     return LevelRestart(DW(DS_NextFreeSegment));
 }
 
@@ -143,7 +143,7 @@ static int restart_to_level(uint16_t *ax, int stop_at_front_end)
     int r;
     uint16_t seg;
     for (;;) {
-        SET_DW(DS_NextFreeSegment, DW(DS_word_0039));
+        SET_DW(DS_NextFreeSegment, DW(DS_SceneHeapBase));
         if (*ax) {
             STEP(FadeOutPaletteToBlack());
             STEP(SetLevelVideoMode());
@@ -151,13 +151,13 @@ static int restart_to_level(uint16_t *ax, int stop_at_front_end)
             SET_DB(DS_BonusLetterMask, 0);
             SET_DB(DS_PlayerAttackPower, 0x14);
             SET_DB(DS_PlayerWeaponType, 0);
-            SET_DB(DS_byte_6CA8, 0);
+            SET_DB(DS_SpecialItemMask, 0);
             if ((r = ActivateResourceSlot(3))) return r;
             if (stop_at_front_end) return GAME_AT_FRONT_END;
             if ((r = STEP(RunFrontEnd()))) return r;
         }
         uint8_t level = DB(DS_CurrentLevel);
-        if (level >= 8 && level < 0x0A && DB(DS_byte_B198) == 0) {
+        if (level >= 8 && level < 0x0A && DB(DS_ExpertMode) == 0) {
             if ((r = load(0x002C, &seg))) return r;     /* CASTLE.SQZ */
             SET_DW(DS_NextFreeSegment, seg);
             SET_DW(DS_LevelSegment, seg);
@@ -186,13 +186,13 @@ int LevelRestart(uint16_t ax)
     }
 }
 
-/* loc_01AB .. MainFrameLoop: activate the level's resource slot, set up and show the level.
+/* LevelStart .. MainFrameLoop: activate the level's resource slot, set up and show the level.
  * The fill at loc_01C4 uses the ES the code before it left (see the file comment). */
 int LevelStart(void)
 {
     int r;
     pre2_view_begin_level();
-    if ((r = ActivateResourceSlot(DB((uint16_t)(DS_byte_2D20 + DB(DS_CurrentLevel)))))) return r;
+    if ((r = ActivateResourceSlot(DB((uint16_t)(DS_LevelMusicSlot + DB(DS_CurrentLevel)))))) return r;
     if (DB(DS_CurrentLevel) < 0x0A) STEP(SetLevelVideoMode());
     fill_render_slots(pre2_es);
     if ((r = LoadLevel(DB(DS_CurrentLevel)))) return r;
@@ -203,7 +203,7 @@ int LevelStart(void)
     DrawStatusBarBackground();
     CopyRingWindowToPage();
     PresentFrame();
-    SET_DW(DS_word_A341, 0);
+    SET_DW(DS_PlayerBoxSpawnIndex, 0);
     SET_DB(DS_SpawnSideToggle, 0);
     SET_DB(DS_WindRandA, 5);
     SET_DB(DS_WindRandB, 0x22);
@@ -251,7 +251,7 @@ int MainFrameStep(uint16_t *ax_out)
         if ((r = UpdateHud())) return r;
         PresentFrame();
         StepPaletteFade();
-        sub_67D7();
+        ApplyCollectionRewards();
         UpdateCameraShake();
     }
     return 0;
@@ -265,9 +265,9 @@ int MainFrameLoop(uint16_t *ax_out)
     return r == 1 ? 0 : r;
 }
 
-/* Test entries: c_loc_01AB runs LevelStart (ES from the register file via pre2_es); c_MainFrameLoop
+/* Test entries: c_LevelStart runs LevelStart (ES from the register file via pre2_es); c_MainFrameLoop
  * runs CX iterations (stopping early when a restart is requested; AX = its value). */
-EXPORT int c_loc_01AB(Regs *r) { (void)r; return LevelStart(); }
+EXPORT int c_LevelStart(Regs *r) { (void)r; return LevelStart(); }
 /* c_LevelRestart: LevelRestart with AX up to the first frame (the oracle stops at
  * MainFrameLoop) or up to RunFrontEnd (the oracle stops at its entry). c_MainFrameLoopRestart:
  * up to CX frames; a restart requested by UpdateLevelState runs on to the next level's first

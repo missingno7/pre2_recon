@@ -7,7 +7,7 @@ the years whose decoding loses an 8-bit carry (2048, 2049), on the clock error p
 random BCD values (fixed seed).
 
 Screens: frame waits are bounded by state. Each button wait (WaitForButtonPressRelease) gets
-two playback entries of the input log (DATA:003Fh, byte_2879 = 1): a button-down poll and a
+two playback entries of the input log (DATA:003Fh, DemoPlayback = 1): a button-down poll and a
 button-up poll, so both loops of the wait end after one poll each. ShowCreditsTimed's loop
 ends at its first poll (playback entry with the button bit set). The C side calls
 platform_poll() in that loop, which the oracle never reaches.
@@ -91,26 +91,26 @@ def base(m, clock=DEFAULT_CLOCK_YEAR, keys=None, gates=(0, 0, 0, 0), rtc_cfg=(0x
     the BIOS and RTC services and the VGA retrace model."""
     cvar(m, 'ConventionalTopSeg', CONTROL_TOP, size=2)
     dvar(m, 'NextFreeSegment', FREE, size=2)
-    dvar(m, 'word_0039', FREE, size=2)
+    dvar(m, 'SceneHeapBase', FREE, size=2)
     dvar(m, 'ClockYear', clock, size=2)
     m.write(DATA_SEG, KEYDOWN, bytes(128))
     for k, v in (keys or {}).items():
         m.wb(KEYDOWN + k, v, seg=DATA_SEG)
-    dvar(m, 'byte_2805', gates[0])
-    dvar(m, 'byte_2806', gates[1])
-    dvar(m, 'byte_2811', gates[2])
-    dvar(m, 'byte_282C', gates[3])
+    dvar(m, 'KeyDownW', gates[0])
+    dvar(m, 'KeyDownE', gates[1])
+    dvar(m, 'KeyDownCtrl', gates[2])
+    dvar(m, 'KeyDownAlt', gates[3])
     m.ints[0x10] = bios10
     m.ints[0x1A] = rtc(*rtc_cfg)
     cdll().pre2_platform_rtc(rtc_cfg[0], rtc_cfg[1], rtc_cfg[2], int(rtc_cfg[3]))
     if m.vga: m.vga.vga_set_retrace(4)
 
 def playback(m, words):
-    """Input log for PollInputState (byte_2879 = 1): one word per poll at DATA:003Fh."""
-    dvar(m, 'byte_2879', 1)
-    dvar(m, 'word_287A', 0, size=2)
-    dvar(m, 'byte_287C', 0)
-    dvar(m, 'byte_287D', 0)
+    """Input log for PollInputState (DemoPlayback = 1): one word per poll at DATA:003Fh."""
+    dvar(m, 'DemoPlayback', 1)
+    dvar(m, 'InputLogCursor', 0, size=2)
+    dvar(m, 'DemoInputValue', 0)
+    dvar(m, 'DemoRepeatCount', 0)
     for k, w in enumerate(words):
         m.ww(0x3F + 2 * k, w)
 
@@ -190,7 +190,7 @@ def timed(title, words):
     def setup(m):
         base(m)
         set_up(m, words)
-        dvar(m, 'word_27F0', 0x0100, size=2)
+        dvar(m, 'SlowTickCount', 0x0100, size=2)
     CASES.append(Case(title, 'ShowCreditsTimed', 'c_ShowCreditsTimed', setup=setup,
                       ranges=[(0x0040, 0, 0x100)]))
 timed('timed credits: button ends it', (BUTTON_DOWN,))

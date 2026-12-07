@@ -31,8 +31,8 @@ static void button(int waiting)
     (void)waiting;
     /* Inspect mode 12 before the wait restores mode 0D. */
     if (!button_polls) equal("button wait / complete picture or credits");
-    SET_DB(DS_byte_2832, (++button_polls & 1) ? 1 : 0);
-    SET_DB(DS_byte_2810, 0); SET_DB(DS_byte_282D, 0);
+    SET_DB(DS_KeyDownF4, (++button_polls & 1) ? 1 : 0);
+    SET_DB(DS_KeyDownEnter, 0); SET_DB(DS_KeyDownSpace, 0);
 }
 
 static void observe(const SceneEvent *e)
@@ -45,7 +45,7 @@ static void observe(const SceneEvent *e)
         /* Exercise four input characters, wrong-code hold/reset, then cancellation. */
         if (typed_code && map_frames >= 10 && map_frames < 14)
             SET_DB(DS_LastScanCode, (uint8_t)(2 + map_frames - 10));
-        if (map_frames >= 200) { SET_DB(DS_byte_2810, 1); SET_DB(DS_LastScanCode, 0); }
+        if (map_frames >= 200) { SET_DB(DS_KeyDownEnter, 1); SET_DB(DS_LastScanCode, 0); }
     }
 }
 
@@ -59,9 +59,9 @@ static void reset(void)
     SET_CB(CS_OptionVByte, 5); SET_CB(CS_CpuClass, 3);
     SET_CB(CS_SbDetected, 0); SET_CW(CS_OptionBits, 0);
     SET_CW(CS_ConventionalTopSeg, 0xA000);
-    SET_DW(DS_NextFreeSegment, 0x4000); SET_DW(DS_word_0039, 0x4000);
-    SET_DW(DS_ModuleSegment, 0x3000); SET_DW(DS_word_003D, 0x7000);
-    SET_DB(DS_byte_27E4, 0xFF);
+    SET_DW(DS_NextFreeSegment, 0x4000); SET_DW(DS_SceneHeapBase, 0x4000);
+    SET_DW(DS_ModuleSegment, 0x3000); SET_DW(DS_FontSheetSegment, 0x7000);
+    SET_DB(DS_JoystickShift, 0xFF);
     for (unsigned i = 0; i < 65536; i++) wr8(0x7000, (uint16_t)i, (uint8_t)(i * 73 + (i >> 7)));
     SetLevelVideoMode();
 }
@@ -92,7 +92,7 @@ static void maps(void)
     }
     reset(); pre2_host_poll = 0;
     SET_DB(DS_ResourceFlags + 5, 8); SET_DB(DS_CurrentLevel, 7);
-    SET_DW(DS_word_7522, 0x0810); SET_DW(DS_word_62DA, 0); SET_DW(DS_word_667A, 0x6000);
+    SET_DW(DS_MapMarkerFrameSize, 0x0810); SET_DW(DS_MapMarkerFrameOffset, 0); SET_DW(DS_MapMarkerFrameSegment, 0x6000);
     for (unsigned i = 0; i < 80; i++) wr8(0x6000, (uint16_t)i, (uint8_t)(i * 17));
     ShowWorldMapScrollIn(); equal("world-map marker and rolling columns");
 }
@@ -123,7 +123,7 @@ static void pictures(void)
     SET_DW(DS_DrawPage, 0xFFF0); RestoreBackdropToDrawPage(); equal("intro restore wraps");
     SET_DW(DS_DrawPage, 0x2000); SET_DB(DS_FineScroll, 185); CopyBackdropStrip(); equal("game-over backdrop strip");
     reset();
-    SET_DB(DS_byte_2811, 1); SET_DB(DS_byte_282C, 1); SET_DB(DS_byte_2806, 1);
+    SET_DB(DS_KeyDownCtrl, 1); SET_DB(DS_KeyDownAlt, 1); SET_DB(DS_KeyDownE, 1);
     if (TryShowIntroKeyed()) { printf("FAIL keyed intro gate\n"); failures++; }
     equal("keyed mode-12 intro / mode reset");
 }

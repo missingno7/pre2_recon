@@ -113,10 +113,10 @@ static void service(void)
     if (strcmp(pre2_phase, "RunFrontEnd()")) { script_service(); return; }
     if (script.down) { rt_key_at(0x9c, rt_now()); script.down = 0; }
     if (!requested) {
-        if (enter_code) SET_DB(DS_byte_27F7, 1);
+        if (enter_code) SET_DB(DS_KeyDown2, 1);
         /* MODE is the front-end options screen: request it directly, then
          * toggle beginner/expert with timed arrow taps in event(). */
-        else SET_DB(DS_byte_27F6, 1);
+        else SET_DB(DS_KeyDown1, 1);
         requested = 1;
     }
 }

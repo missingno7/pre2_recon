@@ -35,7 +35,7 @@ int main(int argc, char **argv)
 {
     rt_boot(argc > 2 ? argv[2] : "assets", 1995, 6, 1); compositor_init();
     SET_DW(DS_NextFreeSegment, 0x2530); SET_CW(CS_ConventionalTopSeg, 0xA000);
-    SET_DW(DS_word_003D, 0x8000); SET_DW(DS_word_003B, 0x7000);
+    SET_DW(DS_FontSheetSegment, 0x8000); SET_DW(DS_ForegroundTileSegment, 0x7000);
     for (unsigned a = 0; a < 65536; a++) {
         wr8(0x8000, (uint16_t)a, (uint8_t)((a * 93) ^ (a >> 3)));
         wr8(0x7000, (uint16_t)a, (uint8_t)((a * 43) ^ (a >> 5)));
@@ -76,7 +76,7 @@ int main(int argc, char **argv)
     for (int y = 0; y < 12; y++) {
         SetCpuWriteMode(); DrawForegroundTile((uint16_t)(y << 8), 5); check("foreground", y);
     }
-    SET_DW(DS_ScriptPointer, 0xF000); SET_DW(0xF000, 0xFFFF); SET_DW(DS_SnowFrameTick, 1);
+    SET_DW(DS_ScriptPointer, 0xF000); SET_DW(0xF000, 0xFFFF); SET_DW(DS_SpritePassCounter, 1);
     for (int wind = 1; wind <= 32; wind++) {
         SET_DW(DS_SnowWind, wind);
         for (int i = 0; i < 256; i++) SET_DW(DS_FlakeTable + i * 2, i * 43);

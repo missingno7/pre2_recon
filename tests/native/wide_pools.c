@@ -90,7 +90,7 @@ int main(void)
         }
         if (DW(0xDB80)!=guard) return fail("terrain producer crossed its reserved extent");
     }
-    SET_DW(DS_CameraCol,0); SET_DW(DS_CameraRow,0); SET_DB(DS_SnowFrameTick,1);
+    SET_DW(DS_CameraCol,0); SET_DW(DS_CameraRow,0); SET_DB(DS_SpritePassCounter,1);
     BuildEffectDrawList();
     for (unsigned n=0;n<70;n++) {
         uint16_t projection=pre2_pool_slot(PRE2_POOL_PROJECTION,n);

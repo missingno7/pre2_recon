@@ -188,13 +188,13 @@ static const Pre2CaveRegion cave_regions[] = {
     CAVE(0x08,0,0x55cc,0x5eec,0x62f2,52,
         "Unproven outer extent: stationary idle look reaches columns 225..236; EC right limit is known but the left separation of D0/EC destination areas is unproved"),
     CAVE(0x0d,0,0x1305,0x09c1,0x12cc,53,
-        "Unproven outer extent: stationary idle look reaches columns 187..202; LevelPropHeader 9 is conditional and reveal phases change floor classes; no invariant camera-floor proof"),
+        "Unproven outer extent: stationary idle look reaches columns 187..202; CameraBandTopRow 9 is conditional and reveal phases change floor classes; no invariant camera-floor proof"),
     CAVE(0x0d,0,0x2433,0x0ac2,0x11cb,54,
-        "Unproven outer extent: stationary idle look reaches columns 186..201; LevelPropHeader 9 is conditional and reveal phases change floor classes; no invariant camera-floor proof"),
+        "Unproven outer extent: stationary idle look reaches columns 186..201; CameraBandTopRow 9 is conditional and reveal phases change floor classes; no invariant camera-floor proof"),
     CAVE(0x0d,0,0x2419,0x0a7f,0x1189,55,
-        "Unproven outer extent: stationary idle look reaches columns 120..135; LevelPropHeader 9 is conditional and reveal phases change floor classes; no invariant camera-floor proof"),
+        "Unproven outer extent: stationary idle look reaches columns 120..135; CameraBandTopRow 9 is conditional and reveal phases change floor classes; no invariant camera-floor proof"),
     CAVE(0x0d,0,0x2400,0x0914,0x121e,56,
-        "Unproven outer extent: stationary idle look reaches columns 13..28; LevelPropHeader 9 is conditional and reveal phases change floor classes; no invariant camera-floor proof"),
+        "Unproven outer extent: stationary idle look reaches columns 13..28; CameraBandTopRow 9 is conditional and reveal phases change floor classes; no invariant camera-floor proof"),
     CAVE(0x0d,1,0x1389,0x1b19,0x2319,57,
         "full follow gate locks both axes at this authored screen"),
     CAVE(0x0d,1,0x131e,0x1b00,0x2201,58,
@@ -260,7 +260,7 @@ Pre2AuthoredRegion pre2_region_for_view(const FrameGameView *v)
 {
     unsigned level = v->level < 16 ? v->level : 0;
     Pre2AuthoredRegion r = {{0,presentation_right[level]*16,0,presentation_rows[level]*16},
-        (uint16_t)level,0,1,"LoadLevel header CameraLeftLimit; ScrollViewDown MapRows-11"};
+        (uint16_t)level,0,1,"LoadLevel header CameraRightLimitCol; ScrollViewDown MapRows-11"};
     if (v->assets) r.bounds.y1=v->assets->rows*16;
     if (level == 5) {
         if (v->level_flags & 2) {
@@ -286,7 +286,7 @@ Pre2AuthoredRegion pre2_region_for_view(const FrameGameView *v)
     }
     if (level == 14) {
         r.bounds.x1=320;
-        r.evidence="LEVELF CameraLeftLimit=0; 20-column vertical band; ScrollViewDown";
+        r.evidence="LEVELF CameraRightLimitCol=0; 20-column vertical band; ScrollViewDown";
         return r;
     }
     if (level == 13 && !v->room) {
@@ -296,7 +296,7 @@ Pre2AuthoredRegion pre2_region_for_view(const FrameGameView *v)
          * cap. The window helper separately preserves original 320 overshoots. */
         r.bounds.y1=21*16;
         r.proven_extent=0;
-        r.evidence="LEVELE content mask: final pillar base row 21; bonus rooms start row 27; LevelPropHeader 9 is not an unconditional camera bound";
+        r.evidence="LEVELE content mask: final pillar base row 21; bonus rooms start row 27; CameraBandTopRow 9 is not an unconditional camera bound";
     }
     for (unsigned i=0;i<sizeof cave_regions/sizeof *cave_regions;i++) {
         const Pre2CaveRegion *c=&cave_regions[i];

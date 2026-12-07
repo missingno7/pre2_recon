@@ -125,7 +125,7 @@ requires identical memory at every main-loop frame and step change, identical PC
 ## Presentation (c/scene.h, native/compositor.h, native/frame.h)
 
 - The game's original drawing code keeps running as the carrier of its simulation effects
-  (render_effects.md: drawn flags, the player's hurt timer, SnowFrameTick, HUD life awards,
+  (render_effects.md: drawn flags, the player's hurt timer, SpritePassCounter, HUD life awards,
   wind RNG, particle disposal, shake) and of its video bus time. Each drawing operation also
   emits one scene event at its original site with semantic parameters.
 - The compositor draws each event's visual effect natively from decoded assets into its own

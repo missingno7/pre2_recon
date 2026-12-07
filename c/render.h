@@ -55,6 +55,6 @@ void ScrollEffectSources(void);
 void SavePristineTriggerRows(void);
 void BuildDecorList(void);
 int  LoadLevel(uint16_t ax);
-void unused_443E(void);
+void DeadVgaReturn(void);
 
 #endif

@@ -44,8 +44,8 @@ void StartSoundEffect(uint16_t dx)
     if (CB(CS_AdLibEnabled) == 1 || CB(CS_SbDetected) == 1) {
         /* sample mode: BX = DX * 4 from the whole DX (not DL) */
         uint16_t bx = (uint16_t)(dx << 2);
-        SET_DW(DS_SfxPlayPos, DW((uint16_t)(bx + DS_word_1009)));
-        SET_DW(DS_SfxBytesLeft, DW((uint16_t)(bx + DS_word_100B)));
+        SET_DW(DS_SfxPlayPos, DW((uint16_t)(bx + DS_SfxStart)));
+        SET_DW(DS_SfxBytesLeft, DW((uint16_t)(bx + DS_SfxLength)));
     } else {
         /* speaker mode: AX = 10 * DL (MUL DL) + 1037h */
         SET_DW(DS_SpeakerSequencePtr, (uint16_t)(0x0Au * (uint8_t)dx + 0x1037u));
@@ -76,7 +76,7 @@ static int page_in_disk(uint16_t slot)
     uint16_t es_entry = pre2_es;                 /* unpinned: ES is pushed around the load and the copy */
     int st = LoadSqzFile(ResourceNameAt(slot), &decoded);
     if (st) return st;
-    if (DB(DS_byte_0B16) == 0) {
+    if (DB(DS_ResourcePinnedFlag) == 0) {
         uint16_t dst = DW(DS_ModuleSegment);
         for (uint16_t n = 0x105Bu; n != 0; n--) {   /* rep movsw of 8 words per paragraph */
             for (uint16_t k = 0; k < 8; k++)
@@ -93,7 +93,7 @@ static int page_in_disk(uint16_t slot)
 int PageInResource(uint16_t slot)
 {
     uint8_t flags = DB(RF(slot));
-    SET_DB(DS_byte_0B16, flags & 0x08);          /* pinned bit, 0 or 8 */
+    SET_DB(DS_ResourcePinnedFlag, flags & 0x08);          /* pinned bit, 0 or 8 */
     switch ((flags >> 1) & 3) {
     case 0:
         return page_in_disk(slot);
@@ -138,11 +138,11 @@ static int activate_slot_body(uint16_t slot)
         uint16_t w = rd16(mseg, si); si = (uint16_t)(si + 2);
         SET_DW(DS_InstrumentTable + di, (uint16_t)((uint16_t)(w << 8 | w >> 8) << 1));
         w = rd16(mseg, si); si = (uint16_t)(si + 2);
-        SET_DW(DS_word_0BD4 + di, (uint16_t)(w << 8 | w >> 8));
+        SET_DW(DS_InstrumentVolume + di, (uint16_t)(w << 8 | w >> 8));
         w = rd16(mseg, si); si = (uint16_t)(si + 2);
-        SET_DW(DS_word_0BD6 + di, (uint16_t)((uint16_t)(w << 8 | w >> 8) << 1));
+        SET_DW(DS_InstrumentLoopStart + di, (uint16_t)((uint16_t)(w << 8 | w >> 8) << 1));
         w = rd16(mseg, si); si = (uint16_t)(si + 2);
-        SET_DW(DS_word_0BD8 + di, (uint16_t)((uint16_t)(w << 8 | w >> 8) << 1));
+        SET_DW(DS_InstrumentLoopLength + di, (uint16_t)((uint16_t)(w << 8 | w >> 8) << 1));
         di = (uint16_t)(di + 0x10);
         count--;
     } while (count != 0);
@@ -179,9 +179,9 @@ static int activate_slot_body(uint16_t slot)
     for (uint16_t k = 0; k < instruments; k++) {
         uint16_t offset = si;
         si &= 0x0F;
-        SET_DW(DS_word_0BDA + bx, si);
+        SET_DW(DS_InstrumentSampleOffset + bx, si);
         seg = (uint16_t)(seg + (offset >> 4));
-        SET_DW(DS_word_0BDC + bx, seg);
+        SET_DW(DS_InstrumentSampleSegment + bx, seg);
         uint16_t bp = DW(DS_InstrumentTable + bx);
         if (bp != 0) {
             uint16_t d = si;
@@ -242,7 +242,7 @@ int ActivateResourceSlot(uint16_t slot)
     int st = SYS_OK;
     uint16_t es_saved = pre2_es;                 /* push es ... pop es: every register is preserved */
     SET_DW(DS_NextFreeSegment, (uint16_t)(DW(DS_NextFreeSegment) + 0x80));
-    if (CB(CS_SbDetected) != 0 && !(DB(RF(slot)) & 1) && DB(DS_byte_2879) != 1) {
+    if (CB(CS_SbDetected) != 0 && !(DB(RF(slot)) & 1) && DB(DS_DemoPlayback) != 1) {
         if (CW(CS_OptionBits) & 0x40) st = resource_sound_update();
         else st = activate_slot_body(slot);
     }
@@ -255,7 +255,7 @@ int ActivateResourceSlot(uint16_t slot)
 
 void SetDacBlock0To15IfFlag(uint16_t seg, uint16_t dx)
 {
-    if (CB(CS_OptionVByte) == 5)                 /* never 5 in the shipped paths (see ASM) */
+    if (CB(CS_OptionVByte) == 5)                 /* 5 after CheckVgaAdapter found a VGA (the default) */
         bios_set_dac_block(0, 0x10, seg, dx);
 }
 
@@ -278,21 +278,21 @@ void SetLevelPalette(void)
 void WaitForButtonPressRelease(void)
 {
     /* the keyboard interrupt changes the polled state: the host delivers it at platform_poll */
-    do { platform_poll(); PollInputState(); } while ((DB(DS_byte_2832) | DB(DS_byte_27E8)) == 0);
-    do { platform_poll(); PollInputState(); } while ((DB(DS_byte_27E8) | DB(DS_byte_2832)) != 0);
+    do { platform_poll(); PollInputState(); } while ((DB(DS_KeyDownF4) | DB(DS_InputFire)) == 0);
+    do { platform_poll(); PollInputState(); } while ((DB(DS_InputFire) | DB(DS_KeyDownF4)) != 0);
 }
 
 void PrintDecimalWord(uint16_t dx)
 {
-    SET_DB(DS_byte_27D5, 0);
+    SET_DB(DS_DecimalLeadingZeroFlag, 0);
     uint16_t bx = 0x2710;                        /* 10000, 1000, ..., 1 */
     do {
         uint8_t al = 0x30;
         while (dx >= bx) { dx = (uint16_t)(dx - bx); al++; }
-        if (al == 0x30 && bx != 1 && DB(DS_byte_27D5) == 0) {
+        if (al == 0x30 && bx != 1 && DB(DS_DecimalLeadingZeroFlag) == 0) {
             al = 0x20;                           /* leading zero: a space */
         } else {
-            SET_DB(DS_byte_27D5, 1);
+            SET_DB(DS_DecimalLeadingZeroFlag, 1);
         }
         DrawFontChar(al);
         bx = (uint16_t)(bx / 10);
@@ -312,7 +312,7 @@ uint16_t PrintAsciiz(uint16_t seg, uint16_t si)
 void DrawFontChar(uint8_t al)
 {
     uint16_t di = (uint16_t)(DW(DS_TextRowOffset) + DW(DS_TextByteColumn) + DW(DS_DisplayPage));
-    scene_emit(SCENE_SCREEN_CHAR, 3, (int)DW(DS_word_003D), (int)al, (int)di);
+    scene_emit(SCENE_SCREEN_CHAR, 3, (int)DW(DS_FontSheetSegment), (int)al, (int)di);
     SET_DW(DS_TextByteColumn, (uint16_t)(DW(DS_TextByteColumn) + 1));
     if (al == 0x20) {
         /* a space clears the 12-row column in all four planes (map mask 0Fh) */
@@ -328,7 +328,7 @@ void DrawFontChar(uint8_t al)
     uint8_t g = (uint8_t)(al - 0x30);
     if (g > 9) g = (uint8_t)(g - 2);
     uint16_t si = (uint16_t)(g * 0x30);         /* 48 bytes per glyph: 12 rows x 4 planes */
-    uint16_t fseg = DW(DS_word_003D);           /* the ALLFONTS segment */
+    uint16_t fseg = DW(DS_FontSheetSegment);           /* the ALLFONTS segment */
     SetCpuWriteMode();
     port_out8(0x3C4, 2);
     uint8_t plane = 1;
@@ -348,10 +348,10 @@ void DrawFontChar(uint8_t al)
 
 void CalibrateJoystick(void)
 {
-    SET_DB(DS_byte_27E5, 3);
+    SET_DB(DS_JoyCalibrateTries, 3);
     for (;;) {
-        SET_DB(DS_byte_27D9, 0);
-        SET_DW(DS_word_27DA, 0x320);
+        SET_DB(DS_JoystickInhibit, 0);
+        SET_DW(DS_JoystickTimeout, 0x320);
         uint8_t ah = 3;
         for (uint16_t cx = 0x0C80; cx != 0; cx--) {   /* sample which line pair toggles */
             uint8_t al = port_in8(JOY_PORT);
@@ -359,50 +359,50 @@ void CalibrateJoystick(void)
             if (al & 0x0C) ah &= 1;
         }
         uint8_t al = 0xFF;
-        if (ah & 2) al = DB(DS_byte_27E7);
-        if (ah & 1) al = DB(DS_byte_27E6);
-        SET_DB(DS_byte_27E4, al);
+        if (ah & 2) al = DB(DS_JoyShiftB);
+        if (ah & 1) al = DB(DS_JoyShiftA);
+        SET_DB(DS_JoystickShift, al);
 
         uint16_t x = 0, y = 0;
         if (!ReadJoystickTimes(&x, &y) && x < 0x320 && y < 0x320 && x != 0 && y != 0) {
-            SET_DW(DS_word_27DC, (uint16_t)(x - (x >> 2)));  /* X low limit */
+            SET_DW(DS_JoyLeftLimit, (uint16_t)(x - (x >> 2)));  /* X low limit */
             uint16_t hx = (uint16_t)((x >> 1) + x);          /* X high limit */
-            SET_DW(DS_word_27E2, hx);
-            SET_DW(DS_word_27DE, (uint16_t)(y - (y >> 2)));  /* Y low limit */
+            SET_DW(DS_JoyRightLimit, hx);
+            SET_DW(DS_JoyUpLimit, (uint16_t)(y - (y >> 2)));  /* Y low limit */
             uint16_t hy = (uint16_t)((y >> 2) + y);          /* Y high limit */
-            SET_DW(DS_word_27E0, hy);
+            SET_DW(DS_JoyDownLimit, hy);
             uint16_t m = hx;
             if (hx < hy) m = hy;                             /* jae: keep the larger */
-            SET_DW(DS_word_27DA, (uint16_t)(m << 1));
+            SET_DW(DS_JoystickTimeout, (uint16_t)(m << 1));
             return;
         }
         /* loc_0D51: retry with the two candidate line masks swapped, three attempts */
-        SET_DB(DS_byte_27E5, (uint8_t)(DB(DS_byte_27E5) - 1));
-        if (DB(DS_byte_27E5) == 0) {
-            SET_DB(DS_byte_27E4, 0xFF);
+        SET_DB(DS_JoyCalibrateTries, (uint8_t)(DB(DS_JoyCalibrateTries) - 1));
+        if (DB(DS_JoyCalibrateTries) == 0) {
+            SET_DB(DS_JoystickShift, 0xFF);
             return;
         }
-        uint8_t t = DB(DS_byte_27E6);
-        SET_DB(DS_byte_27E6, DB(DS_byte_27E7));
-        SET_DB(DS_byte_27E7, t);
+        uint8_t t = DB(DS_JoyShiftA);
+        SET_DB(DS_JoyShiftA, DB(DS_JoyShiftB));
+        SET_DB(DS_JoyShiftB, t);
     }
 }
 
 int ReadJoystickTimes(uint16_t *out_x, uint16_t *out_y)
 {
-    uint8_t cl = DB(DS_byte_27E4);
+    uint8_t cl = DB(DS_JoystickShift);
     if (cl & 0x80) return 1;                     /* FFh: no joystick */
-    if (DB(DS_byte_27D9) != 0) return 1;
+    if (DB(DS_JoystickInhibit) != 0) return 1;
     uint8_t al = shr8(port_in8(JOY_PORT), cl);
     if (al & 3) return 1;                        /* the lines must start low */
     al = (uint8_t)((uint8_t)(al ^ 0x30) >> 4);   /* two button bits, active high */
     unsigned cf = al & 1;
     al = (uint8_t)(al >> 1);
-    SET_DB(DS_byte_27E8, (uint8_t)(DB(DS_byte_27E8) - cf));   /* sbb with BH = 0 */
+    SET_DB(DS_InputFire, (uint8_t)(DB(DS_InputFire) - cf));   /* sbb with BH = 0 */
     cf = al & 1;
     al = (uint8_t)(al >> 1);
-    SET_DB(DS_byte_27E9, (uint8_t)(DB(DS_byte_27E9) - cf));
-    uint16_t si = DW(DS_word_27DA);
+    SET_DB(DS_InputLook, (uint8_t)(DB(DS_InputLook) - cf));
+    uint16_t si = DW(DS_JoystickTimeout);
     port_out8(JOY_PORT, al);                     /* fire the one-shot */
     uint16_t x = 0, y = 0;
     do {
@@ -419,79 +419,79 @@ int ReadJoystickTimes(uint16_t *out_x, uint16_t *out_y)
 
 void PollInputState(void)
 {
-    if (DB(DS_byte_2879) != 0) {
+    if (DB(DS_DemoPlayback) != 0) {
         /* demo playback: one (value, count) entry of the log at DATA:003Fh per frame */
         if (DB(DS_LastScanCode) != 0) SET_DB(DS_EndSignal, 1);
-        uint16_t si = DW(DS_word_287A);
+        uint16_t si = DW(DS_InputLogCursor);
         uint8_t al;
-        if (si != 0 && DB(DS_byte_287D) != 0) {
-            SET_DB(DS_byte_287D, (uint8_t)(DB(DS_byte_287D) - 1));
-            al = DB(DS_byte_287C);
+        if (si != 0 && DB(DS_DemoRepeatCount) != 0) {
+            SET_DB(DS_DemoRepeatCount, (uint8_t)(DB(DS_DemoRepeatCount) - 1));
+            al = DB(DS_DemoInputValue);
         } else {
-            uint16_t ax = DW((uint16_t)(si + DS_word_003F));
+            uint16_t ax = DW((uint16_t)(si + DS_InputLog));
             si = (uint16_t)(si + 2);
             if (ax == 0x55AA) SET_DB(DS_EndSignal, 1);
-            SET_DW(DS_word_287A, si);
-            SET_DB(DS_byte_287C, (uint8_t)ax);
-            SET_DB(DS_byte_287D, (uint8_t)(ax >> 8));
+            SET_DW(DS_InputLogCursor, si);
+            SET_DB(DS_DemoInputValue, (uint8_t)ax);
+            SET_DB(DS_DemoRepeatCount, (uint8_t)(ax >> 8));
             al = (uint8_t)ax;
         }
-        SET_DB(DS_byte_27ED, al & 1);
-        SET_DB(DS_byte_27EC, (al >> 1) & 1);
-        SET_DB(DS_byte_27EA, (al >> 2) & 1);
-        SET_DB(DS_byte_27EB, (al >> 3) & 1);
-        SET_DB(DS_byte_27E8, (al >> 4) & 1);
-        SET_DB(DS_byte_27E9, (al >> 5) & 1);
+        SET_DB(DS_InputLeft, al & 1);
+        SET_DB(DS_InputRight, (al >> 1) & 1);
+        SET_DB(DS_InputUp, (al >> 2) & 1);
+        SET_DB(DS_InputDown, (al >> 3) & 1);
+        SET_DB(DS_InputFire, (al >> 4) & 1);
+        SET_DB(DS_InputLook, (al >> 5) & 1);
     }
-    if (DB(DS_byte_2879) == 1) return;           /* playback only */
+    if (DB(DS_DemoPlayback) == 1) return;           /* playback only */
 
     /* live sampling: joystick directions and buttons, then the keyboard flag groups */
-    SET_DB(DS_byte_27EA, 0);
-    SET_DB(DS_byte_27EB, 0);
-    SET_DB(DS_byte_27EC, 0);
-    SET_DB(DS_byte_27ED, 0);
-    SET_DB(DS_byte_27E8, 0);
-    SET_DB(DS_byte_27E9, 0);
+    SET_DB(DS_InputUp, 0);
+    SET_DB(DS_InputDown, 0);
+    SET_DB(DS_InputRight, 0);
+    SET_DB(DS_InputLeft, 0);
+    SET_DB(DS_InputFire, 0);
+    SET_DB(DS_InputLook, 0);
     uint16_t x = 0, y = 0;
     if (!ReadJoystickTimes(&x, &y)) {
-        if (x <= DW(DS_word_27DC)) SET_DB(DS_byte_27ED, 0xFF);
-        else if (x >= DW(DS_word_27E2)) SET_DB(DS_byte_27EC, 0xFF);
-        if (y <= DW(DS_word_27DE)) SET_DB(DS_byte_27EA, 0xFF);
-        else if (y >= DW(DS_word_27E0)) SET_DB(DS_byte_27EB, 0xFF);
+        if (x <= DW(DS_JoyLeftLimit)) SET_DB(DS_InputLeft, 0xFF);
+        else if (x >= DW(DS_JoyRightLimit)) SET_DB(DS_InputRight, 0xFF);
+        if (y <= DW(DS_JoyUpLimit)) SET_DB(DS_InputUp, 0xFF);
+        else if (y >= DW(DS_JoyDownLimit)) SET_DB(DS_InputDown, 0xFF);
     }
-    SET_DB(DS_byte_27EA, DB(DS_byte_27EA) | DB(DS_byte_283C) | DB(DS_byte_2870) | DB(DS_byte_281D) | DB(DS_byte_2804));
-    SET_DB(DS_byte_27EB, DB(DS_byte_27EB) | DB(DS_byte_2844) | DB(DS_byte_286F) | DB(DS_byte_283E) | DB(DS_byte_2812));
-    SET_DB(DS_byte_27EC, DB(DS_byte_27EC) | DB(DS_byte_2841) | DB(DS_byte_286D) | DB(DS_byte_2842) | DB(DS_byte_281B));
-    SET_DB(DS_byte_27ED, DB(DS_byte_27ED) | DB(DS_byte_283F) | DB(DS_byte_286E) | DB(DS_byte_281F) | DB(DS_byte_281A));
-    SET_DB(DS_byte_27E8, DB(DS_byte_27E8) | DB(DS_byte_2810) | DB(DS_byte_282D) | DB(DS_byte_2868) | DB(DS_byte_284B));
-    SET_DB(DS_byte_27E9, DB(DS_byte_27E9) | DB(DS_byte_2840));
+    SET_DB(DS_InputUp, DB(DS_InputUp) | DB(DS_KeyDownUp) | DB(DS_KeyDownSc7C) | DB(DS_KeyDownSc29) | DB(DS_KeyDownQ));
+    SET_DB(DS_InputDown, DB(DS_InputDown) | DB(DS_KeyDownDown) | DB(DS_KeyDownSc7B) | DB(DS_KeyDownPadMinus) | DB(DS_KeyDownA));
+    SET_DB(DS_InputRight, DB(DS_InputRight) | DB(DS_KeyDownRight) | DB(DS_KeyDownSc79) | DB(DS_KeyDownPadPlus) | DB(DS_KeyDownSemicolon));
+    SET_DB(DS_InputLeft, DB(DS_InputLeft) | DB(DS_KeyDownLeft) | DB(DS_KeyDownSc7A) | DB(DS_KeyDownSc2B) | DB(DS_KeyDownL));
+    SET_DB(DS_InputFire, DB(DS_InputFire) | DB(DS_KeyDownEnter) | DB(DS_KeyDownSpace) | DB(DS_KeyDownSc74) | DB(DS_KeyDownF11));
+    SET_DB(DS_InputLook, DB(DS_InputLook) | DB(DS_KeyDownPad5));
 
     /* record this frame into the log while it has room (bits packed as the playback reads them) */
-    uint16_t si = DW(DS_word_287A);
+    uint16_t si = DW(DS_InputLogCursor);
     if (si >= 0x7FC) return;
     uint8_t al = 0;
-    al = (uint8_t)((al << 1) | (DB(DS_byte_27E9) & 1));
-    al = (uint8_t)((al << 1) | (DB(DS_byte_27E8) & 1));
-    al = (uint8_t)((al << 1) | (DB(DS_byte_27EB) & 1));
-    al = (uint8_t)((al << 1) | (DB(DS_byte_27EA) & 1));
-    al = (uint8_t)((al << 1) | (DB(DS_byte_27EC) & 1));
-    al = (uint8_t)((al << 1) | (DB(DS_byte_27ED) & 1));
+    al = (uint8_t)((al << 1) | (DB(DS_InputLook) & 1));
+    al = (uint8_t)((al << 1) | (DB(DS_InputFire) & 1));
+    al = (uint8_t)((al << 1) | (DB(DS_InputDown) & 1));
+    al = (uint8_t)((al << 1) | (DB(DS_InputUp) & 1));
+    al = (uint8_t)((al << 1) | (DB(DS_InputRight) & 1));
+    al = (uint8_t)((al << 1) | (DB(DS_InputLeft) & 1));
     if (si == 0) {
-        SET_DB(DS_byte_083E, DB(DS_CurrentLevel));
-    } else if (DB((uint16_t)(si + DS_word_003D)) == al && DB((uint16_t)(si + DS_byte_003E)) != 0xFF) {
-        SET_DB((uint16_t)(si + DS_byte_003E), DB((uint16_t)(si + DS_byte_003E)) + 1);   /* same frame: count it */
+        SET_DB(DS_DemoStartLevel, DB(DS_CurrentLevel));
+    } else if (DB((uint16_t)(si + DS_InputLog - 2)) == al && DB((uint16_t)(si + DS_InputLog - 1)) != 0xFF) {
+        SET_DB((uint16_t)(si + DS_InputLog - 1), DB((uint16_t)(si + DS_InputLog - 1)) + 1);   /* same frame: count it */
         return;
     }
-    SET_DB((uint16_t)(si + DS_word_003F), al);
-    SET_DB((uint16_t)(si + DS_byte_0040), 0);
-    SET_DW(DS_word_287A, (uint16_t)(si + 2));
+    SET_DB((uint16_t)(si + DS_InputLog), al);
+    SET_DB((uint16_t)(si + DS_InputLogCounts), 0);
+    SET_DW(DS_InputLogCursor, (uint16_t)(si + 2));
 }
 
 /* ---- interrupt vectors and the keyboard (cs:177Fh, cs:1823h) ------------------------- */
 
 void SwapInt08Int09Vectors(void)
 {
-    SET_DW(DS_word_2381, rd16(0, 0x0E));         /* INT 03h segment, written and never read */
+    SET_DW(DS_SavedInt03Segment, rd16(0, 0x0E));         /* INT 03h segment, written and never read */
     for (uint16_t k = 0; k < 4; k++) {
         uint16_t ivt = rd16(0, (uint16_t)(0x20 + 2 * k));
         uint16_t slot = CW((uint16_t)(CS_Int08SwapSlot + 2 * k));

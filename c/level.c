@@ -35,7 +35,7 @@
 
 /* ---- constants without labels (offsets inside DATA or the HUD graphic) -------------------- */
 
-#define HUD_STRIP_SRC     0x07B0u   /* status-bar strip in the HUD sheet (word_003D) */
+#define HUD_STRIP_SRC     0x07B0u   /* status-bar strip in the HUD sheet (FontSheetSegment) */
 #define HUD_BONUS_SRC     0x07D1u   /* BONUS letter row background in the HUD sheet */
 #define HUD_GLYPH_BASE    0x1610u   /* 16x12 glyph sheet, 96 bytes per glyph */
 #define HUD_DIGIT_BASE    0x1C70u   /* 16x11 digit font, 88 bytes per digit */
@@ -71,7 +71,7 @@ void DrawStatusBarBackground(void)
     SET_DB(DS_HudCacheBonus, 0xFF);
     SetCpuWriteMode();
     uint16_t display = DW(DS_DisplayPage);
-    uint16_t sheet = DW(DS_word_003D);
+    uint16_t sheet = DW(DS_FontSheetSegment);
     uint16_t src = HUD_STRIP_SRC;
     uint16_t dst = (uint16_t)(DW(DS_DrawPage) + 0x1B80u);
     for (unsigned p = 0; p < 4; p++) {
@@ -95,7 +95,7 @@ void DrawStatusBarBackground(void)
 void ClearBonusLetterRow(void)
 {
     scene_emit(SCENE_GAME_HUD, 3, 1, 0, DW(DS_DrawPage));
-    uint16_t sheet = DW(DS_word_003D);
+    uint16_t sheet = DW(DS_FontSheetSegment);
     uint16_t dst = (uint16_t)(DW(DS_DrawPage) + 0x1BA1u);
     uint16_t s = HUD_BONUS_SRC;
     for (unsigned p = 0; p < 4; p++) {
@@ -114,7 +114,7 @@ void ClearBonusLetterRow(void)
 void BlitHudGlyph(uint8_t glyph, uint16_t di)
 {
     scene_emit(SCENE_GAME_HUD, 3, 2, glyph, di);
-    uint16_t sheet = DW(DS_word_003D);
+    uint16_t sheet = DW(DS_FontSheetSegment);
     uint16_t s = (uint16_t)(HUD_GLYPH_BASE + 0x60u * glyph);
     for (unsigned p = 0; p < 4; p++) {
         map_mask((uint8_t)(1u << p));
@@ -132,7 +132,7 @@ void BlitHudGlyph(uint8_t glyph, uint16_t di)
 void BlitHudDigit(uint8_t digit, uint16_t di)
 {
     scene_emit(SCENE_GAME_HUD, 3, 3, digit, di);
-    uint16_t sheet = DW(DS_word_003D);
+    uint16_t sheet = DW(DS_FontSheetSegment);
     uint16_t s = (uint16_t)(HUD_DIGIT_BASE + 0x58u * digit);
     for (unsigned p = 0; p < 4; p++) {
         map_mask((uint8_t)(1u << p));
@@ -256,7 +256,7 @@ int UpdateHud(void)
     uint8_t bits;
     if (DB(DS_BonusFlashTimer) != 0) {
         SET_DB(DS_HudCacheBonus, 0xFF);
-        bits = (DB(DS_SnowFrameTick) & 1) ? 0x1F : 0x00;
+        bits = (DB(DS_SpritePassCounter) & 1) ? 0x1F : 0x00;
     } else {
         bits = DB(DS_BonusLetterMask);
         if (DB(DS_HudCacheBonus) == bits) goto dirty_check;
@@ -309,7 +309,7 @@ void UpdatePlayerRenderSlot(void)
     uint16_t pfw = DW(DS_PlayerFrameWord);
     uint16_t key = (uint16_t)(pfw & 0x1FFFu);
     uint8_t flagsHi = (uint8_t)(pfw >> 8);
-    uint8_t step = (uint8_t)(DB(DS_byte_27EA) | DB(DS_byte_27EB));
+    uint8_t step = (uint8_t)(DB(DS_InputUp) | DB(DS_InputDown));
     if (step == 0) {
         step = 1;
         if (DB(DS_AltMomentumStep) != 3) {
@@ -324,7 +324,7 @@ void UpdatePlayerRenderSlot(void)
         if (key != k) { si = (uint16_t)(si + 6); continue; }
         int16_t cx = (int8_t)DB((uint16_t)(si + 4));
         uint16_t ax2 = DW((uint16_t)(si + 2));
-        if (ax2 >= 0x79) ax2 = DW((uint16_t)(DS_word_7B1B + 2u * DB(DS_AltMomentumStep)));
+        if (ax2 >= 0x79) ax2 = DW((uint16_t)(DS_AltPitchFrames + 2u * DB(DS_AltMomentumStep)));
         if (flagsHi & 0x80) { ax2 = (uint16_t)(ax2 | 0x8000u); cx = (int16_t)(0 - cx); }
         if (DB(DS_StrokeCounter) > 0x18 && (uint8_t)ax2 < 0x79) ax2++;
         SET_DW(DS_PlayerSprite, ax2);
@@ -532,7 +532,7 @@ void UpdateEffectParticles(void)
         int8_t tx = (int8_t)DB((uint16_t)(DS_SineTable + ang)) >> 2;
         int16_t px = (int16_t)tx * (int8_t)DB((uint16_t)(si + 5));
         SET_DW(si, (uint16_t)(DW(si) + (uint16_t)(px >> 4)));
-        int8_t ty = (int8_t)DB((uint16_t)(DS_byte_7090 + ang)) >> 2;
+        int8_t ty = (int8_t)DB((uint16_t)(DS_CosineTable + ang)) >> 2;
         int16_t py = (int16_t)ty * (int8_t)DB((uint16_t)(si + 5));
         SET_DW((uint16_t)(si + 2), (uint16_t)(DW((uint16_t)(si + 2)) + (uint16_t)(py >> 4)));
 
@@ -558,7 +558,7 @@ void UpdateEffectParticles(void)
 /* ---- camera shake (cs:4C30) ---------------------------------------------------------- */
 
 /* Per-frame vertical screen shake. ShakeMagnitude 0 = idle; 1 = clear ShakeRows; 2 and above =
- * active: on each odd SnowFrameTick PlayerY moves up 3 (unless CurrentAnimId is 5 or 20h) and the
+ * active: on each odd SpritePassCounter PlayerY moves up 3 (unless CurrentAnimId is 5 or 20h) and the
  * magnitude is incremented; ShakeRows = the magnitude on odd ticks, else 0. */
 void UpdateCameraShake(void)
 {
@@ -566,7 +566,7 @@ void UpdateCameraShake(void)
     if (m < 1) return;
     if (m == 1) { SET_DW(DS_ShakeRows, 0); return; }
     uint16_t ax = 0;
-    if (DB(DS_SnowFrameTick) & 1) {
+    if (DB(DS_SpritePassCounter) & 1) {
         uint8_t anim = DB(DS_CurrentAnimId);
         if (anim != 5 && anim != 0x20) SET_DW(DS_PlayerY, (uint16_t)(DW(DS_PlayerY) - 3));
         SET_DB(DS_ShakeMagnitude, (uint8_t)(DB(DS_ShakeMagnitude) + 1));
@@ -636,8 +636,9 @@ void PlayDeathBounce(void)
 
 /* Level state machine, called once per frame by MainFrameLoop. Priority: LevelEndMode (nonzero)
  * first; with it zero, RespawnState, then EndSignal. Returns CF = 0 to continue the frame (AX = 1
- * on that path); CF = 1 to start the level again with AX = 0 (new level, warp or checkpoint
- * restart) or AX = 1 (game over, ending, demo end). */
+ * on that path; the checkpoint respawn also returns CF = 0: it rebuilds the level in place);
+ * CF = 1 to start the level again with AX = 0 (new level or warp) or AX = 1 (game over,
+ * ending, demo end). */
 int UpdateLevelState(uint16_t *ax_out)
 {
     uint8_t mode = DB(DS_LevelEndMode);
@@ -676,7 +677,7 @@ int UpdateLevelState(uint16_t *ax_out)
 static int LevelTransitionStart(uint16_t *ax_out)
 {
     pre2_view_stage();
-    if (DB(DS_byte_6C04) != 0) {
+    if (DB(DS_LightsOffFlag) != 0) {
         SET_DB(DS_FadeOutActive, 0);
         SET_DB(DS_FadeInActive, 1);
         SET_DB(DS_PaletteFadeStep, 0);
@@ -718,15 +719,15 @@ static int LevelTransitionStart(uint16_t *ax_out)
         if (moving == 0) break;
     }
 
-    SET_DW(DS_word_4F2E, 0x168);
-    SET_DW(DS_word_4F30, 0x0AF);
-    SET_DW(DS_word_4F32, 0x64);
-    SET_DW(DS_word_4F40, 0x168);
-    SET_DW(DS_word_4F42, 0x94);
-    SET_DW(DS_word_4F44, 0x62);
-    SET_DW(DS_word_4F52, 0x168);
-    SET_DW(DS_word_4F54, 0x9B);
-    SET_DW(DS_word_4F56, 0x68);
+    SET_DW(DS_RenderSlot2X, 0x168);
+    SET_DW(DS_RenderSlot2Y, 0x0AF);
+    SET_DW(DS_RenderSlot2Frame, 0x64);
+    SET_DW(DS_RenderSlot3X, 0x168);
+    SET_DW(DS_RenderSlot3Y, 0x94);
+    SET_DW(DS_RenderSlot3Frame, 0x62);
+    SET_DW(DS_RenderSlot4X, 0x168);
+    SET_DW(DS_RenderSlot4Y, 0x9B);
+    SET_DW(DS_RenderSlot4Frame, 0x68);
     do {                                               /* the pot and flame slide up */
         AdvancePlayerAnim(DW(DS_PlayerAnimPtr));
         ClearDrawPage();
@@ -734,10 +735,10 @@ static int LevelTransitionStart(uint16_t *ax_out)
         RenderTallyPanel();
         DrawSpriteObjects();
         PresentFrame();
-        SET_DW(DS_word_4F2E, (uint16_t)(DW(DS_word_4F2E) - 3));
-        SET_DW(DS_word_4F40, (uint16_t)(DW(DS_word_4F40) - 3));
-        SET_DW(DS_word_4F52, (uint16_t)(DW(DS_word_4F52) - 3));
-    } while (DW(DS_word_4F2E) > 0x9B);
+        SET_DW(DS_RenderSlot2X, (uint16_t)(DW(DS_RenderSlot2X) - 3));
+        SET_DW(DS_RenderSlot3X, (uint16_t)(DW(DS_RenderSlot3X) - 3));
+        SET_DW(DS_RenderSlot4X, (uint16_t)(DW(DS_RenderSlot4X) - 3));
+    } while (DW(DS_RenderSlot2X) > 0x9B);
 
     if (DW(DS_ItemTotal) != 0) {
         SET_DW(DS_PlayerAnimPtr, 0x7C6B);
@@ -786,7 +787,7 @@ static int LevelTransitionStart(uint16_t *ax_out)
                 audio_source(AUDIO_SRC_RECORD | AUDIO_SOURCE_SCREEN, si, DW(si), DW((uint16_t)(si + 2)));
                 StartSoundEffect(8);
             }
-            if (DW(DS_SnowFrameTick) & 7) continue;   /* tick & 7 != 0: the flight block repeats */
+            if (DW(DS_SpritePassCounter) & 7) continue;   /* tick & 7 != 0: the flight block repeats */
 
             /* loc_4EBA: find the next item count to spend */
             unsigned found = 0;
@@ -830,14 +831,14 @@ static int LevelTransitionStart(uint16_t *ax_out)
         RenderTallyPanel();
         DrawSpriteObjects();
         PresentFrame();
-        SET_DW(DS_word_4F2E, (uint16_t)(DW(DS_word_4F2E) - 2));
-        SET_DW(DS_word_4F40, (uint16_t)(DW(DS_word_4F40) - 2));
-        SET_DW(DS_word_4F52, (uint16_t)(DW(DS_word_4F52) - 2));
-        uint16_t step = (int16_t)DW(DS_word_4F2E) < 0 ? 3 : 2;
+        SET_DW(DS_RenderSlot2X, (uint16_t)(DW(DS_RenderSlot2X) - 2));
+        SET_DW(DS_RenderSlot3X, (uint16_t)(DW(DS_RenderSlot3X) - 2));
+        SET_DW(DS_RenderSlot4X, (uint16_t)(DW(DS_RenderSlot4X) - 2));
+        uint16_t step = (int16_t)DW(DS_RenderSlot2X) < 0 ? 3 : 2;
         SET_DW(DS_PlayerX, (uint16_t)(DW(DS_PlayerX) + step));
-    } while ((int16_t)DW(DS_word_4F2E) > -0x34);
+    } while ((int16_t)DW(DS_RenderSlot2X) > -0x34);
 
-    if (DB(DS_byte_2879) != 0) return GameOverPath(ax_out);
+    if (DB(DS_DemoPlayback) != 0) return GameOverPath(ax_out);
     SET_DB(DS_CurrentLevel, (uint8_t)(DB(DS_CurrentLevel) + 1));
     /* quirk: ES is still A000h from RunIrisClose here, so the tally clear goes to video
      * memory (A000:6C12h..) and the DATA tally survives the transition (ES audit) */
@@ -850,7 +851,7 @@ static int LevelTransitionStart(uint16_t *ax_out)
 static int RespawnPath(uint16_t *ax_out)
 {
     PlayDeathBounce();
-    if (DB(DS_byte_2879) != 0) return GameOverPath(ax_out);
+    if (DB(DS_DemoPlayback) != 0) return GameOverPath(ax_out);
     if (DB(DS_EndSignal) == 0) return RestartFromCheckpoint(ax_out);
     return GameOverPath(ax_out);
 }
@@ -927,7 +928,7 @@ static int ShowEndingPicture(uint16_t *ax_out)
 {
     scene_emit(SCENE_GAME_HIDE, 0);
     SetLevelVideoMode();
-    SET_DW(DS_NextFreeSegment, DW(DS_word_0039));
+    SET_DW(DS_NextFreeSegment, DW(DS_SceneHeapBase));
     uint16_t seg = 0;
     uint16_t es_saved = pre2_es;                      /* push es / pop es around LoadSqzFile */
     LoadSqzFile(0x6BA0, &seg);
@@ -944,7 +945,7 @@ static int ShowEndingPicture(uint16_t *ax_out)
 /* ---- tally panel (cs:5139..520B) ------------------------------------------------------- */
 
 /* Draws the percent-collected line of the tally panel: label at DrawPage+410h, then the percent at
- * DrawPage+430h and a percent sign. Percent = 100 * (word_2A76 + word_2A7A) / (total); 100 when the
+ * DrawPage+430h and a percent sign. Percent = 100 * (SecretCellsRevealed + LevelItemsCollected) / (total); 100 when the
  * total is zero. Quirk: the numerator is the LOW BYTE of the sum times 100, so the percent wraps
  * once the collected count reaches 256. */
 void RenderTallyPercent(void)
@@ -952,9 +953,9 @@ void RenderTallyPercent(void)
     SetCpuWriteMode();
     DrawHudText(0x7D7F, (uint16_t)(DW(DS_DrawPage) + 0x410u));
     uint16_t pct = 0x64;
-    uint16_t total = (uint16_t)(DW(DS_CollectTotalMain) + DW(DS_CollectTotalDecor));
+    uint16_t total = (uint16_t)(DW(DS_SecretCellTotal) + DW(DS_LevelItemTotal));
     if (total != 0) {
-        uint16_t sum = (uint16_t)(DW(DS_word_2A76) + DW(DS_word_2A7A));
+        uint16_t sum = (uint16_t)(DW(DS_SecretCellsRevealed) + DW(DS_LevelItemsCollected));
         uint16_t prod = (uint16_t)((sum & 0xFFu) * 100u);
         pct = (uint16_t)(prod / total);
     }
@@ -1018,15 +1019,15 @@ void ResetItemTallyEs(uint16_t es)
 
 void ResetItemTally(void) { ResetItemTallyEs(pre2_es); }   /* ES = the caller's (register model) */
 
-/* Every 4th frame advances the tally pot flame sprite id word_4F56 through 68h..6Dh (high byte
+/* Every 4th frame advances the tally pot flame sprite id RenderSlot4Frame through 68h..6Dh (high byte
  * masked with 1Fh before the step). */
 void AnimateTallyPotFlame(void)
 {
-    if (DB(DS_SnowFrameTick) & 3) return;
-    uint16_t ax = DW(DS_word_4F56);
+    if (DB(DS_SpritePassCounter) & 3) return;
+    uint16_t ax = DW(DS_RenderSlot4Frame);
     ax = (uint16_t)((ax & 0x1FFFu) + 1);
     if (ax >= 0x6E) ax = 0x68;
-    SET_DW(DS_word_4F56, ax);
+    SET_DW(DS_RenderSlot4Frame, ax);
 }
 
 /* Clears the current draw page: 8000 bytes in each of the four planes, to zero. Leaves GC write
@@ -1125,8 +1126,8 @@ void TryCaveTrigger(void)
     SET_DW(DS_PlayerVelY, 0);
     ClearStaggeredBlocks();
     SET_DB(DS_FineScroll, 0);
-    uint16_t savedLimit = DW(DS_CameraLeftLimit);
-    SET_DW(DS_CameraLeftLimit, 0xEC);
+    uint16_t savedLimit = DW(DS_CameraRightLimitCol);
+    SET_DW(DS_CameraRightLimitCol, 0xEC);
     uint16_t w4 = DW((uint16_t)(si + 4));
     SET_DW(DS_PlayerX, (uint16_t)((w4 & 0xFFu) << 4));
     SET_DW(DS_PlayerY, (uint16_t)((w4 >> 8) << 4));
@@ -1162,19 +1163,19 @@ void TryCaveTrigger(void)
         if (DB(DS_CameraCol) < tcol) ScrollViewRight();
         else ScrollViewLeft();
     }
-    SET_DW(DS_CameraLeftLimit, savedLimit);
+    SET_DW(DS_CameraRightLimitCol, savedLimit);
     SET_DB(DS_ScrollFollowGate, DB((uint16_t)(si + 6)));
     SET_DB(DS_LandingBlockTimer, 0);
     if (DB(DS_CurrentLevel) == 5) {
         SET_DB(DS_LevelFlags, DB(DS_LevelFlags) & 1);
-        SET_DB(DS_byte_A324, 0);
-        SET_DB(DS_byte_A325, 5);
+        SET_DB(DS_Level5HitRecoil, 0);
+        SET_DB(DS_Level5HitsLeft, 5);
         SET_DB(DS_Level5Phase, 0);
-        SET_DB(DS_byte_A328, 0);
-        SET_DB(DS_byte_A32A, 1);
-        SET_DB(DS_byte_A329, 0);
-        SET_DB(DS_byte_A32B, 0x6E);
-        SET_DB(DS_byte_A32C, 8);
+        SET_DB(DS_Level5PartCFrame, 0);
+        SET_DB(DS_Level5PartAPose, 1);
+        SET_DB(DS_Level5PartBPose, 0);
+        SET_DB(DS_Level5StepTimer, 0x6E);
+        SET_DB(DS_Level5StepsLeft, 8);
         for (unsigned k = 0; k < 0x69; k++) SET_DB((uint16_t)(0x5570u + k), 0xFF);
     }
     RedrawOverlayTiles();
@@ -1202,7 +1203,7 @@ void UpdateProximityTriggers(void)
         if (w == 0xFFFF) continue;
         if (w == 0xFFFE) {
             SET_DB(DS_ShakeMagnitude, 7);
-            if (DB(DS_SnowFrameTick) & 3) continue;
+            if (DB(DS_SpritePassCounter) & 3) continue;
             uint16_t es = DW(DS_LevelSegment);
             SET_ES(es);                               /* stays loaded after the return (never restored) */
             uint8_t cols = DB((uint16_t)(si + 2));
@@ -1252,7 +1253,7 @@ uint16_t GetPlayerTile(void)
 }
 
 /* Moves and draws the 20 firefly records at 6EA9h (8 bytes: x, y, direction, speed, timer; x =
- * 55AAh is free). Motion comes from the wind (byte_6BC0 / byte_6BC1) and the random seed; pixels
+ * 55AAh is free). Motion comes from the wind (WanderStepX / WanderStepY) and the random seed; pixels
  * are plotted with the VGA XOR function. Leaves GC index 1 = 0 on return. */
 void UpdateFireflies(void)
 {
@@ -1269,29 +1270,29 @@ void UpdateFireflies(void)
             uint8_t w0 = NextWindRandom() & 0x0F;
             if ((int16_t)DW(DS_PlayerX) < ((int16_t)DW(si) >> 3)) w0 = (uint8_t)(0 - w0);
             if (DB((uint16_t)(si + 7)) & 7) w0 = (uint8_t)(0 - w0);
-            SET_DB(DS_byte_6BC0, w0);
+            SET_DB(DS_WanderStepX, w0);
             uint8_t w1 = NextWindRandom() & 0x0F;
             if ((int16_t)DW(DS_PlayerY) < (int16_t)(((int16_t)DW((uint16_t)(si + 2)) >> 3) + 0x20)) w1 = (uint8_t)(0 - w1);
             if (DB((uint16_t)(si + 7)) & 7) w1 = (uint8_t)(0 - w1);
-            SET_DB(DS_byte_6BC1, w1);
+            SET_DB(DS_WanderStepY, w1);
             uint8_t a = (uint8_t)(StepRandomSeed() & 0x1F);
-            if ((int8_t)DB(DS_byte_6BC0) < 0) a = (uint8_t)(0 - a);
+            if ((int8_t)DB(DS_WanderStepX) < 0) a = (uint8_t)(0 - a);
             SET_DB((uint16_t)(si + 4), a);
             uint8_t spd;
-            if (DB(DS_byte_6BC0) == 0) {
+            if (DB(DS_WanderStepX) == 0) {
                 spd = 2;
             } else {
-                uint8_t bl = DB(DS_byte_6BC0);
+                uint8_t bl = DB(DS_WanderStepX);
                 if ((int8_t)bl < 0) bl = (uint8_t)(0 - bl);
-                int16_t ax = (int8_t)DB(DS_byte_6BC1);
+                int16_t ax = (int8_t)DB(DS_WanderStepY);
                 if (ax < 0) ax = (int16_t)(0 - ax);
                 ax = (int16_t)(ax << 3);
                 spd = (uint8_t)((uint16_t)ax / bl);   /* |w1| <= 15 keeps the quotient in a byte */
             }
             if (spd >= 0x20) spd = 0x20;
-            if ((int8_t)DB(DS_byte_6BC1) < 0) spd = (uint8_t)(0 - spd);
+            if ((int8_t)DB(DS_WanderStepY) < 0) spd = (uint8_t)(0 - spd);
             SET_DB((uint16_t)(si + 5), spd);
-            if ((DB(DS_SnowFrameTick) & 0x0F) == 0 && (DB((uint16_t)(si + 7)) & 7) != 0)
+            if ((DB(DS_SpritePassCounter) & 0x0F) == 0 && (DB((uint16_t)(si + 7)) & 7) != 0)
                 SET_DB((uint16_t)(si + 7), (uint8_t)(DB((uint16_t)(si + 7)) - 1));
         }
         /* loc_5573: move by the velocities (a signed overflow keeps the old X) */
@@ -1391,32 +1392,32 @@ void UpdateVerticalCamera(void)
         else { ax = 6; set = (int16_t)dx <= 5; }
     }
     if (set) {
-        SET_DW(DS_word_6BF1, ax);
+        SET_DW(DS_VScrollTargetRow, ax);
         SET_DB(DS_VScrollActive, (uint8_t)(DB(DS_VScrollActive) + 1));
     }
     if (DB(DS_VScrollActive) == 0) return;
     int up = 0;
-    uint16_t lph = (uint16_t)((DW(DS_LevelPropHeader) + 0x0Bu) << 4);
+    uint16_t lph = (uint16_t)((DW(DS_CameraBandTopRow) + 0x0Bu) << 4);
     if (DW(DS_PlayerY) <= lph) {
-        up = (int16_t)DW(DS_LevelPropHeader) < (int16_t)(uint16_t)(DW(DS_CameraRow) - 1u);
+        up = (int16_t)DW(DS_CameraBandTopRow) < (int16_t)(uint16_t)(DW(DS_CameraRow) - 1u);
     }
     if (!up) {
         if (DB(DS_VScrollActive) == 0) return;
-        int16_t w = (int16_t)DW(DS_word_6BF1);
+        int16_t w = (int16_t)DW(DS_VScrollTargetRow);
         if (w == (int16_t)dx) { SET_DB(DS_VScrollActive, 0); return; }
         if (w > (int16_t)dx) {
             up = 1;
         } else {
-            uint16_t lp = DW(DS_LevelPropHeader);
+            uint16_t lp = DW(DS_CameraBandTopRow);
             uint16_t lim = (uint16_t)((lp + 0x0Bu) << 4);
             if (!(DW(DS_PlayerY) > lim) && DW(DS_CameraRow) > lp) { SET_DB(DS_VScrollActive, 0); return; }
             uint8_t step = 0x10;
             if (CB(CS_CameraFixedStep) == 0) {
                 uint16_t y = (uint16_t)(DW(DS_PlayerY) - DB(DS_FineScroll));
-                uint16_t row = (uint16_t)((DW(DS_CameraRow) + DW(DS_word_6BF1)) << 4);
+                uint16_t row = (uint16_t)((DW(DS_CameraRow) + DW(DS_VScrollTargetRow)) << 4);
                 uint16_t bx = (uint16_t)(y - row);
-                if (DB(DS_GridDirtyFlag) == 0) step = DB((uint16_t)(DS_byte_78C6 + bx));
-                else step = DB((uint16_t)(bx + DW(DS_word_78C4)));
+                if (DB(DS_GridDirtyFlag) == 0) step = DB((uint16_t)(DS_VScrollStepTable + bx));
+                else step = DB((uint16_t)(bx + DW(DS_VScrollDirtyStepPtr)));
             }
             if (ScrollViewDown(step)) SET_DB(DS_VScrollActive, 0);
             return;
@@ -1426,9 +1427,9 @@ void UpdateVerticalCamera(void)
     uint8_t step = 0x10;
     if (CB(CS_CameraFixedStep) == 0) {
         uint16_t y = (uint16_t)(DW(DS_PlayerY) - DB(DS_FineScroll));
-        uint16_t bx = (uint16_t)(((DW(DS_CameraRow) + DW(DS_word_6BF1)) << 4) - y);
-        if (DB(DS_GridDirtyFlag) == 0) step = DB((uint16_t)(DS_byte_78C6 + bx));
-        else step = DB((uint16_t)(bx + DW(DS_word_78C4)));
+        uint16_t bx = (uint16_t)(((DW(DS_CameraRow) + DW(DS_VScrollTargetRow)) << 4) - y);
+        if (DB(DS_GridDirtyFlag) == 0) step = DB((uint16_t)(DS_VScrollStepTable + bx));
+        else step = DB((uint16_t)(bx + DW(DS_VScrollDirtyStepPtr)));
     }
     if (ScrollViewUp(step)) SET_DB(DS_VScrollActive, 0);
 }

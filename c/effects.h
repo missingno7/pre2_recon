@@ -20,9 +20,9 @@ int  ApplyFollowerHitToObjects(uint16_t si);
 void DestroyObjectWithDebris(uint16_t di, uint16_t bx, uint16_t si);
 void SpawnEffectBurst(uint16_t ax, uint16_t *dx, uint16_t cx);
 int  TestHitboxOverlap(uint16_t si, uint16_t di);
-uint16_t sub_93F6(uint16_t si);
-uint16_t sub_93B2(uint16_t si, uint16_t *di_out);
-uint16_t sub_94DC(uint16_t dx, uint16_t ax);
+uint16_t ComputeBossPose(uint16_t si);
+uint16_t PlaceBossParts(uint16_t si, uint16_t *di_out);
+uint16_t FindBossJointOffset(uint16_t dx, uint16_t ax);
 void SpawnFourDebrisParticles(void);
 
 /* Password code from the BIOS seed and CpuClass (AX in, AX out). */

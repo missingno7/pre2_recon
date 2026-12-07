@@ -300,7 +300,7 @@ static void scenario_poke(void)
     if (!strcmp(scenario, "warp")) { SET_DB(DS_CurrentLevel, 3); SET_DB(DS_LevelEndMode, 2); }
     else if (!strcmp(scenario, "ending")) SET_DB(DS_EndSignal, 0xFF);
     else if (!strcmp(scenario, "gameover")) SET_DB(DS_EndSignal, 1);
-    else if (!strcmp(scenario, "castle")) { SET_DB(DS_CurrentLevel, 7); SET_DB(DS_LevelEndMode, 1); SET_DB(DS_byte_B198, 0); }
+    else if (!strcmp(scenario, "castle")) { SET_DB(DS_CurrentLevel, 7); SET_DB(DS_LevelEndMode, 1); SET_DB(DS_ExpertMode, 0); }
     printf("scenario %s: state written at %.2f s\n", scenario, secs(rt_now()));
 }
 static void scenario_trace(void)
@@ -347,7 +347,7 @@ static void smoke_keys(void)
         static int hands_off;
         static uint16_t maxx;
         if (!strcmp(pre2_phase, "RunFrontEnd()")) hands_off = 1;
-        if (DB(DS_byte_2879) == 1 && DW(DS_PlayerX) > maxx && pre2_frames_run) {
+        if (DB(DS_DemoPlayback) == 1 && DW(DS_PlayerX) > maxx && pre2_frames_run) {
             maxx = DW(DS_PlayerX);
             if ((maxx & 0x3F) == 0 || maxx < 0x30) printf("attract demo: frame %u PlayerX %04X\n", pre2_frames_run, maxx);
         }

@@ -115,7 +115,7 @@ def resource_setup(stale=None, sb=1, option=0, demo=0, active=None):
         cvar(m, 'SbDetected', sb)
         cvar(m, 'SoundState', 0)
         m.ww(m.code('OptionBits'), option, seg=CODE_SEG)
-        dvar(m, 'byte_2879', demo)
+        dvar(m, 'DemoPlayback', demo)
         if stale is not None:
             m.write(MODSEG, 0, stale[:0x105B * 16])
         if active is not None:
@@ -149,14 +149,14 @@ def resource_cases():
     out.append(activate_case('OptionBits 40h: sound update only, no load', 0, option=0x40))
     out.append(activate_case('no Sound Blaster: returns at once', 0, sb=0))
     out.append(activate_case('slot already active: returns at once', 4, active=(4, 1)))
-    out.append(activate_case('demo playback (byte_2879 = 1): returns at once', 0, demo=1))
+    out.append(activate_case('demo playback (DemoPlayback = 1): returns at once', 0, demo=1))
     return out
 
 # -- text and palettes (cs:0B74h..0CB2h) -------------------------------------------------
 def text_setup(char_row=0x0A28, col=0x0000, page=0x0000, text=None):
     def setup(m):
         m.write(FONT_SEG, 0, decode_sqz('ALLFONTS.SQZ'))
-        m.ww(m.data('word_003D'), FONT_SEG)
+        m.ww(m.data('FontSheetSegment'), FONT_SEG)
         m.ww(m.data('TextRowOffset'), char_row)
         m.ww(m.data('TextByteColumn'), col)
         m.ww(m.data('DisplayPage'), page)
@@ -224,13 +224,13 @@ def swap_cases():
 # -- input polling (cs:0DC1h) --------------------------------------------------------------
 def joy_setup(joy_shift=0, ctl=0):
     def setup(m):
-        dvar(m, 'word_27DC', 0x0100, size=2)
-        dvar(m, 'word_27E2', 0x0180, size=2)
-        dvar(m, 'word_27DE', 0x0100, size=2)
-        dvar(m, 'word_27E0', 0x0180, size=2)
-        dvar(m, 'word_27DA', 0x0004, size=2)
-        dvar(m, 'byte_27E4', joy_shift)
-        dvar(m, 'byte_27D9', ctl)
+        dvar(m, 'JoyLeftLimit', 0x0100, size=2)
+        dvar(m, 'JoyRightLimit', 0x0180, size=2)
+        dvar(m, 'JoyUpLimit', 0x0100, size=2)
+        dvar(m, 'JoyDownLimit', 0x0180, size=2)
+        dvar(m, 'JoystickTimeout', 0x0004, size=2)
+        dvar(m, 'JoystickShift', joy_shift)
+        dvar(m, 'JoystickInhibit', ctl)
     return setup
 
 def kb_setup(seed, cursor=0, level=2, log=b'', lastscan=0, demo=0, extra=None):
@@ -241,11 +241,11 @@ def kb_setup(seed, cursor=0, level=2, log=b'', lastscan=0, demo=0, extra=None):
                     0x2841, 0x2842, 0x2844, 0x284B, 0x2868, 0x2870, 0x286D, 0x286E, 0x286F,
                     0x283C, 0x283E, 0x283F):
             m.wb(off, rng.choice((0, 0, 0xFF)))
-        m.wb(m.data('byte_2832'), 0)
+        m.wb(m.data('KeyDownF4'), 0)
         m.wb(m.data('CurrentLevel'), level)
         m.wb(m.data('LastScanCode'), lastscan)
-        m.wb(m.data('byte_2879'), demo)
-        m.ww(m.data('word_287A'), cursor)
+        m.wb(m.data('DemoPlayback'), demo)
+        m.ww(m.data('InputLogCursor'), cursor)
         if log:
             m.write(DATA_SEG, 0x3F, log)
         if extra is not None:
@@ -293,7 +293,7 @@ def poll_cases():
                     out_regs=()))
     out.append(Case('playback: LastScanCode nonzero sets EndSignal', 'PollInputState', 'c_PollInputState',
                     setup=kb_setup(22, demo=1, lastscan=0x1C, log=bytes([0x01, 0x00])), out_regs=()))
-    out.append(Case('playback with byte_2879 = 2: decodes the entry, then live sampling continues',
+    out.append(Case('playback with DemoPlayback = 2: decodes the entry, then live sampling continues',
                     'PollInputState', 'c_PollInputState',
                     setup=kb_setup(23, demo=2, log=bytes([0x03, 0x00])), port_inputs={0x201: 0x00}, out_regs=()))
     return out
@@ -319,11 +319,11 @@ def joy_read_case(title, preset, shift=0, ctl=0, ok=True):
     that changes is AL (the port byte last read, shifted), which no caller uses, so only CF
     is compared."""
     def setup(m):
-        dvar(m, 'byte_27E4', shift)
-        dvar(m, 'byte_27D9', ctl)
-        dvar(m, 'word_27DA', 0x0004, size=2)
-        dvar(m, 'byte_27E8', 0)
-        dvar(m, 'byte_27E9', 0)
+        dvar(m, 'JoystickShift', shift)
+        dvar(m, 'JoystickInhibit', ctl)
+        dvar(m, 'JoystickTimeout', 0x0004, size=2)
+        dvar(m, 'InputFire', 0)
+        dvar(m, 'InputLook', 0)
     return Case(title, 'ReadJoystickTimes', 'c_ReadJoystickTimes', regs=dict(AX=0x1234, BX=0x5678),
                 setup=setup, port_inputs={0x201: preset}, out_regs=('AX', 'BX', 'CF') if ok else ('CF',))
 

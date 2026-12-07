@@ -34,64 +34,72 @@ public TryShowIntroKeyed
 public UpdateWindAndFlakes
 public WaitVerticalRetrace
 DATA segment word public 'DATA'
+extrn AnimPhase0At1:byte
+extrn AnimPhase0At2:byte
+extrn AnimPhase0Table:byte
+extrn AnimPhase1At1:byte
+extrn AnimPhase1At2:byte
+extrn AnimPhase1Table:byte
+extrn AnimPhase2At1:byte
+extrn AnimPhase2At2:byte
+extrn AnimPhase2Table:byte
 extrn AnimRemapPtr:word
 extrn AnimTickCounter:byte
 extrn AnimTileFlags:byte
+extrn AnimTileFlagsTail:word
 extrn AnimVisibleFlag:byte
 extrn BackdropCursor:word
 extrn BackFileChar:byte
-extrn byte_27E8:byte
-extrn byte_2805:byte
-extrn byte_2806:byte
-extrn byte_2811:byte
-extrn byte_282C:byte
-extrn byte_2D96:byte
-extrn byte_6688:byte
-extrn byte_6689:byte
-extrn byte_668A:byte
-extrn byte_6788:byte
-extrn byte_6789:byte
-extrn byte_678A:byte
-extrn byte_6888:byte
-extrn byte_6889:byte
-extrn byte_688A:byte
-extrn byte_6BE7:byte
-extrn byte_7090:byte
-extrn byte_B198:byte
+extrn BackFileCharTable:byte
 extrn CameraCol:word
-extrn CameraLeftLimit:word
+extrn CameraRightLimitCol:word
 extrn CameraRow:word
 extrn CheckpointX:word
 extrn CheckpointY:word
 extrn ClockYear:word
-extrn CollectTotalDecor:word
-extrn CollectTotalMain:word
 extrn ColumnRing:word
+extrn CosineTable:byte
 extrn CurrentLevel:byte
 extrn CurrentObject:word
 extrn DisplayPage:word
 extrn DrawPage:word
 extrn ExpandDstSegment:word
 extrn ExpandSrcSegment:word
+extrn ExpertMode:byte
 extrn FineScroll:byte
 extrn FlakeTable:word
+extrn ForegroundTileSegment:word
 extrn FrameDataOffsets:word
 extrn FrameDataSegments:word
 extrn FrameHeights:byte
 extrn FrameHotX:byte
 extrn FrameHotY:byte
+extrn FrameKeptPace:byte
 extrn FrameWidths:byte
 extrn GridDirtyFlag:byte
 extrn HScrollDir:byte
+extrn InputFire:byte
 extrn IrisAngleIndex:word
+extrn IrisBottomRow:word
 extrn IrisCenterX:word
 extrn IrisCenterY:word
+extrn IrisPointX:word
+extrn IrisPointY:word
+extrn IrisPrevPointY:word
 extrn IrisRadius:word
+extrn IrisScanRow:word
+extrn IrisSpanX:word
 extrn IrisSpeed:word
 extrn IrisSpeedCounter:word
+extrn KeyDownAlt:byte
+extrn KeyDownCtrl:byte
+extrn KeyDownE:byte
 extrn KeyDownTable:byte
+extrn KeyDownW:byte
 extrn LevelFileChar:byte
 extrn LevelFlags:byte
+extrn LevelItemsCollected:word
+extrn LevelItemTotal:word
 extrn LevelMapRowsTable:byte
 extrn LevelPaletteTable:word
 extrn LevelScriptTable:word
@@ -109,22 +117,26 @@ extrn PrevCameraRow:word
 extrn RandomSeed:word
 extrn RingTileOffset:word
 extrn RowRing:word
+extrn SceneHeapBase:word
 extrn ScreenRowBytes:word
 extrn ScriptFrameCounter:word
 extrn ScriptPointer:word
 extrn ScrollAnimCounter:byte
+extrn SecretCellsRevealed:word
+extrn SecretCellTotal:word
 extrn ShakeRows:word
 extrn SineTable:byte
-extrn SnowFrameTick:byte
+extrn SlowTickCount:word
 extrn SnowWind:word
 extrn SpriteBankA:word
 extrn SpriteBankB:word
 extrn SpriteDataSegment:word
+extrn SpritePassCounter:byte
 extrn SpriteRelY:word
-extrn SpriteSheetSegment:word
 extrn TextByteColumn:word
 extrn TextRowOffset:word
 extrn TileClassTable:byte
+extrn TileSheetSegment:word
 extrn VisibleTileFlags:byte
 extrn VScrollActive:byte
 extrn WarpLevelTable:byte
@@ -132,18 +144,6 @@ extrn WindRandA:byte
 extrn WindRandB:byte
 extrn WindRandC:byte
 extrn WindRandWord:word
-extrn word_0039:word
-extrn word_003B:word
-extrn word_27F0:word
-extrn word_2A76:word
-extrn word_2A7A:word
-extrn word_2DC4:word
-extrn word_2DCA:word
-extrn word_2DCC:word
-extrn word_2DD2:word
-extrn word_6989:word
-extrn word_6A88:word
-extrn word_6B14:word
 DATA ends
 ; end module interface
 include RECORDS.INC
@@ -151,12 +151,12 @@ CODE segment word public 'CODE'
 assume cs:CODE, ds:DATA, es:nothing, ss:nothing
 ; module interface (tools/symtab.py)
 extrn ComputePasswordCode:near
-extrn cvar_0000:byte
 extrn HaltWithMessage:near
 extrn LoadSqzFile:near
 extrn OptionBits:word
 extrn OptionVByte:byte
 extrn PageInResource:near
+extrn PixelsToBytesShift:byte
 extrn PollInputState:near
 extrn PrintAsciiz:near
 extrn PrintDecimalWord:near
@@ -209,10 +209,17 @@ loc_2408:
 loc_2409:
     ret
 
-; Shows the "still working in <year>" credits when ClockYear >= 1996 (7CCh), then waits.
-; In: ClockYear. Out: nothing; returns at once when ClockYear < 1996.
-; Draws with PrintAsciiz at TextRowOffset + TextByteColumn; prints ClockYear with
-; PrintDecimalWord; ClearDisplayPage runs before and after the wait (WaitForButtonPressRelease).
+; "MY GAME IS STILL WORKING IN <year>" screen, shown once from ProgramEntry (before
+;   InitSoundDevices)
+; when ClockYear >= 1996 (7CCh); returns at once otherwise. Not gated by any option.
+; Draws six strings (ds:28CAh..291Bh) with PrintAsciiz at TextRowOffset/TextByteColumn (40
+;   bytes per
+; pixel row, 1E0h = 12 pixel rows), prints the year with PrintDecimalWord, then waits for a
+;   button
+; press and release (WaitForButtonPressRelease; no timer) and clears the page.
+; Notes: the wait polls PollInputState in live mode, so it records idle entries into the demo
+;   input
+; log over the head of the KEYB.SQZ seed (see RunFrontEnd).
 ShowLateYearCredits:
     mov ax, seg DATA
     mov ds, ax
@@ -252,12 +259,12 @@ loc_2479:
 ;     scancode sc in 01h..7Eh except 11h, 1Dh and 38h (W, Ctrl and Alt in set 1).
 ; Out: CF = 1 when the gate fails (nothing drawn). Otherwise ShowCreditsScreen, a wait
 ;      (WaitForButtonPressRelease), ClearDisplayPage, a DAC block reload (SetLevelPalette,
-;      palette chosen by byte_2D8A), and CF = 0.
+;      palette chosen by CurrentLevel), and CF = 0.
 ; Notes: KeyDownTable (ds:27F4) is written per scancode by the keyboard ISR (MODULE1 loc_19B0).
 TryShowCredits:
-    mov al, byte ptr byte_2811
-    and al, byte ptr byte_282C
-    and al, byte ptr byte_2805
+    mov al, byte ptr KeyDownCtrl
+    and al, byte ptr KeyDownAlt
+    and al, byte ptr KeyDownW
     je loc_2479
     mov bx, 1
     xor al, al
@@ -299,10 +306,10 @@ loc_24A3:
     pop ax
     ret
 
-; Unused (no caller in the binary). Sets the credits video mode (SetLevelVideoMode), draws the
-; credits (ShowCreditsScreen) and waits until byte_27E8 is set or word_27F0 reaches 168h
-; timer ticks counted from 0. Then sets word_27F0 = 870h.
-; In/Out: none. All registers are preserved.
+; Dead code: no caller in the binary. Sets the level video mode, draws the credits screen
+; (ShowCreditsScreen) and waits until InputFire (button) is set or SlowTickCount reaches 168h (360
+;   ticks,
+; 19.8 s at 18.2 Hz) counted from 0, then stores SlowTickCount = 870h. All registers are preserved.
 ShowCreditsTimed:
     push ax
     push bx
@@ -317,15 +324,15 @@ ShowCreditsTimed:
     mov ds, ax
     call SetLevelVideoMode
     call ShowCreditsScreen
-    mov word ptr word_27F0, 0
+    mov word ptr SlowTickCount, 0
 loc_24E3:
     call PollInputState
-    cmp byte ptr ds:byte_27E8, 0
+    cmp byte ptr ds:InputFire, 0
     jne loc_24F5
-    cmp word ptr ds:word_27F0, 168h
+    cmp word ptr ds:SlowTickCount, 168h
     jb loc_24E3
 loc_24F5:
-    mov word ptr word_27F0, 870h
+    mov word ptr SlowTickCount, 870h
     pop bp
     pop es
     pop ds
@@ -409,9 +416,9 @@ loc_25C5:
 ;     scancode sc in 01h..7Eh except 12h, 1Dh and 38h (E, Ctrl and Alt in set 1).
 ; Out: CF = 1 when the gate fails. Otherwise ShowIntroBody runs and CF = 0.
 TryShowIntroKeyed:
-    mov al, byte ptr byte_2811
-    and al, byte ptr byte_282C
-    and al, byte ptr byte_2806
+    mov al, byte ptr KeyDownCtrl
+    and al, byte ptr KeyDownAlt
+    and al, byte ptr KeyDownE
     je loc_25C5
     mov bx, 1
     xor al, al
@@ -430,14 +437,16 @@ loc_25EE:
     jb loc_25D9
     jmp short ShowIntroBody
 
-; Shows the title picture (LEVELI.SQZ and LEVELH.SQZ, 80 bytes x 415 rows per plane) when the
-; clock year is at least 1994 (7CAh).
-; In: ClockYear. Out: CF = 1 and nothing done when ClockYear < 1994; otherwise ShowIntroBody
-;     runs and CF = 0.
-; Notes: each LoadSqzFile call starts at NextFreeSegment, which is reset to the load
-;        segment after the call (word_0039 is the base). So the first LEVELI load is
-;        overwritten by the LEVELH load and has no effect; LEVELI is loaded again for planes 2
-;        and 3. The decoded pictures are temporary.
+; Dated variant of the intro picture: when ClockYear >= 1994 (7CAh) falls into ShowIntroBody
+;   and returns CF = 0;
+; otherwise returns CF = 1 and does nothing. Only called by ShowEndingPicture (after THEEND).
+; Out: CF. Picture: LEVELH.SQZ (planes 0,1) + LEVELI.SQZ (planes 2,3), 640 x 415, grey ramp,
+;   mode 12h.
+; Notes: each LoadSqzFile starts at NextFreeSegment, which is reset to the load segment after
+;   the call, so
+;        the first LEVELI load is overwritten by the LEVELH load and has no effect; LEVELI is
+;   loaded again
+;        for planes 2 and 3. Waits for a button press and release, then SetLevelVideoMode.
 ShowIntroPicture:
     cmp word ptr ds:ClockYear, 7CAh
     jb loc_25C5
@@ -460,7 +469,7 @@ ShowIntroBody:
     push bp
     mov ax, seg DATA
     mov ds, ax
-    mov ax, word ptr word_0039
+    mov ax, word ptr SceneHeapBase
     mov word ptr NextFreeSegment, ax
     mov dx, 2A0Ch
     push ds
@@ -558,8 +567,11 @@ loc_26A7:
     clc
     ret
 
-; Advances the pseudo-random seed: RandomSeed = ror3(RandomSeed + 9248h).
-; In: RandomSeed (initial data value 1234h). Out: RandomSeed updated; AX is clobbered.
+; Seed generator: RandomSeed = ror3(RandomSeed + 9248h); returns AX = the new RandomSeed.
+; In: RandomSeed (image 1234h). Out: AX, RandomSeed. Flags clobbered.
+; Notes: never reseeded (this is the only writer), so the stream runs from boot across levels,
+;   demos and game over; cycle 63331 from 1234h. Consumers: UpdateFireflies (visual) and
+;   UpdateWanderingChild (gameplay) share it, 2 draws per retarget each.
 StepRandomSeed:
     mov ax, word ptr RandomSeed
     add ax, 9248h
@@ -575,81 +587,88 @@ StepRandomSeed:
 ; (bytes), SpriteSrcOffset, SpriteSrcSegment, SpriteDestOffset, SpriteScreenX, SpriteTopRow.
 ; Bytes: MirrorBits (bit 0 = mirror), ClipXFlag, SpriteVisibleBytes, SpriteRowBytes,
 ; RowCounter, CurrentPlaneMask, SpriteVisibleRows, SpriteLeftClipBytes, SpriteRightClipBytes,
-; EdgeByteInvert (toggled per pass), PlanePassMode (0 = skip, 10h = all planes, else 1..8).
+; EdgeByteInvert (toggled per pass), PlanePassMode (0 = clear pass only: black silhouette;
+; 1 = normal: clear pass then planes 1, 2, 4, 8; 10h = OR into all planes: white silhouette).
 ; They lie before the blitter code at 26FAh, so the fatal-path erase (rep stosw from 26FAh)
-; does not clear them.
+; does not clear them. No state here survives an object or is read by game logic.
 SpriteSourceSkip label word
-; UNKNOWN: not yet classified as code or data
+; DATA: sprite blitter scratch word: source bytes skipped for clipped rows (per object)
     db 00h, 00h
 MirrorBits label byte
-; UNKNOWN: not yet classified as code or data
+; DATA: sprite blitter scratch: mirror history, bit 0 = current object mirrored (rcl)
     db 00h
 ClipXFlag label byte
-; UNKNOWN: not yet classified as code or data
+; DATA: sprite blitter scratch: nonzero when the object is clipped at the left or right
     db 00h
 SpriteVisibleBytes label byte
-; UNKNOWN: not yet classified as code or data
+; DATA: sprite blitter scratch: visible bytes per row after horizontal clipping
     db 00h
 SpriteRowBytes label byte
-; UNKNOWN: not yet classified as code or data
+; DATA: sprite blitter scratch: frame row width in bytes (unclipped)
     db 00h
 RowCounter label byte
-; UNKNOWN: not yet classified as code or data
+; DATA: sprite blitter scratch: rows left in the current plane pass
     db 00h
 CurrentPlaneMask label byte
-; UNKNOWN: not yet classified as code or data
+; DATA: sprite blitter scratch: current SEQ map mask of the plane pass (1, 2, 4, 8 or 0Fh)
     db 00h
 SpriteTopRow label word
-; UNKNOWN: not yet classified as code or data
+; DATA: sprite blitter scratch word: screen row of the frame top (may be negative)
     db 00h, 00h
 SpriteScreenX label byte
-; UNKNOWN: not yet classified as code or data
+; DATA: sprite blitter scratch word: screen X of the frame left edge (low byte & 7 = shift)
     db 00h, 00h
 SpriteVisibleRows label byte
-; UNKNOWN: not yet classified as code or data
+; DATA: sprite blitter scratch: visible rows after vertical clipping
     db 00h
 SpriteLeftClipBytes label byte
-; UNKNOWN: not yet classified as code or data
+; DATA: sprite blitter scratch: bytes clipped at the left (byte; next byte never used)
     db 00h, 00h
 SpriteRightClipBytes label byte
-; UNKNOWN: not yet classified as code or data
+; DATA: sprite blitter scratch: bytes clipped at the right
     db 00h
 EdgeByteInvert label byte
-; UNKNOWN: not yet classified as code or data
+; DATA: sprite blitter scratch: edge byte mask inversion, toggled per pass (0 or FFh)
     db 00h
 SpriteDestOffset label word
-; UNKNOWN: not yet classified as code or data
+; DATA: sprite blitter scratch word: destination offset in the draw page
     db 00h, 00h
 SpriteSrcOffset label word
-; UNKNOWN: not yet classified as code or data
+; DATA: sprite blitter scratch word: frame data offset
     db 00h, 00h
 SpriteSrcSegment label word
-; UNKNOWN: not yet classified as code or data
+; DATA: sprite blitter scratch word: frame data segment
     db 00h, 00h
 PlanePassMode label byte
-; UNKNOWN: not yet classified as code or data
+; DATA: sprite blitter scratch: pass mode 0 black, 1 normal, 10h white; next 2 bytes unused
     db 00h, 00h, 00h
 
-; Draws every active object of the object list into the draw page (DrawPage) and updates the
-; object flags. Increments FrameCounter on entry (INC WORD, so the byte at ds:6BD6 also changes).
-; In/Out: object records and sprite tables in ds. All registers and segments are preserved.
-; Object list: 116 records of 18 bytes at ds:4F0Ah..5720h, walked from 5720h down. The record
-;   at the lowest address is drawn last, on top. Record fields (ds offsets):
+; Sprite pass: draws every non-empty render slot into DrawPage and runs the per-slot
+; visibility bookkeeping that gameplay reads in the next frame. INC WORD SpritePassCounter first
+; (the global gameplay frame counter, see its note).
+; In/Out: render slots in ds. All registers and segments are preserved.
+; Render slots: 116 records of 18 bytes at ds:4F0Ah..5731h, walked from 5720h down, so slot 0
+;   is drawn last (on top) and the player (slot 1) above all others. Fields used here:
 ;   +0 word X (anchor); +2 word Y (anchor, the bottom edge of the sprite);
-;   +4 word frame word: bit 15 mirror (horizontal flip); bit 14 flash request (drawn as colour
-;      15 silhouette, cleared when drawn); bit 13 drawn flag (cleared on entry, set when drawn);
-;      bits 0..12 frame index; 0FFFFh = empty record.
-;   +11h byte blink countdown (saturates at 0): while it is nonzero, the record is drawn only
-;      when (SnowFrameTick & 3) == 0.
+;   +4 frame word: bit 15 mirror; bit 14 flash request; bit 13 drawn flag; bits 0..12 frame;
+;      0FFFFh = empty record.
+;   +11h byte blink countdown, decremented here (saturating at 0) for every non-empty slot,
+;      drawn or culled (the player's +11h is PlayerHurtTimer).
+; Per slot: drawn flag cleared; pass = black silhouette (PlanePassMode 0) when the countdown is
+;   nonzero and (SpritePassCounter & 3) != 0, else white (10h) when the flash bit is set, else
+;   normal (1). A slot that reaches the blitter (loc_28B6), in any pass, gets the drawn flag set
+;   and the flash bit cleared; a culled slot keeps its flash request.
+; The drawn flag is gameplay state: contacts, despawn, projectile freeing and boss checks read
+;   it (one-pass lag). A native renderer must not run this pass more than once per call.
 ; Frame tables: FrameWidths (px), FrameHeights (rows) at ds:7190 and FrameHotX/FrameHotY at
 ;   ds:752A/752B, each word per frame (index = frame * 2). FrameDataSegments/FrameDataOffsets
 ;   (ds:62E8, ds:5F48) locate the 5-block frame data (see LoadSpriteSheet).
 ;   FrameHotY was converted to (height - hot) by LoadSpriteSheet.
-; Camera: CameraCol and CameraRow are in 16-pixel units (x16 here); FineScroll (0..255) adds to
+; Camera: CameraCol and CameraRow are in 16-pixel units (x16 here); FineScroll (byte) adds to
 ;   Y; ShakeRows is added to Y before the camera.
 ; Window: columns 0..319 (ScreenRowBytes = 40 bytes per plane row); rows 0..175 (0B0h).
-; Left = X - hotX - CameraCol*16 (mirror: X + hotX - w). Culled when left >= 320 or the right
-;   edge is left of column 0 (an 8-bit carry test: exact only for |left| < 256).
+; Left = X - hotX - CameraCol*16 (mirror: hotX := byte(w - hotX)). Culled when left >= 320 or
+;   left + w < 0 (signed 16-bit: ADD CL,DL / ADC CH,0 carries into CH; left + w = 0 is kept).
 ; rel = Y + hotY + ShakeRows - (CameraRow*16 + FineScroll). Culled unless rel > 0 and
 ;   rel - h < 176. top = rel - h.
 ; Clipping: top rows above row 0 and bottom rows below row 176 are removed. Both counts go into
@@ -659,7 +678,8 @@ PlanePassMode label byte
 ; Mirror: the frame is read backwards (DF = 1) and each byte is bit-reversed by XLAT.
 ; Passes: a clear pass writes NOT(mask) with AND, all four planes at once (SEQ 02h = 0Fh),
 ;   then one OR pass per colour plane with map mask 01h, 02h, 04h, 08h. Flash silhouettes skip
-;   the clear pass and OR the mask into all planes (colour 15).
+;   the clear pass (except on the clipped paths) and OR the mask into all planes (colour 15).
+;   Blinking-off slots run only the clear pass (colour 0 silhouette).
 ; VGA written: GC 05h=00h and GC 03h=00h (SetCpuWriteMode); SEQ 02h=0Fh; GC 03h=(x&7)|08h (AND)
 ;   for the clear pass; GC 03h=1003h or (x&7)|10h (OR) for the colour passes; SEQ 02h = the
 ;   plane mask. GC 04h (read map) and GC 08h (bit mask) are not written here.
@@ -676,7 +696,7 @@ DrawSpriteObjects:
     push bp
     mov ax, seg DATA
     mov ds, ax
-    inc word ptr SnowFrameTick
+    inc word ptr SpritePassCounter
     mov si, 5720h
 SpriteObjectLoop:
     mov word ptr CurrentObject, si
@@ -698,7 +718,7 @@ loc_271C:
     sub byte ptr [si+11h], 1
     adc byte ptr [si+11h], 0
     je loc_2757
-    test byte ptr SnowFrameTick, 3
+    test byte ptr SpritePassCounter, 3
     je loc_2757
     mov al, 0
     jmp short loc_275E
@@ -772,7 +792,7 @@ loc_27DE:
     jmp near ptr NextSpriteObject
 loc_27F8:
     mov word ptr cs:SpriteTopRow, ax
-    mov cl, byte ptr cs:cvar_0000
+    mov cl, byte ptr cs:PixelsToBytesShift
     shr dl, cl
     mov byte ptr cs:SpriteVisibleBytes, dl
     mov byte ptr cs:SpriteRowBytes, dl
@@ -808,7 +828,7 @@ loc_285D:
     mov ax, word ptr cs:SpriteScreenX
     or ax, ax
     jns loc_287E
-    mov cl, byte ptr cs:cvar_0000
+    mov cl, byte ptr cs:PixelsToBytesShift
     sar ax, cl
     add byte ptr cs:SpriteVisibleBytes, al
     neg al
@@ -816,11 +836,11 @@ loc_285D:
     inc byte ptr cs:ClipXFlag
     jmp short loc_28B6
 loc_287E:
-    mov cl, byte ptr cs:cvar_0000
+    mov cl, byte ptr cs:PixelsToBytesShift
     sar ax, cl
     add word ptr cs:SpriteDestOffset, ax
     mov ax, word ptr cs:SpriteScreenX
-    mov cl, byte ptr cs:cvar_0000
+    mov cl, byte ptr cs:PixelsToBytesShift
     shr ax, cl
     add al, byte ptr cs:SpriteVisibleBytes
     adc ah, 0
@@ -1429,14 +1449,20 @@ loc_2DF0:
 ;     FrameDataSegments/FrameDataOffsets set for frames 0..459 (frame 460 has width and height 0);
 ;     FrameHotY[f] = FrameHeights[f] - FrameHotY[f] for frames up to the first zero height;
 ;     NextFreeSegment set past size + size/4 + 1 paragraphs. All registers are preserved.
-; Raw data (SPRITES.SQZ after decompression): frames in table order. Frame f holds four planes
-;   (plane k = colour bit k), each ceil(w/8) * h bytes, rows top to bottom, bit 7 = leftmost.
-; Expanded frame (5 blocks of ceil(w/8) * h bytes): block 0 = OR of the four planes (opaque
-;   mask; colour 0 is transparent); blocks 1..4 = planes 0..3, unchanged.
+; The frame table is NOT in the file: FrameWidths/FrameHeights (ds:7190, a word per frame: width in
+;   pixels, height in rows) and FrameHotX/FrameHotY (ds:752A/752B, a word per frame) live in the
+;   program image; 460 frames, terminated by a zero width word (ds:7528). The file holds only
+;   the pixels (156984 bytes = sum over frames of 4 * ceil(w/8) * h, in table order).
+; Raw data: frame f = four planes (plane k = colour bit k), each ceil(w/8) * h bytes, rows top to
+;   bottom, bit 7 = leftmost pixel. Expanded frame (5 blocks of ceil(w/8) * h bytes): block 0 =
+;   OR of the four planes (opaque mask; colour 0 is transparent), blocks 1..4 = planes 0..3.
+; Hotspot: raw FrameHotX = anchor column from the left edge; raw FrameHotY = anchor row from the
+;   top edge (the sprite top is at Y - rawHotY); after conversion FrameHotY = height - rawHotY.
 ; Method: the raw data moves up size/4 + 1 paragraphs (MoveSpriteDataUp), then each frame is
 ;   expanded from the low end while the output stays below the input (ExpandSpriteFrames).
 ; Notes: the hot-Y pass stops at a zero height; the expansion and BuildFrameOffsets stop at a
-;   zero width. FrameWidths and FrameHeights are the bytes of one word per frame (stride 2).
+;   zero width. The width byte is a pixel width (every shipped width is a multiple of 8); the
+;   row byte count is (w >> 3) when w is a multiple of 8, else (w >> 3) + 1 (ror/test E0h).
 LoadSpriteSheet:
     push ax
     push bx
@@ -1660,7 +1686,7 @@ WipeColumnOffset label word
 ; DATA: screen offset words
     db 00h, 00h
 WipeColumnBase label word
-; UNKNOWN: not yet classified as code or data
+; DATA: wipe scratch word: column offset (RevealLevelColumns), band address (ClearStaggeredBlocks)
     db 00h, 00h
 
 ; Reveals DrawPage into DisplayPage as a centre-out column wipe (level entry).
@@ -1723,10 +1749,11 @@ loc_30B5:
     pop ax
     ret
 
-; Blanks a staggered pattern of 16x10 pixel blocks on DisplayPage (a dissolve-style blank).
-; Resets FineScroll to 0. Nine bands of 10 scanlines; each band clears 20 blocks at the band
-; and 20 blocks at an offset that starts at 166 scanlines and shrinks by 20 per band.
-; Uses WipeColumnBase/WipeColumnOffset as scratch. Visual intent unclear.
+; Closing-bands blank of the displayed play field (level entry, respawn, cave). Sets
+; FineScroll = 0 (gameplay: camera and sprite positions). Then 9 steps: rows 10k..10k+9 and
+; 166-10k..175-10k of DisplayPage become colour 0 (20 blocks of 16x10 each), two vertical
+; retraces per step, so two black bands close from the top and bottom edges to the middle.
+; Uses WipeColumnBase/WipeColumnOffset as scratch.
 ClearStaggeredBlocks:
     push ax
     push cx
@@ -1822,16 +1849,20 @@ ClearDisplayPage:
     pop ax
     ret
 
-; Iris-close transition: each frame blacks out the scanlines outside an ellipse of IrisRadius.
-; In: DrawPage, DisplayPage, PlayerX/PlayerY, CameraCol/CameraRow, FineScroll, IrisRadius
-;   (starts at 0E6h), IrisSpeed (starts at 4; incremented every 20 frames).
-; Steps: copies DrawPage to DisplayPage once; sets render slots 2.. to empty (+4 = FFFFh);
-;   per frame computes 65 boundary points from SineTable (the second table is at 7090h),
-;   clears the spans outside them with BlackoutSpan, then PresentFrame, sub_6772 (the
-;   fade pass, outside this region), and subtracts IrisSpeed from IrisRadius.
-; Out: exits when IrisRadius <= 0.
-; Notes: the second render-slot clearing loop runs 73h entries against the first's 71h, so it
-;   clears two more slots (not redundant). IrisCenterX/Y come from PlayerX/Y.
+; Iris-close transition (LevelTransitionStart). Copies DrawPage to DisplayPage once; empties
+;   render slots 2..114 and 2..116 (two loops of 71h and 73h records: the second writes FFFFh
+;   at ds:5736h, one record past the slot array); IrisCenterX = PlayerX - CameraCol*16;
+;   IrisCenterY = PlayerY - CameraRow*16 - 16 - FineScroll; IrisBottomRow = max(2*centreY,
+;   0F0h). IrisRadius starts at 0E6h, IrisSpeed at 4 (+1 every 20 frames): 48 frames.
+; Per frame: 65 quarter-circle points (angles 0..40h, SineTable/7090h * low(radius) sar 6)
+;   are kept when their Y decreases (IrisPointX/IrisPointY); rows IrisBottomRow down to 1 and
+;   their mirrors 2*centreY - row are blacked out outside [2*centreX - IrisSpanX, IrisSpanX]
+;   with BlackoutSpan. Then DrawSpriteObjects (slots 0 and 1 only remain), FlipDisplayPage,
+;   WaitVerticalRetrace (retrace paced, not PresentFrame), StepPaletteFade, radius -= speed;
+;   exits when the radius <= 0. The blackout accumulates in the two pages.
+; Notes: each frame's sprite pass advances SpritePassCounter and the player's hurt countdown. After
+;   the last point the scan reads stale IrisPointY entries until a match or row 0; the extra
+;   spans are outside the circle (quirk: run time only). ES = A000h is left set.
 RunIrisClose:
     mov di, word ptr ds:DisplayPage
     mov si, word ptr DrawPage
@@ -1876,33 +1907,33 @@ loc_31A4:
     jae loc_31DF
     mov ax, dx
 loc_31DF:
-    mov word ptr word_2DC4, ax
+    mov word ptr IrisBottomRow, ax
     mov word ptr IrisRadius, 0E6h
     mov word ptr IrisSpeed, 4
     mov word ptr IrisSpeedCounter, 0
 loc_31F4:
     xor si, si
-    mov word ptr word_2DCC, 7D0h
+    mov word ptr IrisPrevPointY, 7D0h
     mov word ptr IrisAngleIndex, 0
     xor bp, bp
 loc_3204:
     mov bx, word ptr IrisAngleIndex
-    mov al, byte ptr [bx+byte_7090]
+    mov al, byte ptr [bx+CosineTable]
     mul byte ptr IrisRadius
     mov cl, 6
     sar ax, cl
     add ax, word ptr IrisCenterY
-    cmp ax, word ptr word_2DCC
+    cmp ax, word ptr IrisPrevPointY
     jge loc_3240
-    cmp ax, word ptr word_2DC4
+    cmp ax, word ptr IrisBottomRow
     jge loc_3240
-    mov word ptr word_2DCC, ax
-    mov word ptr [si+word_6B14], ax
+    mov word ptr IrisPrevPointY, ax
+    mov word ptr [si+IrisPointY], ax
     mov al, byte ptr [bx+SineTable]
     mul byte ptr IrisRadius
     sar ax, cl
     add ax, word ptr IrisCenterX
-    mov word ptr [si+word_6A88], ax
+    mov word ptr [si+IrisPointX], ax
     inc si
     inc si
     inc bp
@@ -1912,17 +1943,17 @@ loc_3240:
     jbe loc_3204
     xor si, si
     mov ax, word ptr IrisCenterX
-    mov word ptr word_2DCA, ax
-    mov ax, word ptr word_2DC4
-    mov word ptr word_2DD2, ax
+    mov word ptr IrisSpanX, ax
+    mov ax, word ptr IrisBottomRow
+    mov word ptr IrisScanRow, ax
 loc_3259:
-    mov ax, word ptr [si+word_6B14]
-    cmp ax, word ptr word_2DD2
+    mov ax, word ptr [si+IrisPointY]
+    cmp ax, word ptr IrisScanRow
     jne loc_326F
     dec bp
     js loc_32B0
-    mov ax, word ptr [si+word_6A88]
-    mov word ptr word_2DCA, ax
+    mov ax, word ptr [si+IrisPointX]
+    mov word ptr IrisSpanX, ax
     inc si
     inc si
 loc_326F:
@@ -1930,8 +1961,8 @@ loc_326F:
     mov dx, 3C4h
     mov ax, 0F02h
     out dx, ax
-    mov dx, word ptr word_2DD2
-    mov bx, word ptr word_2DCA
+    mov dx, word ptr IrisScanRow
+    mov bx, word ptr IrisSpanX
     mov cx, 140h
     sub cx, bx
     push dx
@@ -1949,7 +1980,7 @@ loc_326F:
     call BlackoutSpan
     pop dx
     call BlackoutSpan
-    dec word ptr word_2DD2
+    dec word ptr IrisScanRow
     je loc_32B0
     jmp short loc_3259
 loc_32B0:
@@ -2046,11 +2077,12 @@ loc_335D:
     pop ax
     ret
 
-; Scrolls the tile view one scanline up (FineScroll decrement, then a tile row when it wraps).
-; In: DL = amount subtracted from FineScroll. Out: CF = 0 on success; CF = 1 when CameraRow
-;   is already 0 (top edge).
-; Effects: on wrap, decrements CameraRow and RowRing (mod 0Ch) and draws the new top tile row
-;   with DrawTileRow; increments ScrollAnimCounter.
+; Scrolls the view up by DL pixels: FineScroll -= DL (byte); when the result is negative as a
+; signed byte, FineScroll += 10h, CameraRow - 1, RowRing - 1 (mod 0Ch) and the new top map row
+; is drawn (DrawTileRow). ScrollAnimCounter += 1.
+; Out: CF = 0 on success; CF = 1 when CameraRow is already 0 (FineScroll may then stay > 0).
+; Notes: one row at most per call; a DL above 10h (table read past) can leave FineScroll
+;   outside 0..0Fh (quirk).
 ScrollViewUp:
     push ax
     push cx
@@ -2089,10 +2121,11 @@ loc_33A8:
     pop ax
     ret
 
-; Scrolls the tile view one scanline down. In: DL = amount added to FineScroll.
-; Out: CF = 1 when CameraRow >= MapRows - 0Bh (bottom edge), otherwise CF = 0.
-; Effects: on wrap, advances CameraRow and RowRing (mod 0Ch) and draws the new bottom tile row
-;   at ring row 11; increments ScrollAnimCounter.
+; Scrolls the view down by DL pixels: FineScroll += DL (byte); at >= 10h: FineScroll -= 10h,
+; CameraRow + 1, RowRing + 1 (mod 0Ch), map row CameraRow + 11 drawn at ring row 11, and
+; FineScroll = 0 when the bottom (MapRows - 0Bh) is reached. ScrollAnimCounter += 1.
+; Out: CF = 1 when CameraRow >= MapRows - 0Bh already (nothing changes), otherwise CF = 0.
+; Notes: one row at most per call, so DL > 10h can leave FineScroll >= 10h (quirk).
 ScrollViewDown:
     push ax
     push cx
@@ -2162,7 +2195,7 @@ ScrollViewLeft:
     jmp short loc_3472
 
 ; Scrolls the tile view one tile column right. Out: CF = 1 at the right limit.
-; Limit: if CameraLeftLimit >= (PlayerX >> 4) - 14h the limit is CameraLeftLimit, else 0ECh.
+; Limit: if CameraRightLimitCol >= (PlayerX >> 4) - 14h the limit is CameraRightLimitCol, else 0ECh.
 ; Effects: advances CameraCol and ColumnRing (mod 14h) and draws ring column 19 with
 ; DrawTileColumn.
 ScrollViewRight:
@@ -2178,12 +2211,12 @@ ScrollViewRight:
     sar ax, 1
     sar ax, 1
     sub ax, 14h
-    cmp word ptr CameraLeftLimit, ax
+    cmp word ptr CameraRightLimitCol, ax
     jge loc_3457
     mov ax, 0ECh
     jmp short loc_345A
 loc_3457:
-    mov ax, word ptr CameraLeftLimit
+    mov ax, word ptr CameraRightLimitCol
 loc_345A:
     cmp word ptr CameraCol, ax
     jae loc_3487
@@ -2352,9 +2385,11 @@ ComputeRingTileOffset:
 ; Refreshes the overlay tiles (class >= 1) of the visible 20x12 window in the ring.
 ; Redraws when ScrollAnimCounter != 0, or when the camera cell changed (PrevCameraCol/Row)
 ; and GridDirtyFlag is set. Otherwise returns without drawing.
-; Out: PrevCameraCol/Row = current camera cell; ScrollAnimCounter and GridDirtyFlag cleared
-;   when a redraw happens; VisibleTileFlags cleared.
+; Out: PrevCameraCol = CameraCol; PrevCameraRow = CameraRow only when the column was unchanged
+;   (short-circuit compare, quirk). On a redraw: ScrollAnimCounter = 0, VisibleTileFlags
+;   rebuilt, GridDirtyFlag = 1 if any visible tile has TileClassTable >= 1, else 0.
 ; Notes: EnterLevelView stores 55AAh into PrevCameraCol to force a compare mismatch.
+;   GridDirtyFlag selects the vertical camera step table (gameplay when the two differ).
 RedrawOverlayTiles:
     push ax
     push bx
@@ -2448,9 +2483,11 @@ loc_3665:
 
 ; Animates tiles: advances AnimTickCounter and redraws the visible animated tiles through the
 ; current phase table (AnimRemapPtr = 6688h, 6788h or 6888h, cycled).
-; Gate: AnimVisibleFlag must be set. The phase advances every 4 ticks, or every 2 when
-; SnowWind >= 14h (so wind speeds up tile animation).
-; Out: AnimRemapPtr advanced; VisibleTileFlags and AnimVisibleFlag recomputed.
+; Gate: AnimVisibleFlag must be set (else the counter does not run). The phase advances when
+; (AnimTickCounter & 3) == 0, or & 1 while SnowWind >= 14h (unsigned): wind speeds it up.
+; Out: AnimRemapPtr advanced; VisibleTileFlags and AnimVisibleFlag recomputed over 20x11 cells.
+; Notes: display only: map bytes are not changed, so collision never sees animated ids.
+;   ES = LevelSegment is left set; latch copy mode is set even on the early exit.
 AnimateTiles:
     push ax
     push bx
@@ -2540,7 +2577,7 @@ loc_3717:
     ret
 
 ; Redraws foreground tiles (TileFlagsTable bit 40h) over the render slots of the view.
-; Gate: command-line flag word (cvar_0003) bit 0002h set (cleared by option A), and
+; Gate: command-line flag word (OptionBits) bit 0002h set (cleared by option A), and
 ;   VisibleTileFlags bit 40h set. Each render slot with +4 != FFFFh and bit 2000h set in +4
 ;   is checked (slot loop ends at 5732h). Reads the map through ES = LevelSegment.
 ; For each foreground map cell next to a slot it calls DrawForegroundTile.
@@ -2687,7 +2724,7 @@ loc_383F:
 loc_3849:
     mov ax, 0A000h
     mov es, ax
-    mov ds, word ptr word_003B
+    mov ds, word ptr ForegroundTileSegment
     mov dx, 3C4h
     mov ax, 0F02h
     out dx, ax
@@ -2788,16 +2825,22 @@ loc_3918:
     pop ax
     ret
 
-; Advances snow wind from the level script and draws the flakes. Called once per frame.
-; Every 4th frame (SnowFrameTick low 2 bits = 0): steps the script at ScriptPointer
-;   (6-byte entries: word frame time, word wind delta, word wind limit; word -1 ends),
-;   using ScriptFrameCounter. SnowWind is clamped to 0 and to the entry's limit.
-; Every frame while SnowWind != 0: each FlakeTable word gets +4Fh, and a pixel is plotted
-;   into DrawPage with GC function OR (1003h) and map mask 0Fh.
-; Notes: SnowWind also sets the tile-animation rate (see AnimateTiles).
+; Wind script and snow flakes; once per frame (MainFrameLoop, cave pass, death bounce).
+; ScriptFrameCounter += 1. When (SpritePassCounter & 3) == 0 and the entry at ScriptPointer is not
+;   FFFFh (6-byte entries: word time, word wind delta, word limit): if time < counter
+;   (unsigned), SnowWind += delta, and the pointer moves on when the next entry's time is also
+;   < counter; then SnowWind is clamped to 0..limit of the current entry (signed compares).
+;   Only level 0Fh has a script (LevelScriptTable -> 2D76h); the others point at FFFFh.
+; While SnowWind != 0 (ES = A000h is left set): the first SnowWind FlakeTable words get +4Fh
+;   (2 rows down, 8 px left); address = (word - CameraCol) & 1FFFh (parallax 8 px per tile);
+;   when >= 1B58h it wraps and the wrapped value (camera offset included) is stored back.
+;   One pixel (mask 02h shl ((low byte rol 1) & 3)) is ORed white into DrawPage; the first
+;   SnowWind - SnowWind/2 flakes add two pixels on the next row. Then 3 NextWindRandom
+;   draws replace one word: FlakeTable[r1] = r2:r3.
+; Notes: SnowWind is gameplay (ApplyWindDrift, AnimateTiles); the flake plots are visual only.
 UpdateWindAndFlakes:
     inc word ptr ScriptFrameCounter
-    test byte ptr SnowFrameTick, 3
+    test byte ptr SpritePassCounter, 3
     jne loc_3963
     mov ax, word ptr ScriptFrameCounter
     mov bx, word ptr ScriptPointer
@@ -2875,8 +2918,14 @@ loc_39C4:
 loc_39DE:
     ret
 
-; Returns the next byte from the four-byte mixing generator (WindRandA..C, WindRandWord).
-; Out: AL = new WindRandB. Preserves BX CX DX DS.
+; Mixing generator: W += A; A = A + 3 + high(W); B = 2*(B + C) + A; C ^= A ^ B (bytes wrap;
+; each step uses the new values). State WindRandA/B/C, WindRandWord; image 05h, 22h, 86h,
+; E58Dh, restored to the same values at every level start (LevelRestart sequence), not at a
+; checkpoint respawn.
+; Out: AX = 00:new WindRandB (AH is always 0). Preserves BX CX DX DS.
+; Notes: shared by gameplay (particles, level 5, debris frames, contacts, spawns, wandering
+;   children) and decoration (flakes, fireflies, game-over letters, ResetLevelState's flake
+;   fill): every call must happen in the original order.
 NextWindRandom:
     push bx
     push cx
@@ -3018,7 +3067,7 @@ loc_3AEC:
 
 ; Enters the level view: zeroes the camera and scroll state (FineScroll too, via
 ; ClearStaggeredBlocks), draws the 20x12 ring from the map, then reveals it.
-; Sequence: wait while VScrollActive/HScrollDir are set (running sub_5634); if LevelFlags
+; Sequence: wait while VScrollActive/HScrollDir are set (running UpdateCameraFixedStep); if LevelFlags
 ;   bit 1 (value 2) is clear and PlayerX/16 - CameraCol >= 0Ch, pan right up to ten tiles; set
 ;   GridDirtyFlag; RedrawOverlayTiles; CopyRingWindowToPage; RevealLevelColumns.
 ; Notes: the ring fill loop calls BlitTileToVram for all 20x12 cells.
@@ -3465,10 +3514,12 @@ loc_3EA3:
     inc di
     ret
 
-; Applies the secret-tile patches of the level: for each record of the 80-entry table at 8C8Dh
-; (5 bytes: +0 new tile, +1 old tile (saved here), +3 word LevelSegment offset or -1), writes the
-; new tile at that offset and saves the old one. Adds the number of applied patches to
-; CollectTotalMain.
+; Applies the secret-tile (cell-change) records of the level: 80 records of 5 bytes at 8C8Dh,
+; +0 camouflage tile, +1 original tile, +2 timer/burst flags, +3 word map offset (row<<8|col),
+; FFFFh = unused. For each used record the camouflage tile is written into the map and the tile
+; that was there is saved in +1 (the shipped files already hold it in +1). Adds the number of
+;   used
+; records to SecretCellTotal. A shot later restores +1 (ApplyCellChangeRecord).
 ApplySecretTilePatches:
     push es
     mov es, word ptr LevelSegment
@@ -3486,33 +3537,41 @@ loc_3EBA:
 loc_3ECB:
     add si, 5
     loop loc_3EBA
-    add word ptr CollectTotalMain, dx
+    add word ptr SecretCellTotal, dx
     pop es
     ret
 
-; Loads level AL and prepares its structures (see report). Called once per level.
-; In: AL = level index (stored in CurrentLevel).
-; Out: LevelSegment, SpriteSheetSegment, MapRows, tile cache, backdrop, render slots, effect,
-;   terrain, trigger and secret tables, and the 815Eh..9202h state block set up.
-; Steps:
-;   1. Totals: levels 0..0Ah zero CollectTotalDecor, CollectTotalMain, and the words 2A7A and
-;      2A76. Above 0Ah only CollectTotalDecor and CollectTotalMain are halved (shr).
-;   2. LevelFileChar = '1'+level ('9' then 'A'); BackFileChar = byte_2D96[level].
-;   3. Fills 7E5Eh..9202h with 0FFh and render slots 1..115 (4F1Ch..5731h) with FFFFh.
-;   4. LoadSqzFile("LEVELn.SQZ") -> LevelSegment; LoadLevelTileSet (MapRows, tile cache).
-;   5. Copies 5029 bytes (13A5h) from the variant block after the tile data to 7E5Eh..9202h.
-;   6. Stashes LevelSegment bytes into VRAM 9DC0h (see notes), then copies plane 3 back.
-;   7. LoadSqzFile("BACKn.SQZ") (four planes of 8000 bytes) into the backdrop at VRAM 7E80h.
-;   8. Sprite sheet via sub_0492 (SpriteSheetSegment); UploadSpriteTiles; BuildAnimatedTileTables;
-;      ClassifyTileCache; ScriptPointer = LevelScriptTable[level]; ScriptFrameCounter = 0;
-;      CheckpointX/Y = LevelStartX/Y.
-;   9. ScrollEffectSources, RebaseEntitySpriteRefs, ApplySecretTilePatches, state snapshot
-;      815Eh..9202h -> 9203h, SavePristineTriggerRows, BuildDecorList, then CollectTotalDecor
-;      += effect sources with X in 6Eh..75h or 80h..0DBh. Levels 0..9 with byte 2CF6[level] !=
-;      0FFh double CollectTotalMain and CollectTotalDecor.
-; Notes: see the three notes below and the report's data layout for 7E5Eh..9202h.
+; Loads level AL (0..0Fh) and prepares its structures. Called once per level by LevelStart.
+; In: AL = level index (stored in CurrentLevel); AH is stored with the render-slot fill.
+; Out: LevelSegment (map), MapRows, tile cache, TileClassTable, backdrop (VRAM 7E80h), the
+;   13A5h-byte
+;   state block at DS:7E5Eh..9202h, its 10A5h-byte reset template at 9203h, the pristine trigger
+;   bank at NextFreeSegment, CheckpointX/Y, ScriptPointer, SecretCellTotal/Decor.
+; File layout (docs/specification/level-format.md): map (MapRows*256), TileIndexTable (512),
+;   N tile
+;   graphics (128 each, N = entries below 100h), then the 13A5h state block.
+; Order: 1 totals (levels 0..0Ah zero LevelItemTotal/Main and the progress words
+;   2A76/2A7A; levels
+;   above 0Ah only halve LevelItemTotal/Main); 2 LevelFileChar, BackFileChar; 3 fill
+;   7E5Eh..9202h
+;   with FFh and the render slots; 4 LoadSqzFile(LEVELn) + LoadLevelTileSet; 5 copy the state
+;   block
+;   to 7E5Eh; 6 UNION.SQZ (slot 7) decoded over the level segment, UploadSpriteTiles, level
+;   segment
+;   restored from the VRAM stash (net: nothing); 7 BACKn.SQZ into VRAM 7E80h; 8
+;   BuildAnimatedTileTables,
+;   ClassifyTileCache, ScriptPointer, CheckpointX/Y; 9 ScrollEffectSources,
+;   RebaseEntitySpriteRefs,
+;   ApplySecretTilePatches, BuildDecorList, snapshot 815Eh..9202h -> 9203h; 10
+;   SavePristineTriggerRows
+;   (after the snapshot), LevelItemTotal += collectible effect sources (frame 6Eh..75h or
+;   80h..0DBh),
+;   levels 0..9 with WarpLevelTable != 0FFh double LevelItemTotal and SecretCellTotal.
+; Notes: the caller runs ResetLevelState next, which copies 9203h back over 815Eh; the proximity
+;   trigger cursors written by SavePristineTriggerRows (+6) are therefore lost (see
+;   level-format 5.3).
 LoadLevel:
-; quirk: for levels above 0Ah, CollectTotalMain and CollectTotalDecor are halved (shr) and the
+; quirk: for levels above 0Ah, SecretCellTotal and LevelItemTotal are halved (shr) and the
 ;   words 2A76/2A7A are kept; levels 0..0Ah zero all four.
     push ds
     mov dx, seg DATA
@@ -3522,17 +3581,17 @@ LoadLevel:
     xor bx, bx
     cmp al, 0Ah
     ja loc_3EF9
-    mov word ptr CollectTotalDecor, bx
-    mov word ptr CollectTotalMain, bx
-    mov word ptr word_2A7A, bx
-    mov word ptr word_2A76, bx
+    mov word ptr LevelItemTotal, bx
+    mov word ptr SecretCellTotal, bx
+    mov word ptr LevelItemsCollected, bx
+    mov word ptr SecretCellsRevealed, bx
     jmp short loc_3F01
 loc_3EF9:
-    shr word ptr CollectTotalDecor, 1
-    shr word ptr CollectTotalMain, 1
+    shr word ptr LevelItemTotal, 1
+    shr word ptr SecretCellTotal, 1
 loc_3F01:
     mov bl, al
-    mov bl, byte ptr [bx+byte_2D96]
+    mov bl, byte ptr [bx+BackFileCharTable]
     mov byte ptr BackFileChar, bl
     add al, 31h
     cmp al, 39h
@@ -3619,7 +3678,7 @@ loc_3F9C:
     mov word ptr NextFreeSegment, ax
     mov cx, 7
     call PageInResource
-    mov word ptr SpriteSheetSegment, ax
+    mov word ptr TileSheetSegment, ax
     mov word ptr NextFreeSegment, ax
     call UploadSpriteTiles
     mov ax, seg DATA
@@ -3712,24 +3771,26 @@ loc_4097:
 loc_4098:
     add si, 7
     loop loc_407B
-    add word ptr CollectTotalDecor, dx
+    add word ptr LevelItemTotal, dx
     mov bl, byte ptr CurrentLevel
     xor bh, bh
     cmp bl, 0Ah
     jae loc_40BB
     cmp byte ptr [bx+WarpLevelTable], 0FFh
     je loc_40BB
-    shl word ptr CollectTotalDecor, 1
-    shl word ptr CollectTotalMain, 1
+    shl word ptr LevelItemTotal, 1
+    shl word ptr SecretCellTotal, 1
 loc_40BB:
     pop ds
     ret
 
-; Builds the decor list: pointers into DecorPtrList (6A88h) to effect sources whose word +4,
-; masked with 1FFFh, lies in 11Bh..12Ah. Bubble-sorts the pointers by each target's word +0,
-; then sets +4 of each group of four to 11Bh + a nibble of the value from sub_932F
-; (CurrentLevel, plus 0Ah when byte B198 is set).
-; Notes: the whole routine does nothing when the count is 0 or not a multiple of 4.
+; Assigns the password digit sprites. The effect sources (70 records of 7 bytes at 8F1Dh) whose
+; frame word +4 (& 1FFFh) is 11Bh..12Ah are the sixteen hex digit glyphs of the level password
+; (4 per level, 8 in level 8). Their pointers are collected in DecorPtrList (6A88h), sorted by
+; ascending X (word +0), and every group of four is given frame 11Bh + a nibble of
+; ComputePasswordCode(CurrentLevel + 0Ah when ExpertMode, i.e. expert), most significant nibble to
+; the leftmost record; each group of four shows the same code.
+; Notes: nothing happens when the count is 0 or not a multiple of 4.
 ; Notes: 6A88h is reused as a table of iris edges by RunIrisClose.
 BuildDecorList:
     mov si, 8F1Dh
@@ -3777,7 +3838,7 @@ loc_4109:
     or dx, dx
     jne loc_40ED
     mov al, byte ptr CurrentLevel
-    cmp byte ptr ds:byte_B198, 0
+    cmp byte ptr ds:ExpertMode, 0
     je loc_411B
     add al, 0Ah
 loc_411B:
@@ -3808,8 +3869,11 @@ loc_4127:
 loc_414C:
     ret
 
-; Shifts the effect sources (70 records from 8F1Dh, stride 7) and terrain entities (16 records
-; from 9107h, stride 0Fh) by the bank rebase: X = X + 35h - SpriteBankA, skipping X = FFFFh.
+; Rebases the frame words of the effect sources (70 records from 8F1Dh, stride 7) and of the
+; terrain entities (16 records from 9107h, stride 0Fh): word +4 (the sprite frame, not X) becomes
+; frame - SpriteBankA + 35h, FFFFh (unused) skipped. Only the A bank is applied: frames at or
+; above SpriteBankB are not shifted (no shipped frame is). A = 35h in every shipped level, so the
+; routine does nothing there.
 ScrollEffectSources:
     mov dx, word ptr SpriteBankA
     mov si, 8F1Dh
@@ -3834,12 +3898,15 @@ loc_417C:
     loop loc_416F
     ret
 
-; Remaps the sprite reference of each entity record (ENT_SPRITE, word +2: the child frame copied
-; to RS_FRAME; FFFFh = retired) in the entity arena (variable-stride records from 8489h, byte 0 =
-; stride) between the two sprite bank windows. A = SpriteBankA, B = SpriteBankB: ref >= B becomes
-; ref - B + 138h; A <= ref < B becomes ref - A + 35h; ref < A is unchanged. FFFFh is skipped.
+; Remaps the sprite word (ENT_SPRITE, +2) of every entity record (variable stride from 8489h,
+;   byte 0
+; = stride, list ends at a stride above 32h) from the file's sprite numbering to the engine's.
+; A = SpriteBankA, B = SpriteBankB: ref >= B becomes ref - B + 138h; A <= ref < B becomes
+; ref - A + 35h; ref < A is unchanged; FFFFh is skipped. Skipped entirely when A = FFFFh.
 ; Out: SpriteBankA = 35h, SpriteBankB = 138h.
-; Notes: the loop ends when the stride byte is above 32h (unsigned compare).
+; Notes: shipped files have A = 35h and B = 138h except level 5 (B = 137h, all 32 entities
+;   move up
+;   by 1) and level 6 (B = 135h, all 53 entities move up by 3).
 RebaseEntitySpriteRefs:
     mov dx, word ptr SpriteBankA
     mov bx, word ptr SpriteBankB
@@ -3875,10 +3942,14 @@ loc_41BD:
     ret
 
 ; Saves the original map cells of the proximity triggers (15 records, stride 0Ah from 83F3h;
-; records whose first word is -1 are skipped) into the pristine bank at NextFreeSegment.
-; Each saved record: word map offset, byte rows (DL), byte width (DH), then the cell bytes;
-; the bank is terminated by a word FFFFh. Each trigger's +6 word = its bank offset.
-; Notes: rows = trigger +3 + trigger +8; the start row is moved up by trigger +8 rows.
+; word +0 = map offset of the block's reference cell, FFFFh = unused; +2 columns, +3 rows, +8
+;   steps)
+; into the pristine bank at NextFreeSegment:0. A saved record is: word map offset (+0 minus +8
+; rows), byte rows (+3 + +8), byte columns (+2), then the cells row-major; the bank ends with
+;   FFFFh.
+; Each trigger's +6 word receives the bank offset of the last saved row.
+; Notes: the +6 cursors are lost when ResetLevelState restores the template taken before this
+;   routine ran (quirk, see level-format 5.3).
 SavePristineTriggerRows:
     mov es, word ptr NextFreeSegment
     xor di, di
@@ -3924,11 +3995,20 @@ loc_420C:
     mov word ptr es:[di], 0FFFFh
     jmp short loc_41E0
 
-; Classifies the 256 tile cache slots (VRAM 5E80h + 32*tile), read with GC colour compare
-; (colour 0). TileClassTable[tile] = 0 when no pixel is colour 0 (opaque); 1 when every pixel
-; is colour 0 (fully transparent); otherwise a masked class 2, 3, ... (MixedTileCount) with its
-; 32-byte mask copied to 2DF8h + 32*(class-2). GridDirtyFlag = 1 when any class-1 or masked
-; tile exists. PrevCameraCol = 0AA55h.
+; Classifies the 256 tile cache slots (VRAM 5E80h + 32*tile), read with the GC colour compare
+; (compare colour 0, read mode 1): bit = pixel is colour 0. TileClassTable[tile] = 0 when no
+;   pixel
+; is colour 0 (opaque); 1 when every pixel is colour 0 (fully transparent); otherwise a
+;   masked class
+; 2, 3, ... (MixedTileCount counts up from 1, classes follow tile order) with its 32-byte mask
+; (16 rows x 2 bytes, bit 7 leftmost) at 2DF8h + 32*(class-2). GridDirtyFlag = 1 when a
+;   class-1 or
+; masked tile exists. PrevCameraCol = 0AA55h.
+; Notes: slots whose TileIndexTable word is FFFFh were filled from stray memory by
+;   UploadSpriteTiles
+;   (it only skips words below 100h); such tiles are never in a map. At most 256 masks are
+;   written
+;   (264 fit below RenderSlots).
 ClassifyTileCache:
     push ds
     push es
@@ -3984,12 +4064,15 @@ loc_429F:
     pop ds
     ret
 
-; Builds the animation phase tables. For each tile id: if TileFlagsTable[tile] bit 80h is set,
-; the tile starts an animated triple (t, t+1, t+2). Phase 0 maps t->t, t+1->t+1, t+2->t+2;
-; phase 1 cycles them forward and phase 2 backward, in the tables at 6688h, 6788h, 6888h.
-; AnimTileFlags[t] = 1 for the triple's first tile only. Other tiles map to themselves, with
-; AnimTileFlags 0. Out: AnimVisibleFlag = 1 when any animated tile exists.
-; Notes: the middle and last members of a triple keep AnimTileFlags 0 (not redrawn).
+; Builds the animation phase tables. A tile id with TileFlagsTable bit 80h starts an animated
+; triple (t, t+1, t+2) and the loop then skips the two followers. AnimPhase0Table is the
+;   identity,
+; AnimPhase1Table cycles the triple forward (t->t+1, t+1->t+2, t+2->t), AnimPhase2Table backward
+; (t->t+2, t+1->t, t+2->t+1); other tile ids map to themselves. AnimTileFlags = 1 for all three
+; tiles of a triple (the word store at AnimTileFlagsTail flags t+1 and t+2), 0 elsewhere.
+; Out: AnimVisibleFlag = 1 when any triple exists.
+; Notes: a triple starting at FEh writes past the end of the tables (the loop stops at bx =
+;   100h).
 BuildAnimatedTileTables:
     mov ax, seg DATA
     mov ds, ax
@@ -3999,27 +4082,27 @@ BuildAnimatedTileTables:
 loc_42BB:
     test byte ptr [bx-7FA2h], 80h
     jne loc_42D5
-    mov byte ptr [bx+byte_6688], bl
-    mov byte ptr [bx+byte_6788], bl
-    mov byte ptr [bx+byte_6888], bl
+    mov byte ptr [bx+AnimPhase0Table], bl
+    mov byte ptr [bx+AnimPhase1Table], bl
+    mov byte ptr [bx+AnimPhase2Table], bl
     mov byte ptr [bx+AnimTileFlags], 0
     jmp short loc_430C
 loc_42D5:
     mov dl, 1
     mov al, bl
-    mov byte ptr [bx+byte_6688], al
-    mov byte ptr [bx+byte_678A], al
-    mov byte ptr [bx+byte_6889], al
+    mov byte ptr [bx+AnimPhase0Table], al
+    mov byte ptr [bx+AnimPhase1At2], al
+    mov byte ptr [bx+AnimPhase2At1], al
     inc ax
-    mov byte ptr [bx+byte_6689], al
-    mov byte ptr [bx+byte_6788], al
-    mov byte ptr [bx+byte_688A], al
+    mov byte ptr [bx+AnimPhase0At1], al
+    mov byte ptr [bx+AnimPhase1Table], al
+    mov byte ptr [bx+AnimPhase2At2], al
     inc ax
-    mov byte ptr [bx+byte_668A], al
-    mov byte ptr [bx+byte_6789], al
-    mov byte ptr [bx+byte_6888], al
+    mov byte ptr [bx+AnimPhase0At2], al
+    mov byte ptr [bx+AnimPhase1At1], al
+    mov byte ptr [bx+AnimPhase2Table], al
     mov byte ptr [bx+AnimTileFlags], 1
-    mov word ptr [bx+word_6989], 101h
+    mov word ptr [bx+AnimTileFlagsTail], 101h
     inc bx
     inc bx
 loc_430C:
@@ -4030,11 +4113,17 @@ loc_430C:
     ret
 
 ; Loads the level tile set from LevelSegment. In: CurrentLevel, LevelSegment.
-; Out: MapRows = LevelMapRowsTable[level]; NextFreeSegment = LevelSegment + 256*MapRows;
-;   TileIndexTable (25CEh, 256 words) = the variant's first 512 bytes; tile cache slots
-;   VRAM 5E80h + 32*k for each k whose entry is below 100h (four planes, 32 bytes each, from
-;   variant + 200h + 128*entry); SI = variant offset after the used tile data.
-; Notes: entries at or above 100h are filled later by UploadSpriteTiles.
+; Out: MapRows = LevelMapRowsTable[level]; NextFreeSegment = LevelSegment + 16*MapRows (the
+;   segment after the map: TileIndexTable then the file tile graphics then the state block);
+;   TileIndexTable (25CEh, 256 words) = its first 512 bytes; the tile cache slot VRAM 5E80h +
+;   32*k
+;   (four planes) of every tile k whose word is below 100h is filled from file graphic word
+;   (variant + 200h + 128*word); SI = variant offset after the used graphics = start of the
+;   state block.
+; Tile graphic format (also FRONT.SQZ tiles and UNION.SQZ): 16x16 pixels, 128 bytes = four
+;   planes of 32 bytes (plane 0 first, plane k = colour bit k), each plane 16 rows of 2 bytes,
+;   bit 7 of the first byte = leftmost pixel. Colour 0 is the transparent colour.
+; Notes: words at or above 100h (UNION graphics, FFFFh) are handled by UploadSpriteTiles.
 LoadLevelTileSet:
     mov ax, word ptr LevelSegment
     mov bl, byte ptr CurrentLevel
@@ -4089,9 +4178,12 @@ loc_437A:
     mov si, bp
     ret
 
-; Uploads sprite-sheet tiles into the tile cache: for each TileIndexTable word w >= 100h,
-; copies sprite-sheet graphic (w - 100h) (SpriteSheetSegment + 8 paragraphs each) into the
-; cache slot of that entry (VRAM 5E80h + 32*k, four planes).
+; Uploads shared tile graphics into the tile cache: for each TileIndexTable word w >= 100h,
+; copies graphic (w - 100h) of the tile sheet (UNION.SQZ = resource slot 7, 544 graphics of 128
+; bytes, 8 paragraphs each, loaded by LoadLevel through PageInResource and kept as
+; TileSheetSegment) into the cache slot of that entry (VRAM 5E80h + 32*k, four planes).
+; Notes: the name TileSheetSegment is historical: it is not SPRITES.SQZ. A table word above
+;   100h + 543 reads past the sheet (no shipped level does).
 UploadSpriteTiles:
     mov ax, 0A000h
     mov es, ax
@@ -4110,7 +4202,7 @@ loc_43A0:
     jb loc_43C5
     mov cl, 3
     shl ax, cl
-    add ax, word ptr SpriteSheetSegment
+    add ax, word ptr TileSheetSegment
     mov ds, ax
     xor si, si
     mov al, 1
@@ -4131,13 +4223,15 @@ loc_43C5:
     jb loc_43A0
     ret
 
-; Checks the adapter for VGA at startup. When cvar_0001 is 0FFh (not yet probed): sets mode 0Dh,
-; loads DAC registers 40h..49h from DS:2A7Ch (10 colours), reads them back, then calls
-; ProbeVideoMemory. On success cvar_0001 = 5 and CF = 0. On failure it prints the "FATAL" string
-; at 2A3Ah with INT 21h/09h, sets text mode (INT 10h AX=0003h) and jumps to loc_104F.
-; Notes: cvar_0001 is set to 1 by command-line option V (probe skipped) and to 5 by a good probe;
-;   WaitVerticalRetrace uses 3DAh for any nonzero value.
-; Notes: the caller runs SetLevelVideoMode afterwards in every case.
+; Checks the adapter for VGA at startup. When OptionVByte is 0FFh (not yet probed): sets mode
+; 0Dh, loads DAC registers 40h..49h from DS:2A7Ch (10 colours), reads them back and compares
+; (6-bit values), then calls ProbeVideoMemory. On success OptionVByte = 5, CF = 0.
+; On failure: NextFreeSegment = 0, 2000 bytes of CODE are overwritten from cs:26FAh
+; (DrawSpriteObjects onward) with whatever AX holds (REP STOSW; a self-erase), mode 3,
+; prints the "Video not 100% compatible VGA" text and halts (HaltWithMessage).
+; Notes: OptionVByte is 1 when /V skipped the probe, 5 after a good probe; WaitVerticalRetrace
+;   uses 3DAh for any nonzero value and the monochrome 3BAh branch only for 0 (never set).
+;   Only the first caller reaches the probe; the caller runs SetLevelVideoMode afterwards.
 CheckVgaAdapter:
     cmp byte ptr cs:OptionVByte, 0FFh
     je loc_43DD
@@ -4191,7 +4285,7 @@ loc_441F:
     jmp near ptr HaltWithMessage
 
 ; Unused: a bare RET with no callers.
-unused_443E:
+DeadVgaReturn:
     ret
 
 ; Probes video memory: sets mode 0Dh, writes 01h to A000:2000h and reads it back; then with
@@ -4272,8 +4366,8 @@ SetLevelVideoMode:
     pop ax
     ret
 
-; Waits for the start of a vertical retrace: with cvar_0001 != 0 it waits for bit 3 of 3DAh to
-; clear, then to set. With cvar_0001 = 0 (monochrome) it uses 3BAh bit 0 instead.
+; Waits for the start of a vertical retrace: with OptionVByte != 0 it waits for bit 3 of 3DAh to
+; clear, then to set. With OptionVByte = 0 (monochrome) it uses 3BAh bit 0 instead.
 ; Preserves AX and DX.
 WaitVerticalRetrace:
     push ax
@@ -4308,11 +4402,13 @@ loc_44F3:
     pop ax
     ret
 
-; Presents the drawn frame and waits for the frame timer: calls FlipDisplayPage, then sub_1C65
-; (the frame timing routine, which also clears byte_6BE7).
-; Notes: the test of byte_6BE7 before the call has identical branches (no effect).
+; Ends a frame: FlipDisplayPage (CRTC start address, latched by the hardware at the next
+; retrace; no retrace wait here) and WaitSoundTicks (3 timer ticks per frame).
+; Notes: the leading test of FrameKeptPace has identical branches (no effect). quirk: when the
+;   caller leaves DS = A000h (RunLevelIntroScene) that dead compare reads VRAM A000:6BE7h and
+;   loads the VGA latches.
 PresentFrame:
-    cmp byte ptr ds:byte_6BE7, 0
+    cmp byte ptr ds:FrameKeptPace, 0
     je loc_4502
 loc_4502:
     call FlipDisplayPage

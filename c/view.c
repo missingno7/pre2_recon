@@ -48,7 +48,7 @@ void pre2_view_refresh(void)
 }
 void pre2_view_begin_level(void)
 {
-    pre2_view.variant=pre2_view.configured && !DB(DS_byte_2879);
+    pre2_view.variant=pre2_view.configured && !DB(DS_DemoPlayback);
     pre2_view.region=PRE2_REGION_MAIN;
     pre2_view.region_anchor_col=0;
     aperture(320);

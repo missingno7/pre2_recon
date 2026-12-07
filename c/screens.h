@@ -28,7 +28,7 @@ uint16_t DrawFontString(uint16_t bx, uint16_t bp);
 void WaitVerticalRetraceStart(void);
 void WaitNextVerticalRetrace(void);
 
-/* MODULE4: GAME OVER screen (returns at once when byte_2879 is set). */
+/* MODULE4: GAME OVER screen (returns at once when DemoPlayback is set). */
 void RunGameOverScreen(void);
 void CopyBackdropStrip(void);
 void UpdateGameOverSprites(void);
