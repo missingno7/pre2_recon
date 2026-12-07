@@ -62,6 +62,7 @@ original instructions and data. Inferences are marked as such. Every open questi
 15. **hardware-artifacts.md:** what is historical machine behaviour and what is game.
 16. **glossary.md:** game terms and the source names they map to.
 17. **unresolved.md:** what is still open, why, and the recommended policy.
+18. **readiness.md:** the closure report and the assessment of native readiness.
 
 ## Index
 
@@ -94,6 +95,7 @@ original instructions and data. Inferences are marked as such. Every open questi
 | hardware-artifacts.md | historical machine artifacts |
 | glossary.md | terminology registry |
 | unresolved.md | open questions and their policies |
+| readiness.md | readiness report: what was done, what changed, what remains |
 
 ## Evidence
 

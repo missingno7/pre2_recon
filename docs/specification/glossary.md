@@ -65,7 +65,6 @@ Level indices are 0-based (CurrentLevel 0..0Fh); stage numbers shown to the play
 | frame grid / slip | LastFrameTick, FrameKeptPace | the 3-tick schedule; slip = advance >= 4 ticks, not recovered | timing.md |
 | frame table | FrameWidths, FrameHeights, FrameHotX, FrameHotY | EXE data, stride 2 | hardware-artifacts.md |
 | frame | PresentFrame, MainFrameLoop, WaitSoundTicks | one simulation step: 3 timer ticks on the tick grid (24.28 Hz SB, 21.88 Hz AdLib) | timing.md |
-| freeze timer | EnemyTransformTimer | utensil reward: enemies frozen, 660 frames | player.md |
 | game over | GameOverPath | AX = 1, clears score, CurrentLevel = 0 | game-state.md |
 | gauge | SetGaugeSprites, render slots 108..115 | HUD sprites, frame 135h, screen space | bosses.md |
 | grid dirty | GridDirtyFlag | an overlay-class tile is (or was recently) in view | rendering.md |
@@ -159,8 +158,8 @@ Level indices are 0-based (CurrentLevel 0..0Fh); stage numbers shown to the play
 | timer tick (T) | TimerTickCount, loc_07AD | one timer interrupt: 16384 PIT clocks = 72.826 Hz (AdLib sample player: 142*128 clocks); 3 T = one frame, 4 T = one slow tick | timing.md |
 | traction | MotionShift | 0..3; divides acceleration and friction by 2^n | physics-and-collision.md |
 | trail ring | slots 6..10, UpdatePopupRing, PopupRingHead | player afterimage ring | effects.md |
-| transform remap | ChildFrameRemapTable (ds:A801), EnemyTransformTimer | frame substitution while the player is transformed | entities.md |
-| transform timer | EnemyTransformTimer | 660-frame power-up after the special items | items-and-scoring.md |
+| transform remap | ChildFrameRemapTable (ds:A801), EnemyTransformTimer | enemy-child frame substitution (script held) while EnemyTransformTimer runs; shipped ranges cover 138h..194h except 13Dh | entities.md |
+| transform timer | EnemyTransformTimer | 660-frame utensil reward: remapped enemies, contact kills them (not a freeze) | items-and-scoring.md |
 | variant block | NextFreeSegment after LoadLevelTileSet | the memory following the map: tile index table, tile graphics, state block | level-format.md |
 | wanderer scratch | WanderStepX, WanderStepY, WanderDistSqLow, WanderDistSqHigh | wanderer scratch | enemies.md |
 | warp table | WarpLevelTable (2CF6h) | warp destinations and two-part-stage marker | level-progression.md |

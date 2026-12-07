@@ -262,7 +262,7 @@ void SetDacBlock0To15IfFlag(uint16_t seg, uint16_t dx)
 void SetStartupPalette(void)
 {
     SET_ES(DATA_SEG);
-    SetDacBlock0To15IfFlag(DATA_SEG, 0x287Eu);
+    SetDacBlock0To15IfFlag(DATA_SEG, DS_StartupDacTable);
 }
 
 void SetLevelPalette(void)

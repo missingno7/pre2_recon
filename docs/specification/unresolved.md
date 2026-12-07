@@ -20,7 +20,7 @@ the specification and are kept here so that nobody reopens them.
 | Timer-driven frontend | Every frontend wait is classified: PIT frame, slow tick, or retrace. The menu idle timer counts the slow tick. | timing.md, frontend.md |
 | Frame rate | PIT 72.826 Hz. A gameplay frame is 3 PIT ticks = 24.2754 Hz, or 21.882 Hz when the AdLib sample player reprograms the PIT. There is no catch-up after a late frame. pre2_port's 70/3 Hz and blues' 30 Hz are wrong. | timing.md |
 | Player units | Positions are whole pixels; velocities are 1/16 px. pre2_port's "12.4 fixed point" is wrong. | player.md, physics-and-collision.md |
-| `word_6BE2` | `EnemyTransformTimer`, 660 frames from the utensil reward. It remaps child frames, contact destroys enemies, and the value 7 sets a shake of 9. | items-and-scoring.md, entities.md |
+| `word_6BE2` (once read as a freeze timer) | `EnemyTransformTimer`, 660 frames from the utensil reward. While it runs, children on frames inside the remap ranges are shown remapped with their script held, other children animate normally, its low byte is ORed into ScriptFrameFlags, touching an enemy destroys it, and the value 7 sets a shake of 9. Enemies are not frozen. | items-and-scoring.md, entities.md |
 | No free tally slot | Unreachable: at most 4 of the 20 slots are used. | items-and-scoring.md |
 | Wind | Only level 0Fh has a wind script, at ds:2D76. | level-format.md 1.2, effects.md |
 | MAP.SQZ layout | A 640x200 EGA planar picture with palette ds:B0E8h. The scroll window formula is proven, and the last shown frame is X = 639. | assets.md "World map", frontend.md S9 [W2-MAP] |

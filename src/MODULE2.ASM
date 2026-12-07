@@ -3546,13 +3546,13 @@ loc_3ECB:
 ; Out: LevelSegment (map), MapRows, tile cache, TileClassTable, backdrop (VRAM 7E80h), the
 ;   13A5h-byte
 ;   state block at DS:7E5Eh..9202h, its 10A5h-byte reset template at 9203h, the pristine trigger
-;   bank at NextFreeSegment, CheckpointX/Y, ScriptPointer, SecretCellTotal/Decor.
+;   bank at NextFreeSegment, CheckpointX/Y, ScriptPointer, SecretCellTotal/LevelItemTotal.
 ; File layout (docs/specification/level-format.md): map (MapRows*256), TileIndexTable (512),
 ;   N tile
 ;   graphics (128 each, N = entries below 100h), then the 13A5h state block.
-; Order: 1 totals (levels 0..0Ah zero LevelItemTotal/Main and the progress words
+; Order: 1 totals (levels 0..0Ah zero LevelItemTotal/SecretCellTotal and the progress words
 ;   2A76/2A7A; levels
-;   above 0Ah only halve LevelItemTotal/Main); 2 LevelFileChar, BackFileChar; 3 fill
+;   above 0Ah only halve LevelItemTotal/SecretCellTotal); 2 LevelFileChar, BackFileChar; 3 fill
 ;   7E5Eh..9202h
 ;   with FFh and the render slots; 4 LoadSqzFile(LEVELn) + LoadLevelTileSet; 5 copy the state
 ;   block

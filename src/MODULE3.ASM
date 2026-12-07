@@ -4890,7 +4890,7 @@ loc_67D6:
 ; = 1, BonusFlashTimer = 2Ch (HUD flash). Otherwise, when bits 3..5 of SpecialItemMask (ds:6CA8h)
 ; are all set: they are cleared and EnemyTransformTimer = 294h (660 frames).
 ; Order: after UpdateHud and PresentFrame, so the frame that completes the word is shown with all
-; five letters before the mask clears; the burst and the freeze act from the next frame.
+; five letters before the mask clears; the reward item and the transform act from the next frame.
 ApplyCollectionRewards:
     cmp byte ptr ds:BonusLetterMask, 1Fh
     jne loc_680D
@@ -6745,7 +6745,8 @@ loc_77DD:
 ; Child kind 8: hop attack. State 0 waits for the owner timer; when the player is within owner+0Dh
 ; tiles in X and owner+10h tiles in Y, it starts a hop: YVel = -(owner+0Eh << 4), XVel =
 ; +-(owner+0Fh << 4) toward the player, owner flags = (flags & 0D3h) | 2Ch, state 0Ah.
-; State 0Ah waits for YVel >= 0 (apex passed), then state 0Bh waits for YVel > 0 (landed), then
+; State 0Ah waits for YVel >= 0 (apex passed), then state 0Bh waits while YVel > 0 (until the terrain
+; response zeroes it on landing), then
 ; state 0Ch: owner script stepped back twice, XVel = 0, owner+7 = 0. State 0Ch hops again when the
 ; owner timer is ready.
 UpdateHopChild:
@@ -9089,7 +9090,8 @@ loc_8A57:
 ;   appears 70h px above the cell and the cell is revealed; above that CF = 1 without revealing
 ;   the record itself (its neighbours are flooded by the caller).
 ; Others are rate limited: ignored (CF = 0) unless |SpritePassCounter word - LastEffectTick| >= 6.
-; 40h: rock burst (2) and debris (4, frame 136h on level 8 else 0E5h), revealed.
+; 40h: rock burst (2) and debris toward the attacker (0E5h x4; level 8: 136h x2, quirk: CX is
+;   not reloaded on that branch), revealed.
 ; 41h..7Fh: rock burst (4), +2 - 1, CF = 0. 00h..3Fh: one random item particle (RandomDebrisFrame),
 ;   +2 - 1, revealed when +2 was 0.
 ; In: DI = record, DX = its cell, SI = follower. Out: CF = 1 due, CF = 0 not due.

@@ -6019,8 +6019,12 @@ DemoInputValue label byte
     db 00h
 DemoRepeatCount label byte
 ; Playback: polls left for DemoInputValue before the next entry is read.
-; DATA: workspace: set by PollInputState, RunFrontEnd at run time; initial non-zero bytes
-    db 00h, 00h, 00h, 00h, 00h, 00h, 00h, 00h, 3Ch, 00h, 00h, 3Ch
+; DATA: workspace: set by PollInputState, RunFrontEnd at run time; zero initially
+    db 00h
+StartupDacTable label byte
+; DATA: DAC table: 16 x (R, G, B) 6-bit entries loaded into DAC 0..15 by SetStartupPalette
+; (via SetDacBlock0To15IfFlag): black, black, three greens, then a yellow-to-brown ramp. Constant.
+    db 00h, 00h, 00h, 00h, 00h, 00h, 00h, 3Ch, 00h, 00h, 3Ch
     db 00h, 00h, 3Ch, 00h, 3Ch, 3Ch, 1Ch, 3Ch, 3Ch, 0Ch, 3Ch, 38h
     db 00h, 38h, 30h, 00h, 34h, 2Ch, 00h, 34h, 24h, 00h, 2Ch, 24h
     db 00h, 24h, 1Ch, 00h, 20h, 18h, 00h, 18h, 14h, 00h, 14h, 10h
@@ -7779,7 +7783,8 @@ BossJointTable label word
 ChildFrameRemapTable label word
 ; Transform remap (EnemyTransformTimer != 0): triples (low, high, replacement) in the 138h-based frame
 ; space, ascending, ended by a low word FFFFh. A frame in [low, high] is shown as
-; replacement + 35h and the child's script is not advanced (UpdateObjects).
+; replacement + 35h and the child's script is not advanced (UpdateObjects). The shipped ranges
+; cover frames 138h..194h except 13Dh; children on other frames animate normally.
 ; DATA: workspace: set by RunLevel9Script at run time; initial non-zero bytes
     db 38h, 01h, 3Ch, 01h, 56h, 00h, 3Eh, 01h, 49h, 01h, 6Fh, 00h
     db 4Ah, 01h, 53h, 01h, 6Dh, 00h, 54h, 01h, 55h, 01h, 5Dh, 00h
