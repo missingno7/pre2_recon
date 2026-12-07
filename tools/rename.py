@@ -4,7 +4,10 @@
 
 Matches whole identifiers outside comments and string literals, case-insensitively
 (TASM symbols are case-insensitive). Refuses a NEW name that already exists.
-Run tools/verify.py afterwards.
+An address-carrying placeholder (sub_/loc_/unused_/cvar_/tbl_/dtbl_/byte_/word_/dword_XXXX)
+names one thing only, so it is also replaced in ASM comments and in every consumer of the
+labels: c/, native/, host/, tests/, tools/ and docs/ (as NAME, DS_NAME, CS_NAME, c_NAME).
+Run tools/verify.py and tools/cbuild.py afterwards.
 """
 from common import *
 from build import main_sources
@@ -19,6 +22,9 @@ def split_code(line):
         elif c in "'\"": q = c
         elif c == ';': return line[:i], line[i:]
     return line, ''
+
+PLACEHOLDER = re.compile(r'^(sub|loc|unused|cvar|tbl|dtbl|byte|word|dword)_[0-9A-F]{4}$', re.I)
+CONSUMERS = ('c', 'native', 'host', 'tests', 'tools', 'docs')
 
 def rename_all(pairs):
     paths = main_sources() + sorted((ROOT/'include').glob('*.INC'))
@@ -41,6 +47,21 @@ def rename_all(pairs):
             out.append(code + comment)
         new = '\n'.join(out)
         if new != t: p.write_text(new, encoding='latin-1')
+    placeholders = {o.upper(): n for o, n in pairs if PLACEHOLDER.match(o)}
+    if placeholders:
+        alt = '|'.join(re.escape(o) for o in placeholders)
+        pat2 = re.compile(r'(?<![\w@?$])(DS_|CS_|c_)?(' + alt + r')(?![\w@?$])', re.I)
+        sub = lambda m: (m.group(1) or '') + placeholders[m.group(2).upper()]
+        for p in paths:          # comments of the ASM source
+            t = p.read_bytes().decode('latin-1')
+            new = '\n'.join(code + pat2.sub(sub, comment) for code, comment in map(split_code, t.split('\n')))
+            if new != t: p.write_bytes(new.encode('latin-1'))
+        for d in CONSUMERS:
+            for p in sorted((ROOT/d).rglob('*')):
+                if p.suffix.lower() not in ('.c', '.h', '.py', '.md', '.json', '.txt') or p.name in ('pre2_sym.h', 'rename.py'): continue
+                t = p.read_bytes().decode('latin-1')      # bytes in, bytes out: line ends kept
+                new = pat2.sub(sub, t)
+                if new != t: p.write_bytes(new.encode('latin-1'))
     for p, lines in symtab.interface(main_sources()).items():
         p.write_text('\n'.join(lines) + '\n', encoding='latin-1')
 
