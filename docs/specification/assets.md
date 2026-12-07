@@ -193,7 +193,8 @@ Decoded block of 66304 bytes (10300h; THEEND 66305): bytes 0..767 = palette, 256
 (6-bit); bytes 768..64767 = pixels, 320 x 200 chunky, one byte per pixel, row-major; bytes
 64768..66303 = zero padding (verified on all four 66304-byte files). `ShowMode13PictureFadeIn`:
 mode 13h set, DAC cleared to black, pixel block copied to A000:0, then the fade of section 6.3 over
-`count` palette entries (TITUS 16, MENU A0h = 160, others FFh = 255).
+`count` palette entries (TITUS 16, THEEND 16 (`ShowEndingPicture`: CL = 10h), MENU A0h = 160, PRESENT and
+CASTLE FFh = 255).
 PRESENT (96128 bytes): the picture block above (66304 bytes) followed by a 320 x 93 strip
 (29760 bytes = 3A20h words, copied to the start of the screen) and 64 trailing bytes (open, MINOR): the strip is the logo drawn over the picture while the palette
 morphs (6.4).
@@ -219,7 +220,7 @@ load in ShowIntroBody is overwritten by the LEVELH load and discarded (quirk; no
 
 | Item | Address | Format |
 |---|---|---|
-| Startup 16-entry DAC table | ds:287Eh | 16 x (R,G,B) 6-bit: black, red 3C0000, green 003C00, blue 00003C ... then a brown ramp (3C3C1C, 3C0C3C, 380038, ...); in effect only before the first level palette |
+| Startup 16-entry DAC table | ds:287Eh (right after DemoRepeatCount, unlabelled) | 16 x (R,G,B) 6-bit: entries 0, 1 black; 2..4 green 003C00; 5..15 a yellow-to-brown ramp 3C3C1C, 3C3C0C, 3C3800, 383000, 342C00, 342400, 2C2400, 241C00, 201800, 181400, 141000; in effect only before the first level palette |
 | Attribute palette table | ds:28B0h | 17 bytes `00..0F` + overscan 00 (identity, INT 10h AX=1002h) |
 | LevelPaletteTable | ds:2D00h | 16 words, one per level id: ds offset of that level's 48-byte palette |
 | Level palettes | ds:2AACh, 2ADCh, 2B0Ch, 2B3Ch, 2B6Ch, 2B9Ch, 2BCCh, 2BFCh, 2C5Ch, 2C8Ch, 2CBCh | 11 distinct palettes of 16 x RGB (6-bit); entries 0..11 are common (`00 00 00 / 38 28 20 / 28 18 10 / 20 10 08 ...` = black, skin and brown ramps) and entries 12..15 vary per world |
@@ -247,8 +248,8 @@ then `current += 2`. A pass that changed no component ends the fade. Behaviours 
 target - 1 -> target + 1), and a target of 3Fh is reached only from an odd current (3Eh is
 never raised: `current <= 3Dh` is required) so a target 3Fh can stop at 3Eh;
 (b) fade-in only raises; it never lowers (pictures start black, so this is the whole story);
-(c) `count` = number of entries faded (TITUS 16, MENU 160, PRESENT/CASTLE/THEEND FFh = 255, so entry 255
-stays black); (d) with fades disabled (OptionBits bit 0 clear, the /F switch) the first pass writes
+(c) `count` = number of entries faded (TITUS 16, THEEND 16, MENU 160, PRESENT/CASTLE FFh = 255, so entry 255
+stays black; with count 16 every entry from 16 up stays black); (d) with fades disabled (OptionBits bit 0 clear, the /F switch) the first pass writes
 480 bytes (160 entries) instantly and ends. Native default: fades enabled.
 A pass takes `ceil(count / 32)` retraces, so each pass is ~count/32 frames at 70 Hz; the whole fade
 takes up to 32 passes (63 / 2) -> roughly 0.5 s for count 160-255, 0.1 s for 16.

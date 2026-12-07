@@ -26,7 +26,7 @@ Units: frame = one MainFrameLoop iteration; px = pixel; velocities in 1/16 px pe
 | +0Bh | CurrentAnimId | u8 | anim key of SetPlayerAnim: state id 0..8, FFh after the alt-mode pickup (forces a reload), or a low byte of |VelX| (crawl, hurt: quirk, section 3) |
 | +0Ch | PlayerAnimPtr | u16 | cursor into the anim scripts (ds offset) |
 | +0Eh | PlayerVelY | s16 1/16 px | Y velocity (+ = down) |
-| +0Fh | PlayerVelYHigh (PlayerVelYHigh) | u8 | sign byte of +0Eh; ProcessPlayerContacts' "not rising" test |
+| +0Fh | PlayerVelYHigh | u8 | sign byte of +0Eh; ProcessPlayerContacts' "not rising" test |
 | +10h | SubAnimKey | u8 | anim key of SetPlayerAnimLocked (idle sub-anims) |
 | +11h | PlayerHurtTimer | u8 | hurt/invulnerability countdown = the record's blink byte (RS_BLINK) |
 
@@ -43,7 +43,7 @@ selection), 44 frames of enemy immunity and blinking in total.
 | +0 | RenderSlots | X of the overlay sprite |
 | +2 | PlayerRenderY | Y of the overlay sprite |
 | +4 | PlayerSprite | overlay frame (FFFFh = hidden). Reset to FFFFh at the start of every UpdatePlayer |
-| +11h | PlayerOverlayBlink (PlayerOverlayBlink) | copy of PlayerHurtTimer taken at state selection, so the overlay blinks with the body |
+| +11h | PlayerOverlayBlink | copy of PlayerHurtTimer taken at state selection, so the overlay blinks with the body |
 
 The overlay is the weapon during attacks (normal mode) or the vehicle (alt mode). DrawSpriteObjects
 walks slots from 115 down to 0, so the overlay is drawn over the body. In normal mode slot 0 is
@@ -54,7 +54,7 @@ also the melee hitbox (section 4.3).
 | label | type | meaning; writers -> readers |
 |---|---|---|
 | Energy (27D6) | u8 | hearts, 3 = full. 0 is still alive; a hit at 0 kills. Set 3 by ResetLevelState, 0 by TriggerPlayerRespawnCore; FFh transiently at death |
-| EnergyPieces (EnergyPieces) | u8 | sixths of a heart (food pieces) 0..5; above 5 only while Energy = 3 (wraps at 256). Section 5.2 |
+| EnergyPieces | u8 | sixths of a heart (food pieces) 0..5; above 5 only while Energy = 3 (wraps at 256). Section 5.2 |
 | Lives (27D8) | u8 | extra lives; 2 at a new game; max 63h (99) |
 | PlayerWeaponType (7B18) | u8 0..3 | weapon; 0 at a new game, kept across levels and deaths; set by pickup types 0Dh, 0B6h, 2Ch, 0E0h (-> 0..3, sound 8; loc_87AE..loc_87D8) |
 | PlayerAttackPower (7B19) | u8 | damage of the current hit; 14h at a new game; recomputed on every attack frame |
@@ -75,14 +75,14 @@ also the melee hitbox (section 4.3).
 | PlayerAirFlags (6BC7) | u8 | alt-mode flight: bit 0 flying (glide gravity), bit 1 dive this frame |
 | MomentumCounter (6BC6) | u8 | alt-mode lift reserve (frames of climb) |
 | AltMomentumStep (7B1A) | u8 0..6 | alt-mode pitch, 3 = level; initial 3, never reset |
-| EnemyTransformTimer (EnemyTransformTimer) | u16 | frames of the utensil reward (section 8) |
+| EnemyTransformTimer | u16 | frames of the utensil reward (section 8) |
 | BonusFlashTimer (6C00) | u8 | HUD BONUS-row flash frames |
-| BonusCompleteFlag (BonusCompleteFlag) | u8 | set to 1 when the BONUS word completes; never read |
-| UnusedCountdown (UnusedCountdown) | u8 | decremented every frame, never set nonzero, never read |
+| BonusCompleteFlag | u8 | set to 1 when the BONUS word completes; never read |
+| UnusedCountdown | u8 | decremented every frame, never set nonzero, never read |
 | StateFrameCounter (6BEB) | u16 | frames in the current state (saturating); never read |
 | HorizontalInputHeld / VerticalInputHeld (6BDB/6BDC) | u8 | L or R / U or D held; the vertical one is never read |
 | RespawnState (6BE4) | u8 | 0 alive, 2 death triggered, 1 restart this frame (section 5.4) |
-| BridgeDipTile (6BAB), CeilingPushPtr (CeilingPushPtr) | u16 | physics sections 6, 9 |
+| BridgeDipTile (6BAB), CeilingPushPtr | u16 | physics sections 6, 9 |
 | PopupRingHead (6BBE) | u16 | next dust record (section 7) |
 
 Reset: ResetLevelState (every level start and checkpoint restart) zeroes ds:6BC4..6C0B (all of the
@@ -183,8 +183,9 @@ shown has script flag 40h (the release frame).
 - Lock frames: overlay display (4.2).
 - Release frame: AttackRecoveryTimer = WeaponRecoveryTime[w] (forces input index 0 for that many
   frames minus one: the tail decrements it in the same frame); sound (weapon 0: 5, 1: 0, 2/3: 0Ah);
-  hop: CurrentAnimId 6 -> none, 3 -> PlayerVelY -= 20h, else -= 30h and dust (skipped while
-  PlayerOnPlatform); then a projectile if the weapon throws and a slot is free (4.4; overlay hidden
+  hop: CurrentAnimId 6 -> none, 3 -> PlayerVelY -= 20h, else -= 30h; the hop is skipped while
+  PlayerOnPlatform; the "else" case also calls MaybeEmitPlayerTrail first (dust only when
+  SpritePassCounter & 3 = 0, also on a platform); then a projectile if the weapon throws and a slot is free (4.4; overlay hidden
   this frame), else the overlay display (hidden if FallCounter != 0).
 
 Attack anims (body frames, '!' = release): 3 stand: 22 22 23 23 24 24 24!; 6 up+fire: 25 25 25 26
@@ -343,19 +344,22 @@ wrapping to 4FBEh): X, Y, frame 35h; UpdatePopupRing animates and frees them (PR
 landings with FallCounter > 4, crouch attacks, skids (every 4th frame: MaybeEmitPlayerTrail tests
 SpritePassCounter & 3), and the alt run-up.
 
-## 8. Collection rewards (ApplyCollectionRewards, was ApplyCollectionRewards)
+## 8. Collection rewards (ApplyCollectionRewards)
 
 Runs once per frame after PresentFrame (only when UpdateLevelState continued the level):
 - BonusLetterMask == 1Fh (all five BONUS letters): one reward object (SpawnEffectBurst, frame 6Eh,
   no velocity) at (PlayerX, PlayerY - 70h); BonusLetterMask = 0; BonusCompleteFlag = 1;
   BonusFlashTimer = 2Ch.
 - else, utensil mask SpecialItemMask bits 3, 4 and 5 all set: clear them; EnemyTransformTimer = 294h
-  (660 frames, 27 s). While it is nonzero, enemy child scripts do not advance and their frames are
-  replaced through the range table at ds:A801 (UpdateObjects), touching an enemy destroys it
-  (5.1), and at value 7 ShakeMagnitude = 9 (ENT).
+  (660 frames, 27 s). While it is nonzero (UpdateObjects, entities.md section 5): a child whose
+  current frame (command + 138h) lies inside a ChildFrameRemapTable range (ds:A801; shipped:
+  138h..194h except 13Dh) is shown with the replacement frame and its script pointer is held;
+  children on other frames animate normally; movement and child handlers keep running; the
+  timer's low byte is ORed into ScriptFrameFlags (which fires the frame events of kinds 10 and 11
+  on most frames); touching an enemy destroys it (5.1); at value 7 ShakeMagnitude = 9 (ENT).
 Why after PresentFrame: ProcessPlayerContacts sets the last letter during the frame, UpdateHud
 draws the complete word, the frame is shown, and only then the word is cleared and the 44-frame
-flash starts; the burst and the freeze take effect from the next frame's updates. Running it
+flash starts; the reward item and the transform take effect from the next frame's updates. Running it
 before UpdateHud would replace the complete-word frame by the first flash frame.
 
 ## 9. The player's animation scripts (format: animation.md, PRES)
@@ -371,8 +375,8 @@ back by that many bytes; script flag 4000h ('!') marks the attack release. Frame
 | 3 | attack | 22 22 23 23 24 24 24! (loop) |
 | 4 | crawl | 15x4 16x4 17x4 18x4 13x4 14x4 (loop) |
 | 5 | crouch | 12x5 11x5 (loop) |
-| 6 | jump attack | 25 25 25 26 26 26 0E 0E 0E! |
-| 7 | crouch attack | 0F 0F 0F 23 23 23 10 10 10! |
+| 6 | jump attack | 25 25 25 26 26 26 0E 0E 0E! (loop) |
+| 7 | crouch attack | 0F 0F 0F 23 23 23 10 10 10! (loop) |
 | 8 | hurt | 21 |
 | 10h | out of breath | 06x3 07x3 06x4 07x4 06x5 07x5 then loops the 06x5 07x5 part |
 | 11h | idle glance | 09x4 0Ah x4 09x4 08x4 (loop) |
@@ -404,7 +408,7 @@ landing, 2Dh/2Eh alt airborne, 30h..33h alt flying.
     {"recovery": 12, "power": 30, "projectile": {"vx": 208, "vy": -32, "vy_step": -16}, "sfx": 10}
   ],
   "projectile_slots": 4, "energy_max": 3, "pieces_per_heart": 6, "lives_new_game": 2, "lives_max": 99,
-  "freeze_timer": 660, "bonus_flash": 44,
+  "transform_timer": 660, "bonus_flash": 44,
   "alt": {"takeoff_runup": 24, "takeoff_speed": 64, "lift_reserve": 24, "climb_vy": -64, "pitch_neutral": 3, "pitch_max": 6}
 }
 ```

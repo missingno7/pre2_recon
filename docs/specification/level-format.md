@@ -187,7 +187,7 @@ handlers that consume them belong to the terrain/player specification.
 | table (label, ds) | values | consumer |
 |---|---|---|
 | `SideTileClassTable` (7E5E) | 0, 1, 2 | `SideTileHandlers[class]` (0 = `SideTileWallImpactHandler`, 1 = `SideTileBlockStop`, 2 = `TriggerPlayerRespawn`); also bit 0 as "solid" in object code |
-| `GroundTypeTable` (7F5E) | 0..6 | `GroundTileHandlers[type]`: 0 snap-or-fall (empty), 1 land, 2..4 slopes, 5 release-land, 6 `TriggerPlayerRespawn`; terrain entities treat 0 and 6 as non-solid |
+| `GroundTypeTable` (7F5E) | 0..6 | `GroundTileHandlers[type]`: 0 snap-or-fall (empty), 1 land, 2..4 land with reduced traction (`GroundTileLandTraction1..3`: MotionShift 1..3, slippery ground; not slopes: surface height comes from `TileSolidProps`), 5 release-land (drop-through), 6 `TriggerPlayerRespawn`; terrain entities treat 0 and 6 as non-solid |
 | `TileFlagsTable` (805E) | bits: 0Fh ceiling handler index (`CeilingTileHandlers`; 0 none, 1 head bump, 2 respawn), 10h wall-impact solid, 20h dipping (bridge) tile, 40h foreground overlay, 80h animated-triple start. Values present: 00 01 02 20 40 41 50 80 | player, render |
 | `TileSolidProps` (8E1D) | signed byte per tile (slope/height profile index used by player contact); 34 distinct values | player (`TileSolidProps + tile`, `cbw`) |
 
@@ -206,7 +206,7 @@ handlers that consume them belong to the terrain/player specification.
 | 0304 | 8162 | 2 | word | `LevelStartY` (pixels, bottom anchor) |
 | 0306 | 8164 | 2 | word | `CameraRightLimitCol` (5.1) |
 | 0308 | 8166 | 1 | byte | `LevelFlags` (5.1) |
-| 0309 | 8167 | 512 | word per tile | `TileForegroundGraphic` (was `TileForegroundGraphic`) |
+| 0309 | 8167 | 512 | word per tile | `TileForegroundGraphic` |
 | 0509 | 8367 | 20 x 7 | cave-trigger records (5.2) | no label (literal 8367h) |
 | 0595 | 83F3 | 15 x 10 | proximity-trigger records (5.3) | no label (83F3h) |
 | 062B | 8489 | 2048 | entity list, variable stride (5.4) | no label (8489h; `ENTITY_LIST`) |
@@ -240,9 +240,12 @@ Everything from 815E (offset 0300) to 9202 (10A5h bytes) is also the *reset temp
   (236); the player's X is also clamped below `(CameraRightLimitCol+20)*16`. Default EC (= 256-20); values:
   236 for most levels; 108 (level 1), 46 (level 5), 0 (levels 9 and 0Eh), 140 (levels 0Ah, 0Bh).
   `TryCaveTrigger` temporarily sets it to EC while it scrolls.
-* `LevelFlags` (8166): bit 0 selects the vertical dead zone variant (levels 1, 2, 4, 6, 0Ah..0Ch, 0Fh), bit 1
-  and bit 2 are set on level 5 and 9 (value 6): bit 2 forces a downward scroll while `CameraFixedStep` = 0,
-  bits 1|2 are cleared by the level-5 cave trigger; `UpdateObjects` runs the level-5 sequence only while
+* `LevelFlags` (8166): bit 0 selects the vertical dead zone variant (levels 1, 2, 4, 6, 0Ah..0Ch, 0Fh) and
+  also suppresses the hard-landing bounce (`LandPlayerOnGround`: no PlayerVelY = -20h); bit 1 and bit 2 are set
+  on level 5 and 9 (value 6): bit 1 disables the horizontal camera follow (`UpdateCameraScroll`), the
+  look-around camera pan (`UpdatePlayerStateIdle`) and the level-entry pan (`EnterLevelView`); bit 2 forces a
+  downward scroll while `CameraFixedStep` = 0 and makes the player out of range (death) when
+  PlayerY < CameraRow*16 (`UpdatePlayerCollision`); bits 1|2 are cleared by the level-5 cave trigger; `UpdateObjects` runs the level-5 sequence only while
   `LevelFlags & FEh` is 0. Values: 00 or 01 (levels 0..4, 6..8, 0Ah..0Fh) and 06 (levels 5, 9).
 
 ### 5.2 Cave triggers (20 x 7 bytes at 8367)
@@ -275,12 +278,15 @@ offset of the *last saved row* into `+6`. `RestoreSceneryMap` re-applies the who
 and `LevelStart` runs `ResetLevelState` right after `LoadLevel`, so the live `+6` cursor is reset to FFFFh at
 level start (checked by running `LoadLevel` then `ResetLevelState` on levels 8 and 0Dh: `+6` = 26h/68h/94h/BEh
 after `LoadLevel`, FFFFh after the reset). `UpdateProximityTriggers` then reads the bank at `NextFreeSegment:FFFF`
-(wrapping to offset 0, 1, ...) and steps backwards from there: see ledger (open).
+(wrapping to offset 0, 1, ...) and steps backwards from there: see proximity-trap-residue.md. The bank itself is
+at `LevelSegment + 16*MapRows + 7D1h`: `LoadLevel`'s wrong-segment push/pop around the BACK load keeps the
+BACK allocation.
 
 ### 5.4 Entity list (8489, up to 2048 bytes)
 
-Variable-stride records, terminated by a stride byte above 32h (the file uses FFh; stride 0 would loop
-forever). Walked by `RebaseEntitySpriteRefs` (load) and `UpdateObjects` (runtime). Common header (offsets
+Variable-stride records, terminated by a large stride byte (the file uses FFh; stride 0 would loop
+forever): `UpdateObjects` stops at a stride >= 32h, `RebaseEntitySpriteRefs` only at a stride > 32h (no shipped
+record has stride 32h). Walked by `RebaseEntitySpriteRefs` (load) and `UpdateObjects` (runtime). Common header (offsets
 within the record; layout names in `include/RECORDS.INC`):
 
 | off | size | field | note |
@@ -288,11 +294,11 @@ within the record; layout names in `include/RECORDS.INC`):
 | 0 | 1 | stride (record length) | determined by the kind in every shipped record, table below |
 | 1 | 1 | kind | bits 0..6 handler index; bit 7 = expert-only (`UpdateObjects` skips it in beginner mode) |
 | 2 | 2 | sprite word (`ENT_SPRITE`) | child frame; FFFFh = retired; rebased at load (5.7) |
-| 4 | 1 | flags (`ENT_FLAGS`) | runtime bit set (01 fall, 02 keep, 04 busy, 08 terrain); file values 00/01/03/80.. |
-| 5 | 1 | parameter copied to the child's `RS_AUX` | (hit points per the independent rewrite; not verified here) |
+| 4 | 1 | flags (`ENT_FLAGS`) | runtime bit set (01 fall, 02 keep, 04 busy, 08 terrain); file values 00/01/03/08 (08 only on kind 9 records of levels 6 and 8); the spawners OR in the per-kind runtime flags |
+| 5 | 1 | hit points: copied by the spawners to the child's +0Fh (`RS_AUX`); weapon damage subtracts from it (entities.md 9) | |
 | 6 | 1 | timer period (`ENT_PERIOD`) | |
 | 7 | 1 | timer (`ENT_TIMER`) | file value 0 or FFh |
-| 8 | 1 | not read by the object code checked; the independent rewrite calls it the score index | |
+| 8 | 1 | score class of a kill: `DestroyObjectWithDebris` shows popup frame cbw(+8) + 4Ah, which adds BonusPointTable[+8] (entities.md 9) | |
 | 9 | 2 | X pixel (`ENT_BOX`) | |
 | 0Bh | 2 | Y pixel | |
 | 0Dh.. | stride-0Dh | per-kind parameters (`ENT_PARAM`) | kinds in the table below |
@@ -319,7 +325,9 @@ rolled back: `RestartFromCheckpoint` notes which records were already consumed (
 
 Record: `+0` word X pixel, `+2` word Y pixel (the level's pick-ups, checkpoints, warps/exits, hazards and scenery
 sprites), `+4` word frame (`FFFFh` = unused; bits 0..12 sprite number, 2000h/4000h/8000h drawn/flash/mirror flags
-of the render-slot frame word), `+6` byte vertical sway phase (runtime: -1..3; file value 0 or 1). A source with
+of the render-slot frame word), `+6` byte vertical sway phase (runtime: -3..3: `BuildEffectDrawList` sets it to cbw(+6) + 1 on even
+`SpritePassCounter` frames, wrapping 4 -> -3, and adds it to `+2`, so every source inside the window bobs; file
+value 0 in all 771 shipped sources). A source with
 a frame inside the camera window is copied each frame into the ambient draw list by `BuildEffectDrawList`.
 The "type/code" used by `ProcessPlayerContacts` is `(frame & 1FFFh) - 35h`; `tools/content.py` prints it
 (`code`) with a category derived from the dispatch chain of `ProcessPlayerContacts` (`effect_category`:
@@ -345,8 +353,9 @@ change which sprite a kind uses).
 Record: `+0` word X, `+2` word Y (pixels), `+4` word frame (FFFFh = unused), `+6` byte flags (low 3 bits direction
 0..7 for non-falling kinds; low nibble 8 = falling kind; bit 40h set/cleared at run time), then kind-specific
 bytes (raw dump from the tool): directional kind: `+7` byte target speed, `+0Ah` word path length, `+0Ch`
-word path counter, `+0Eh` byte current speed; falling kind: `+7` byte, `+9` byte reload, `+0Ah` byte state,
-`+0Bh` word velocity, `+0Dh` byte timer. Consumer: `UpdateTerrainEntities`, `TryLandOnTerrainEntity`
+word path counter, `+0Eh` byte current speed (the reversal negates the word at `+7..+8`); falling kind: `+7`
+byte fall speed (1/16 px), `+9` byte ride-delay reload, `+0Ah` byte state (0 rest/rise, 1 fall, 2 landed),
+`+0Bh` word displacement below the rest Y (pixels), `+0Dh` byte ride/landed countdown (entities.md 11). Consumer: `UpdateTerrainEntities`, `TryLandOnTerrainEntity`
 (`c/level.c`). Counts: section 10. Note `ScrollEffectSources` shifts these frame words too.
 
 ### 5.9 Boss block (91F7, 12 bytes)

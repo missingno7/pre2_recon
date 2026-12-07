@@ -31,22 +31,35 @@ the specification and are kept here so that nobody reopens them.
 
 ### B1. Proximity-trap rows after a level start (levels 8 and 0Dh, 7 traps) [SC-LEVEL 1, W2-TRAP]
 
-**Known.**
-- `SavePristineTriggerRows` stores each proximity trigger's bank cursor (+6) after it
-  snapshots the rows.
-- `LevelStart` then calls `ResetLevelState`, which restores the trigger template from the
-  level file, so the cursor is FFFFh again. This was confirmed on the oracle.
-- When a trap fires, `UpdateProximityTriggers` therefore copies rows from memory below the
-  saved bank (NextFreeSegment:FFFF and downwards in steps of `cols`), not from the saved rows.
+**Known** (static reading plus oracle runs of the original routines; proximity-trap-residue.md):
+- `ResetLevelState` restores the trigger template at every level start and respawn, so a
+  trap always fires with its bank cursor (+6) at FFFFh. The saved rows are never used.
+- The vacated rows are filled from the bank segment at offsets FFFFh, 0, 1, ... and then
+  FFFFh - k*width onwards, wrapping 64 KiB above the bank. The bank sits at
+  `LevelSegment + 16*MapRows + 7D1h`, because a wrong-segment push/pop in `LoadLevel` keeps
+  the BACK allocation.
+- **Level 0Dh is deterministic.** It reads UNION.SQZ input-buffer residue that `LoadLevel`
+  leaves behind; the exact bytes are listed in that document. They are the same on every path
+  into the level, in the reference configuration (no EMS).
+- **Level 8 is not determined.** The bytes read lie above everything the program ever writes
+  on normal paths, so they are whatever DOS memory held before the game ran. Only the first
+  bank header bytes (5Bh 07h 12h) are fixed. The C translation and the native runtime read
+  zeros there (tile 0).
+- The effect is visible in both levels: the cells under a risen block lose their original
+  tiles and collision. A respawn restores the map and re-arms the trap.
 
-**Why open.** On a real machine that memory holds whatever an earlier load left there.
-The data files do not determine it.
+**Why open.** The original's output for level 8 depends on memory contents that no program
+or data file fixes. Project policy forbids capturing them from a real run.
 
-**Policy.** See proximity-trap-residue.md. It gives the exact addresses read, what the
-shipped program leaves there in a deterministic load sequence, and the recommended choice
-between "reproduce the evident intent", which restores the saved rows, and "reproduce the
-shipped bytes". A reimplementation must choose one and document it. Nothing else in the
-game depends on the choice.
+**Policy (recommended default: a).**
+- (a) Match the verified C and native runtime: level 0Dh gets the UNION residue bytes, level
+  8 gets zeros plus 5Bh 07h 12h. This keeps lockstep comparison with the oracle possible.
+- (b) Intended behaviour: each vacated cell keeps its original tile. This is a bug fix and
+  must be labelled as one.
+- (c) Zeros everywhere.
+
+Whichever is chosen, keep the shake, the one-shot-per-life rule and the respawn restore.
+Nothing else in the game depends on the choice.
 
 ## MINOR: decisions with a recommended default
 
@@ -80,7 +93,7 @@ the question of whether a player can ever trigger it is open.
 | R9 | Tile classes absent from all shipped levels: side classes 3 and 5..8, ground types 7 and above, ceiling 3 and above. | physics-and-collision.md [SC-PLAYER 3] |
 | R10 | Projectile kinds 2 and 3, and item types 33h..38h on the big-bonus path. No data produces them. | [SC-PLAYER 4, SC-PROG] |
 | R11 | Warps from levels 0Dh..0Fh, which would read past `WarpLevelTable`. No warp object exists there. | level-progression.md |
-| R12 | `UploadSpriteTiles` for FFFFh tile words. No map cell uses them. | [SC-LEVEL 6] |
+| R12 | `UploadSpriteTiles` builds a stray graphic for tile ids with no tile word. No shipped map cell uses one, but the trap residue (B1) writes such ids (64h, 66h, 6Fh, 70h, 74h, D3h in level 0Dh; 12h in level 8). The stray graphic is read from segment `(LevelSegment + F7F8h) mod 10000h`. | [SC-LEVEL 6, W2-TRAP] |
 | R13 | Level 6 cave-trigger records are byte-identical to level 0's. They act only if the player's cell matches. | triggers.md [SC-PROG] |
 
 ## MINOR: naming, unused data and presentation detail

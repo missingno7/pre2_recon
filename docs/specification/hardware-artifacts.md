@@ -136,7 +136,7 @@ include/RECORDS.INC, DATA comments and c/pools.c).
 | Debris pool | 20 x 6 B | ds:7DE6 | yes (dropped when full) | ENT |
 | Level-5 projectiles | 5 x 11 B | ds:7DAF | yes | ENT |
 | Effect sources | 70 x 7 B | ds:8F1D | yes | LEVEL |
-| Terrain entities | 16 x 15 B | | yes | ENT |
+| Terrain entities | 16 x 15 B | ds:9107 | yes | ENT |
 | Secret-tile patches | 80 x 5 B | ds:8C8D | yes (level-end percentage) | LEVEL |
 | Cave triggers | 20 x 7 B | ds:8367 | yes | LEVEL |
 | Proximity triggers | 15 x 10 B | ds:83F3 | yes | LEVEL |

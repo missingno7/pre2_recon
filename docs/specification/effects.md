@@ -62,13 +62,14 @@ as scratch. GC index 1 is set to 0 at the end. RNG: random.md 4.
 ## 2. Screen shake
 
 State: `ShakeMagnitude` (ds:6BEA, byte), `ShakeRows` (ds:6BF8, word, pixels). Both cleared by
-`ResetLevelState` (the routine's existing comment claiming `ShakeRows` survives is wrong: ds:6BF8
-lies in the cleared block 6BC4..6C0B).
+`ResetLevelState` (ds:6BF8 lies in the cleared block 6BC4..6C0B; the current routine comment
+says so).
 
-Setters (all run before step 27): 8 `LandPlayerOnGround` (hard landing), 9 `UpdateObjects`
-(while `EnemyTransformTimer = 7`) and `SpawnPlayerBurst`, 7 `UpdateBossFight`, `ProcessPlayerContacts`
-(loc_8582, loc_864F) and `UpdateProximityTriggers` (written as ds:[6BEAh]), 4
-`UpdateLevel5Sequence` and `UpdateBossFight`.
+Setters (all run before step 27), by value written: value 8: `LandPlayerOnGround` (hard
+landing); value 9: `UpdateObjects` (while `EnemyTransformTimer = 7`) and `SpawnPlayerBurst`;
+value 7: `UpdateBossFight`, `ProcessPlayerContacts` (loc_8582, loc_864F) and
+`UpdateProximityTriggers` (written as ds:[6BEAh]); value 4: `UpdateLevel5Sequence` and
+`UpdateBossFight`.
 
 ```
 UpdatePlayer tail (step 8):   ShakeMagnitude = max(ShakeMagnitude - 1, 0)
@@ -104,8 +105,8 @@ plot white (OR into all planes) at (X - CameraCol*16, Y - sbyte(FineScroll) - Ca
 X = FFFFh                                            ; freed after one frame, always
 ```
 
-So each spawn shows one dot, displaced by one step from its spawn point. The comment above
-the routine says XOR; the instruction selects OR (1003h). No `ShakeRows`.
+So each spawn shows one dot, displaced by one step from its spawn point. The GC function is
+OR (1003h), not XOR. No `ShakeRows`.
 
 ## 4. Effect-source sway
 

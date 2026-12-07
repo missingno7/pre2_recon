@@ -59,8 +59,9 @@ from the template (it never changes anyway).
 Shipped counts (records occupy the end of the table): level 0: 8, 1: 7, 2: 2, 4: 3, 5: 1,
 6: 8 (byte-identical to level 0's records), 7: 4, 8: 4, 0Dh: 7; others none.
 
-Quirk: an unused record (FFFFh) matches a player cell of row FFh and column FFh (PlayerX in
-0FF0h..0FF7h with PlayerY in -16..-1 or 0FF0h..); not reachable in the shipped maps as far as
+Quirk: an unused record (FFFFh) matches a player cell of row FFh and column FFh (PlayerX sar 4
+and PlayerY sar 4 both with low byte FFh, e.g. PlayerX in -16..-1 or 0FF0h..0FFFh and PlayerY in
+-16..-1 or 0FF0h..0FFFh); not reachable in the shipped maps as far as
 static evidence goes (no map is 256 rows).
 
 ## 3. Proximity triggers (UpdateProximityTriggers) - rising blocks
@@ -73,7 +74,7 @@ Called every frame after TryCaveTrigger. Record: 15 records of 0Ah bytes at ds:8
 | +2 | u8 | block width in cells |
 | +3 | u8 | block height in rows |
 | +4 | u16 | state: a packed trigger cell = armed; FFFEh = rising; FFFFh = idle/done |
-| +6 | u16 | offset into the pristine bank of the next fill row (set by SavePristineTriggerRows, then moves back one row per step) |
+| +6 | u16 | offset into the pristine bank of the next fill row; moves back one row (width bytes) per step. Quirk: the live value is the file value FFFFh, not the cursor SavePristineTriggerRows writes (see below) |
 | +8 | u8 | remaining steps (rows to rise) |
 
 Arming test (armed records only): let d = (packed player cell - trigger cell) as an unsigned
@@ -85,22 +86,32 @@ Rising (state FFFEh), every frame: ShakeMagnitude = 7 (the screen shakes while a
 on frames with SpritePassCounter & 3 = 0 one step: every row of the block is copied one row up (each
 changed map cell is redrawn through RedrawTileIfVisible), +0 -= 100h, then the vacated bottom row
 is filled from the bank row at +6 (redrawn), +6 -= width, +8 - 1; at 0 the record goes idle
-(+4 = FFFFh). The bank rows are read bottom-up, so the vacated rows receive the original block's
-bottom rows in reverse order (the block "extrudes": its lower rows repeat). Steps take
-4 frames each: a block of n steps rises in 4n frames.
+(+4 = FFFFh). Steps take 4 frames each: a block of n steps rises in 4n frames.
+
+Quirk (stale cursor): LoadLevel takes the 815E->9203 template snapshot BEFORE
+SavePristineTriggerRows writes the +6 cursors, and ResetLevelState (run right after LoadLevel at
+every level start, and at every respawn) copies the template back, so +6 is always the file value
+FFFFh when a block rises (level-format.md 5.3, checked in the oracle). The first refill row is
+therefore read from bank offsets FFFFh, 0000h, 0001h, ... (the byte at FFFFh, then the bank's own
+first patch header and cells), and later rows from FFFFh - width*k upward, i.e. memory 64 KB above
+the bank segment that is not pristine map data. The intended design (each vacated cell gets back
+its own original tile from the saved rows) is not what runs. What is read: level 0Dh gets
+deterministic UNION.SQZ input-buffer residue; level 8 gets memory the program never writes (the C
+and the native runtime see zeros, apart from the first bank header bytes). Exact bytes, the
+memory map that proves it, and the policy choice: proximity-trap-residue.md (unresolved.md B1).
 
 Pristine bank (SavePristineTriggerRows, at level load, after ApplySecretTilePatches): for each used
 record the rectangle of width +2 and height (+3 + +8) starting +8 rows above +0 is saved as a
 patch record (word map offset, byte rows, byte width, then the bytes row by row), the list ending
 with FFFFh, at the segment NextFreeSegment points to after LoadLevel; +6 = offset of the last saved
-row. RestoreSceneryMap (from ResetLevelState: every level start and every respawn) writes these
+row (lost: see the stale-cursor quirk above). RestoreSceneryMap (from ResetLevelState: every level start and every respawn) writes these
 rectangles back, so after a respawn all rising blocks are back in place and their records are
 re-armed from the template.
 
 One-shot per life: a record fires once, rises, and stays idle until the next respawn.
 
-Shipped data: level 8 (LEVEL9): 4 records; level 0Dh (LEVELE, the "quake" continuation of stage
-3): 3 records (blocks at 133Ah/132Ch, 4 wide, 6 high, 4 steps, triggers 1340h/1332h; block 13B0h,
+Shipped data: level 8 (LEVEL9): 4 records; level 0Dh (LEVELE, the "quake" continuation of level 2,
+i.e. stage 3 / LEVEL3): 3 records (blocks at 133Ah/132Ch, 4 wide, 6 high, 4 steps, triggers 1340h/1332h; block 13B0h,
 4 wide, 8 high, 6 steps, trigger 0FB9h). The level 0Dh "earthquake" is exactly this: the shake
 while blocks rise. No other level has records.
 
@@ -134,7 +145,7 @@ by +2:
 | +2 | Mode | Per hit | Due when |
 |---|---|---|---|
 | 80h..FFh | armed (treasure) | +2 - 1; no rate limit | the decrement gives 7Fh: one bonus item (random frame 6Fh..75h, types 3Ah..40h, worth 6000..1000 points) appears at (column*16, row*16 - 70h), no velocity, then the cell is revealed. While the value stays >= 80h the hit still reports due WITHOUT revealing the cell itself: only its neighbours are revealed (below) |
-| 40h | breakable, last hit | 2 rock particles (frame 132h level 3, 12Ch levels 6/7, 134h otherwise; X vel 20h, Y vel FFD0h) and 4 particles of frame 136h (level 8) or 0E5h (others), thrown toward the attacker; +2 = 0 then reveal | this hit |
+| 40h | breakable, last hit | 2 rock particles (frame 132h level 3, 12Ch levels 6/7, 134h otherwise; X vel 20h, Y vel FFD0h), then particles thrown toward the attacker: 4 of frame 0E5h, but on level 8 only 2 of frame 136h (quirk: the level-8 branch skips the count reload, so CX is still 2 from the rock burst; SpawnEffectBurst preserves CX); +2 = 0 then reveal | this hit |
 | 41h..7Fh | breakable | 4 rock particles (X vel 30h, Y vel FFA0h); +2 - 1 | when it reaches 40h and is hit again |
 | 00h..3Fh | plain | one random item particle (frame 2080h + r, r uniform 0..5Eh by rejection from 0..7Fh: types 4Bh..A9h, i.e. tally items and, for r = 5Ch..5Eh, the energy-scatter hazards A7h/A8h or the smart bomb A9h), thrown toward the attacker; +2 - 1 | the hit at which +2 was 0 (n + 1 hits, n + 1 items) |
 
@@ -147,11 +158,11 @@ slot's +6 velocity for projectiles, signed >= 0), else +30h; SpawnEffectBurst al
 for further particles. Y velocity FF90h.
 
 ### Reveal (ApplyCellChangeRecord and the flood fill)
-Revealing a record: SecretCellsRevealed (SecretCellsRevealed) + 1; +3 = FFFFh; the map cell gets +1; if the
+Revealing a record: SecretCellsRevealed + 1; +3 = FFFFh; the map cell gets +1; if the
 cell is inside the 20 x 12 visible window it is redrawn at once (BlitTileToRing, AnimVisibleFlag,
 GridDirtyFlag, PrevCameraCol = 55AAh to force a refresh).
 
-When a hit is due, CellChangeMarks (CellChangeMarks, 80 bytes) is cleared and a flood fill runs from
+When a hit is due, CellChangeMarks (ds:A2A8, 80 bytes) is cleared and a flood fill runs from
 the hit cell: every pending record whose cell differs from the current cell and lies within one
 row and one column of it (8-bit differences, wrapping) is marked, revealed, and becomes a further
 centre (explicit stack). The fill ignores the neighbours' counters and modes. So a connected

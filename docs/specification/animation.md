@@ -75,8 +75,8 @@ slot.frame = ((w & 1FFFh) + 138h) | (slot.facing & 80h) << 8    ; clears bits 13
 slot.script = p + 2
 ```
 
-The existing source comment says `& 1Fh`; the instruction masks the high byte with 1Fh, i.e.
-`& 1FFFh`. Callers: intro scene loops (MODULE3 9583, 9623).
+The instruction masks the high byte with 1Fh, i.e. `& 1FFFh` (the current source comment
+agrees; an earlier one said `& 1Fh`). Callers: intro scene loops (RunLevelIntroScene).
 
 ## 5. Player projectiles (`UpdatePlayerProjectiles`, step 4)
 

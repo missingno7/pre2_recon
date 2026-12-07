@@ -2027,6 +2027,8 @@ ClearDrawPage:
 ; Notes: quirk: each flake word is (r2 << 8) | r2: the first random byte (DH) is unused, the
 ;   second is stored in both halves. Lives, score, item tallies, checkpoint and camera are not
 ;   touched here (EnterLevelView sets the camera).
+;   quirk: the template restores the proximity-trigger cursors (+6) to the file value FFFFh,
+;   discarding SavePristineTriggerRows' offsets (see UpdateProximityTriggers).
 ResetLevelState:
     push ax
     push bx
@@ -2226,11 +2228,17 @@ loc_53D7:
     ret
 
 ; Rising blocks: 15 records at 83F3h (stride 0Ah: +0 block top-left cell, +2 width, +3 height,
-; +4 trigger cell / FFFEh rising / FFFFh idle, +6 bank row offset, +8 steps). An armed record
+; +4 trigger cell / FFFEh rising / FFFFh idle, +6 bank cursor, +8 steps). An armed record
 ; fires when (player cell - trigger cell), unsigned, is 0..8 (same row, 0..8 columns right).
 ; While rising, ShakeMagnitude = 7 every frame; every 4th frame the block moves up one row and
-; its vacated bottom row is refilled from the pristine bank (NextFreeSegment, rows read bottom
-; up); after +8 steps the record is idle. One-shot per life (ResetLevelState restores both).
+; its vacated bottom row is filled with +2 bytes read at NextFreeSegment:[+6] (the offset wraps
+; at 64 KiB), +6 -= width; after +8 steps the record is idle. One-shot per life (ResetLevelState
+; re-arms it, RestoreSceneryMap restores the map).
+; quirk: +6 is always the file value FFFFh here (ResetLevelState restores the template taken
+; before SavePristineTriggerRows), so the fill is not the saved rows: step 1 reads bank offsets
+; FFFFh, 0, 1.. (the first bank record's header), step k reads FFFFh-(k-1)*width.., i.e. memory
+; 64 KiB above the bank: UNION.SQZ input-buffer residue in level 0Dh, memory the program never
+; writes in level 8 (see docs/specification/proximity-trap-residue.md).
 UpdateProximityTriggers:
     call GetPlayerTile
     mov si, 83F3h
@@ -8874,7 +8882,8 @@ loc_88D2:
 ; Runs the follower slots: the slot before the player at 4F0Ah (only while PlayerAltModeFlag is 0) and the
 ; four records at 4F2Eh with stride 12h. Each active one is tested for an object hit
 ; (ApplyFollowerHitToObjects) and for a cell-change record (TriggerCellChangeGroup).
-; In: DS = DATA. Out: PlayerVelY = FFB0h if the 4F0Ah slot hits while PlayerVelY is 0.
+; In: DS = DATA. Out: PlayerVelY = FFB0h when the 4F0Ah slot hits an object or reveals a secret
+;   cell while PlayerVelY != 0.
 ; Notes: FollowerOverlapMode (FollowerOverlapMode) is 1 during the scan, so TestHitboxOverlap uses the
 ;   follower test; it is reset to 0 at exit.
 UpdateFollowerSlots:

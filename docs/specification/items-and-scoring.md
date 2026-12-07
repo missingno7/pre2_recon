@@ -4,10 +4,9 @@ Owner: PROG (pickup and scoring side of ProcessPlayerContacts; the child-slot st
 the hazard damage rules are PLAYER's). ASM: ProcessPlayerContacts (MODULE3 loc_83D7..loc_885F),
 SpawnDebrisElement, ApplyCollectionRewards, UpdateHud, IncrementPlayerLives, UpdateLevelState tally loop
 (loc_4E3A..loc_4F07), RenderTallyPercent, RenderTallyPanel, LoadLevel totals, ApplySecretTilePatches,
-ApplyCellChangeRecord. C: c/effects.c ProcessPlayerContacts, c/level.c. Proposed names:
-SecretCellsRevealed (SecretCellsRevealed), LevelItemsCollected (LevelItemsCollected), LightsOffFlag (LightsOffFlag),
-StompPopupFrames (StompPopupFrames); KeyItemMask is used below for SpecialItemMask (not owned here, see the
-ledger).
+ApplyCellChangeRecord. C: c/effects.c ProcessPlayerContacts, c/level.c. Names used:
+SecretCellsRevealed, LevelItemsCollected, LightsOffFlag, StompPopupFrames; KeyItemMask is used
+below for SpecialItemMask (not owned here, see the ledger).
 
 ## 1. State
 
@@ -132,7 +131,8 @@ flights add the same table values; GameOverPath clears.
   (660 frames, about 27 s): while it runs, touching an enemy destroys it instead of hurting the
   player and the children's frames are remapped (OBJECTS/PLAYER specs). Bits 0 (2Dh) and 2 (2Fh)
   have no consumer and no shipped item.
-- Shipped pieces: levels 1, 2 and 8 contain all three; level 4 one; level 0Eh two.
+- Shipped pieces (CurrentLevel index): levels 1, 2 and 8 contain all three; level 0 one (32h);
+  level 4 one (30h); level 0Eh two (30h, 31h).
 
 ## 6. End-of-level tally (flights)
 
@@ -166,12 +166,13 @@ Totals per level load (LoadLevel):
   rebased frame in 6Eh..75h or 80h..0DBh (types 39h..40h and 4Bh..A6h).
 - CurrentLevel < 0Ah with WarpLevelTable entry != FFh (levels 1, 2, 3, 6, 9): both totals doubled.
 
-Resulting rules: a two-part stage counts half until its second part is loaded, which halves the
-doubled stage totals and adds its own; the percent shown at the final exit covers both parts.
-Stage 2 -> 0Dh -> exit and stage 6 -> 0Fh -> exit: (stage + part 2) / (stage + part 2). Stage 1
--> bonus 0Ch and stage 2 -> bonus 0Bh: (stage + room) / (stage + room). Stage 3 -> bonus 0Ah:
+Resulting rules (numbers below are CurrentLevel indices 0..0Fh, not 1-based stage numbers): a
+two-part stage counts half until its second part is loaded, which halves the doubled stage totals
+and adds its own; the percent shown at the final exit covers both parts.
+Level 2 -> 0Dh -> exit and level 6 -> 0Fh -> exit: (level + part 2) / (level + part 2). Level 1
+-> bonus 0Ch and level 2 -> bonus 0Bh: (level + room) / (level + room). Level 3 -> bonus 0Ah:
 quirk, 0Ah is not above 0Ah, so everything is zeroed and the percent shown when returning covers
-the bonus room only. Stages 1 and 3 left by their normal exit (bonus room skipped) show at most 50 %.
+the bonus room only. Levels 1 and 3 left by their normal exit (bonus room skipped) show at most 50 %.
 Respawns keep all four counters (revealed cells and collected items stay so).
 
 ## 8. Lives, extra lives, energy

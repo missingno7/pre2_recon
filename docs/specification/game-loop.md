@@ -64,7 +64,7 @@ AX is a boolean: **nonzero = go through the front end (new game)**, zero = enter
 directly. Values used: ProgramEntry passes NextFreeSegment (always nonzero); UpdateLevelState
 returns AX = 0 (exit to the next level, warp, warp return) or AX = 1 (game over, demo end, ending);
 the castle path re-enters with AX = 1. No other value is produced (UpdateLevelState: `xor ax, ax`
-at entry, `mov ax, 1` on the three AX = 1 paths).
+at entry, one `inc ax` at loc_4C99 before the three AX = 1 paths).
 
 The program never returns to DOS on its own: the only exit is ESC in KeyboardIsr (platform).
 
@@ -122,7 +122,7 @@ management. "prev" = written in the previous tick.
 |---|---|---|---|
 | 0 | `sti` | interrupts on (platform) | - |
 | 1 | UpdatePopupRing | ages the 5 dust/trail records (slots 6..10): frame +1, Y -1, freed at frame 3Ah | ANIM |
-| 2 | UpdateFollowerSlots | player attack records (projectile slots 2..5; slot 0 when not in alt mode) vs. the 12 child objects (damage, kill, score) and vs. secret cells (reveal, score); a slot-0 hit bounces the player (PlayerVelY = FFB0h) | SIM, RNG |
+| 2 | UpdateFollowerSlots | player attack records (projectile slots 2..5; slot 0 when not in alt mode) vs. the 12 child objects (damage, kill, score) and vs. secret cells (reveal, score); a slot-0 hit (object or secret cell) bounces the player (PlayerVelY = FFB0h, only when PlayerVelY != 0) | SIM, RNG |
 | 3 | UpdateObjects | boss, level-5 and level-9 sequences, the 12 child objects, the entity list (spawns); may kill the player (DrainPlayerEnergy) | SIM, RNG |
 | 4 | UpdatePlayerProjectiles | moves projectile slots 2..5; frees a slot not drawn last tick (+5 bit 20h clear) | SIM (reads prev VIS) |
 | 5 | UpdateBurstParticles | physics of the 32 burst/bonus records at 50A8h (collectable items) | SIM |
@@ -137,10 +137,10 @@ management. "prev" = written in the previous tick.
 | 14 | AnimateTiles | only while AnimVisibleFlag (an animated tile in view): AnimTickCounter +1, phase step every 4 ticks (every 2 when SnowWind >= 14h, unsigned), redraw of animated tiles in the ring | ANIM, FB |
 | 15 | RedrawOverlayTiles | redraws class >= 1 tiles of the 20x12 window when the camera cell changed; sets GridDirtyFlag | FB (writes a camera input, 8.4) |
 | 16 | CopyRingWindowToPage | play field from the ring into DrawPage, offset by ShakeRows | DRAW |
-| 17 | UpdateEffectParticles | moves the 20 point particles at 7DE6h, XOR-plots them, frees the ones outside the view | ANIM, DRAW (pool coupling, 8.3) |
+| 17 | UpdateEffectParticles | moves each live point particle of the 20 at 7DE6h, OR-plots it when inside the view, then frees it unconditionally (one-tick lifetime) | ANIM, DRAW (pool coupling, 8.3) |
 | 18 | DrawSpriteObjects | **frame counter += 1**; for every record: drawn flag recomputed, flash flag cleared when drawn, blink countdown -1; draws | VIS, DRAW |
 | 19 | DrawForegroundOverSprites | foreground tiles over drawn sprites (not with /A) | DRAW |
-| 20 | UpdateFireflies | moves and XOR-plots the 20 firefly/wall-impact records at 6EA9h | ANIM, DRAW, RNG |
+| 20 | UpdateFireflies | moves and OR-plots the 20 firefly/wall-impact records at 6EA9h | ANIM, DRAW, RNG |
 | 21 | UpdateWindAndFlakes | every 4th tick steps the wind script (SnowWind); while SnowWind != 0 moves/plots the flakes and re-seeds one flake | SIM (wind), DRAW, RNG |
 | 22 | UpdateLevelState | level/life state machine (section 7); CF = 1 leaves the tick here | SIM |
 | 23 | UpdateHud | extra life per 25000 points (Lives, 1UP pop-up) unless RespawnState != 0; HUD redraw from caches | SIM, DRAW |
@@ -161,8 +161,9 @@ respawn, which returns CF = 0 after its own 60-frame death bounce).
   N + 1. Readers (all test low bits unless noted): UpdateBurstParticles (&1), MaybeEmitPlayerTrail
   (&3), BuildEffectDrawList (&1), UpdateProximityTriggers (&3), child handlers (&3, &7),
   CheckBossHits (word difference, 22-tick damage cool-down), TickCellChangeTimer (word),
+  UpdateChargerChild (&3), UpdateLevel5Sequence (&3), UpdateBossFight (&7),
   DrawSpriteObjects blink (&3), UpdateFireflies (&0Fh), UpdateWindAndFlakes (&3), UpdateHud
-  (&1), UpdateCameraShake (&1), exit-sequence loops (&3, &7).
+  (&1), UpdateCameraShake (&1), exit-sequence loops (AnimateTallyPotFlame &3, ItemTallyPath &7).
 - Consequence: a reimplementation keeps one integer frame counter, increments it between the
   "simulation" and "late" halves of the tick exactly as above, and resets it per life.
 
@@ -171,9 +172,10 @@ respawn, which returns CF = 0 after its own 60-frame death bounce).
 DrawSpriteObjects walks the 116 render records from slot 115 down to slot 0. For each record
 with +4 != FFFFh it clears +5 bit 20h ("drawn"), decrements +11h (saturating at 0), and, if the
 sprite passes the window tests (camera, FineScroll, ShakeRows, frame size, rows 0..175, columns
-0..319 with the 8-bit right-edge carry quirk; rendering.md), sets bit 20h and clears bit 40h
-(flash request). A record with a nonzero blink countdown is skipped for drawing on 3 of 4 frames
-but still counts as drawn.
+0..319; the left + width test is an exact signed 16-bit test, rendering.md 3.3), sets bit 20h
+and clears bit 40h (flash request). A record whose blink countdown is nonzero after the
+decrement is drawn as a black (colour 0) silhouette when SpritePassCounter & 3 != 0 and
+normally on the 4th tick; it counts as drawn either way.
 
 Bit 20h is read by the simulation of the **next** tick: UpdatePlayerProjectiles (undrawn
 projectile freed), ProcessPlayerContacts (both loops: undrawn records are not touched),
@@ -237,9 +239,11 @@ Each line: writer -> reader, variable, consequence. Numbers refer to 4.1.
     records, ProcessPlayerContacts (one pickup) scatters all 20; 20 moves them.
 15. **GridDirtyFlag**: 15 -> next tick 13 (UpdateVerticalCamera chooses the step table by it; only
     observable when VScrollDirtyStepPtr != 78C6h, 8.4).
-16. **Effect-particle pool** (7DE6h): 17 frees records that left the view; spawns in 3 use
-    AllocDebrisRecord, which has no bound and corrupts SideTileClassTable when all 20 are live
-    (entities.md). So the view-dependent lifetime feeds a simulation quirk.
+16. **Effect-particle pool** (7DE6h): 17 frees every record after plotting it, so the pool is
+    empty at each tick start; spawns in 3 (rope children, 3 dots each via SpawnDebrisLine) use
+    AllocDebrisRecord, which has no bound and runs past the pool into SideTileClassTable when
+    more than 20 dots are spawned in one tick (a 7th rope child; entities.md). Only the per-tick
+    spawn count matters, not the view.
 17. **Terrain riding**: 7 -> 8 (PlayerOnPlatform, PlatformDeltaX/Y, landing) and -> 13.
 18. **Projectile hit order**: 2 tests the attack records at their previous-tick positions
     against objects before 3 moves the objects and 4 moves the projectiles.
@@ -378,7 +382,8 @@ warp during a demo is followed normally (no demo test on the warp path).
 1. Visibility (4.3) is a rule, computed in the tick from the original 320 x 176 window.
 2. Two shared generators are consumed by drawing routines (4.4 items 12-13); RandomSeed is
    never reseeded in a session (initial 1234h), the wind generator only at LevelStart.
-3. The effect-particle pool overflow (4.4 item 16) is reachable only with 20 live particles.
+3. The effect-particle pool overflow (4.4 item 16) is reachable only when more than 20 dots
+   (7 or more 3-dot rope children) are spawned within one tick.
 4. VScrollDirtyStepPtr (vertical-camera step table pointer for GridDirtyFlag = 1) is 794Ah in the image and
    becomes 78C6h (the same table as GridDirtyFlag = 0) only when RunFrontEnd's MODE/CODE exit runs
    on a CpuClass >= 3 machine. On a 286, and in an attract demo before any game was started from

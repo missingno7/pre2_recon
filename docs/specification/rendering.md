@@ -60,7 +60,7 @@ synchronisation; (7) historical framebuffer/VRAM management.
 | 15 | `RedrawOverlayTiles` | 2, 1, 7 | `GridDirtyFlag`, `ScrollAnimCounter`, `PrevCameraCol/Row`; `GridDirtyFlag` is read by `UpdateVerticalCamera` next frame |
 | 16 | `CopyRingWindowToPage` | 1, 7 | none (writes cs:`ShakeOffsetBytes` scratch) |
 | 17 | `UpdateEffectParticles` | 2, 1 | move each live particle, plot, then free it (one-frame lifetime). Consumer of the pool: `AllocDebrisRecord` (free slot search), and through its overflow the 7E5E table (effects.md 3) |
-| 18 | `DrawSpriteObjects` | 2, 3, 1, 7 | `SpritePassCounter += 1`; per slot: blink -1 (saturating), drawn flag, flash consumed (section 3). Consumers: every gameplay `SpritePassCounter` test in the next frame and in steps 20..23 of this frame; drawn-flag consumers in section 3.5 |
+| 18 | `DrawSpriteObjects` | 2, 3, 1, 7 | `SpritePassCounter += 1`; per slot: blink -1 (saturating), drawn flag, flash consumed (section 3). Consumers: every gameplay `SpritePassCounter` test in the next frame and in steps 20..23 and 27 of this frame; drawn-flag consumers in section 3.5 |
 | 19 | `DrawForegroundOverSprites` | 1, 7 | none (leaves ES = LevelSegment) |
 | 20 | `UpdateFireflies` | 3, 5, 1 | firefly records, `RandomSeed`, mixer; flee countdown on `SpritePassCounter & 0Fh = 0` |
 | 21 | `UpdateWindAndFlakes` | 2, 3, 5, 1 | `ScriptFrameCounter += 1`, wind script, `SnowWind` (read by steps 8 and 14 next frame), 3 mixer draws while wind blows, flake table |
@@ -76,8 +76,9 @@ Ordering facts a reimplementation must keep:
 - Gameplay in frame N reads the drawn flags, the blink countdowns and `SpritePassCounter` as left
   by the sprite pass of frame N-1 (one-pass lag), and the camera of frame N-1 for
   `BuildEffectDrawList` and `IsInCameraWindow` activation; the camera moves at step 13.
-- `SpritePassCounter` is incremented at step 18, so steps 20, 21, 25..27 of frame N see the new
-  value, and steps 1..17 of frame N+1 see the same value.
+- `SpritePassCounter` is incremented at step 18, so steps 19..27 of frame N see the new
+  value (readers: 20, 21, 22's exit loops, 23, 27), and steps 1..17 of frame N+1 see the same
+  value.
 - `ShakeRows` and `PlayerY` change at step 27, after the image of frame N was presented; the
   image of frame N+1 uses them.
 - The wind written at step 21 is consumed by `UpdatePlayer` (step 8) and `AnimateTiles`
@@ -137,8 +138,8 @@ blit (pass); frame.drawn = 1; frame.flash = 0     ; loc_28B6
   while off-screen is shown the first time the slot is drawn).
 - BLACK pass: only the mask-clear pass runs (pixels under the sprite mask become colour 0).
   A blinking sprite therefore alternates between its normal image (1 frame in 4) and a black
-  silhouette (3 frames in 4), not between visible and invisible. The existing source comment
-  ("0 = skip") is wrong about the pixels. The drawn flag is set in the BLACK pass too.
+  silhouette (3 frames in 4), not between visible and invisible (the current source comment,
+  "0 = clear pass only: black silhouette", agrees). The drawn flag is set in the BLACK pass too.
 - WHITE pass: mask ORed into all four planes: colour 15 silhouette (on clipped paths the
   clear pass also runs first; same pixels, c/sprites.c header).
 - Units: X, Y, hot spots in pixels; camera in 16-pixel tiles plus `FineScroll` pixels
@@ -231,7 +232,7 @@ redrawing the world. A native presenter must keep the previous composed image fo
    (MODULE3 loc_80F7, loc_8AB1). Extra sprite passes (cave trigger, iris, death, tally) shift
    all of them.
 2. **Visibility is gameplay** (3.4, 3.5), including the exact culling arithmetic, `ShakeRows`,
-   `FineScroll`, the 8-bit right-edge test and frame 309. A wider native view changes gameplay
+   `FineScroll`, the exact signed 16-bit `left + w` test (section 8) and frame 309. A wider native view changes gameplay
    unless the visibility pass keeps the original 320 x 176 window (c/sprites.c has a
    `pre2_view.variant` path that culls against the wide window: that is a deliberate
    gameplay change, not a presentation option).
@@ -294,7 +295,7 @@ snapshots is presentation-only as long as it never feeds back into the visibilit
   the C (`c/level.c UpdateEffectParticles`) writes it only after. Pixel-only; it matters only if
   a caller leaves enable set/reset nonzero on entry. Not traced (MINOR, ledger).
 - The right-edge test `add cl,dl / adc ch,0 / jns` is an exact 16-bit test (the carry
-  propagates into CH), contrary to the existing source comment ("8-bit carry test: exact only
-  for |left| < 256"); c/sprites.c `draw_object` computes it the same way. A slot with
+  propagates into CH; the current source comment says so, an earlier one called it an 8-bit
+  test); c/sprites.c `draw_object` computes it the same way. A slot with
   `left + w = 0` (right edge exactly at column 0) is not culled and is marked drawn; what the
   blitter does with its zero visible bytes was not traced (pixels only). MINOR.

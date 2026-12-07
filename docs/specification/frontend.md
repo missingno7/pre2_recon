@@ -18,8 +18,9 @@ c/screens.c, c/credits.c, c/startup.c, c/game.c, c/level.c.
   thresholds below are given as ticks and as seconds at 18.21 Hz.
 - Frame = one `PresentFrame` = 3 hardware timer ticks: 24.28 frames/s (21.88 AdLib). One frame
   therefore advances `SlowTickCount` by 3/4, not by 3 (pre2_port assumes 3, see ledger).
-- Retrace waits (`WaitVerticalRetrace`, `WaitNextVerticalRetrace`) are VGA vertical retraces (~70 Hz
-  in mode 13h, ~70 Hz in 0Dh/12h). They are screen-timed, independent of SlowTickCount.
+- Retrace waits (`WaitVerticalRetrace`, `WaitNextVerticalRetrace`) are VGA vertical retraces (70.09 Hz
+  in modes 13h and 0Dh; mode 12h would be 59.94 Hz, but the 12h intro picture has no retrace-paced
+  loop). They are screen-timed, independent of SlowTickCount.
 - Video modes: 13h (320x200x256 chunky) for TITUS, PRESENT, MENU, CASTLE, THEEND; 0Dh (320x200x16
   planar) for credits, the map, MODE/ENTER CODE, the attract scene, game over and gameplay; 12h
   (640x480x16 planar) for the LEVELH/LEVELI picture. `SetLevelVideoMode` = mode 0Dh + the 16-entry
@@ -423,5 +424,7 @@ aborts the demo). Credits text (rows in bytes, `column`): `CODER> DESIGNER AND A
 - Consequence B: `SlowTickCount` is never reset at level start, and the player idle-animation selector (MODULE3
   loc_5DC9) picks the fidget from `SlowTickCount & 1FFh`: the idle animation depends on the real time since the front end appeared (the demo
   starts with it >= 10Eh). Wall-clock dependence belongs to PLAYER's spec.
-- Consequence C: if a recording reaches the cap (1022 entries) no 55AAh marker exists, and replay reads past 7FCh
-  into the meta bytes and following DATA (quirk, ledger).
+- Consequence C: a recording that reaches the cap (1022 entries, cursor 7FCh) still ends with the 55AAh marker:
+  recording never writes 083Bh..083Ch, which keep the 55AAh of the exit-tail fill (and of the shipped seed), so
+  replay stops at cursor 7FCh (input.md section 6). Reading past the marker needs a 55AAh consumed by the map
+  scroll-in, which no shipped or session-made log produces.

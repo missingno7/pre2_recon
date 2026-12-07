@@ -139,7 +139,7 @@ Flags written at spawn: kind 0: 07h. Kinds 1, 10: 17h. Kind 2: 05h. Kinds 3, 11:
 - ChildDeath and the low-state cull reset the timer to 0. Kind 12 resets it on spawn.
 
 Expert gating: kind-bit-7 entities exist in levels 0, 1, 2, 4, 5, 6 and 7 of the shipped data
-(36 records; see entity-kinds.json). ExpertMode is the difficulty byte (owned by PROG/FRONT).
+(41 records: level 0: 3, 1: 12, 2: 6, 4: 9, 5: 5, 6: 4, 7: 2; see entity-kinds.json). ExpertMode is the difficulty byte (owned by PROG/FRONT).
 
 ## 4. Render slots and child records (ds:4F0A, `RenderSlots`, 116 x 12h; RECORDS.INC RS_*)
 
@@ -214,13 +214,15 @@ For each child slot in ascending order with frame word != FFFFh:
    - The first word >= 0 is the command.
    - FFFEh as a jump means "stay on the current word" (hold the frame).
 4. ScriptFrameFlags := (command bits 13..15) OR (low byte of EnemyTransformTimer).
-   - Quirk: while a EnemyTransformTimer transform timer runs, its low byte makes ScriptFrameFlags nonzero for
-     every child. That triggers the event-driven kinds 10 and 11.
+   - Quirk: while the EnemyTransformTimer transform timer runs, its low byte makes ScriptFrameFlags
+     nonzero for every child (except on the frames where the low byte is 0, i.e. timer 200h and
+     100h). That triggers the event-driven kinds 10 and 11 (the only readers).
 5. Frame := (command & 1FFFh) + 138h.
 6. Transform remap: if EnemyTransformTimer != 0, look the frame up in ChildFrameRemapTable (ds:A801).
    - The table holds triples (low, high, replacement), ascending, ended by low == FFFFh.
    - A frame in [low, high] is shown as replacement + 35h, and the script pointer is not advanced
-     this frame.
+     this frame. A frame outside every range is shown unchanged and its script advances normally
+     (shipped table: 138h..194h except 13Dh is remapped; 13Dh and frames above 194h are not).
    - EnemyTransformTimer == 7 sets ShakeMagnitude := 9.
 7. Frame word := (old & 6000h, i.e. keep drawn and flash) | (XVel bit 15 as mirror) | frame.
 8. Call ChildHandlerTable[kind of owner] with SI = child.
@@ -233,7 +235,8 @@ The kind is taken from owner +1 as an 8-bit `shl bl,1`:
 - The table is divided into sections, each headed by `7D01h, kind`.
 - Inside a section each entry begins with its key = entity sprite - 138h.
 - At spawn UpdateObjects searches from A86Fh + 2 for the section of `kind & 7Fh`, then for the
-  first word equal to the key.
+  first word equal to the key. The child's script pointer (+0Ch) is set to that key word itself,
+  so the key is also the entry's first frame command (frame key + 138h = the entity sprite).
 - The search has no bound, and the first equal word wins. Example: in kind 9 the key for sprite
   13Ah matches inside the entry of sprite 139h.
 - Inside an entry, 7D00h separates the live script from the death script.
@@ -333,8 +336,7 @@ So:
 - Killed enemies come back after a respawn.
 - Children never survive a reset.
 
-PlayerBoxSpawnIndex [PlayerBoxSpawnIndex] and SpawnSideToggle are zeroed only on the LevelRestart level-start
-path (MODULE1). They survive a checkpoint respawn. RebaseEntitySpriteRefs (MODULE2) runs once at
+PlayerBoxSpawnIndex and SpawnSideToggle are zeroed only on the LevelStart path (MODULE1). They survive a checkpoint respawn. RebaseEntitySpriteRefs (MODULE2) runs once at
 level load, before the template copy. It adds the sprite bank to every ENT_SPRITE below the first
 stride > 32h (`ja`, so a stride of exactly 32h is processed there but ends the UpdateObjects walk;
 no shipped list has one).
@@ -365,8 +367,9 @@ no shipped list has one).
   supplies its FrameWidths value w.
 - Overlap when leftSmall + w > leftLarge.
 - In contact mode (FollowerOverlapMode = 0) w is halved, and a "landing" is detected. LandingFlag++
-  and LandingDepth = penetration when PlayerVelY >= 80h, or when the depth <= height/2 and the upper
-  record is not the player.
+  and LandingDepth = penetration when PlayerVelY >= 80h (whichever record is above), or when the
+  depth <= height/2 and the lower record (larger Y) is not the player, i.e. the player is the upper
+  record.
 - LandingFlag := 0 at entry. The routine is shared with items and bosses.
 
 **Player body -> children** (ProcessPlayerContacts child loop; the routine is owned by PROG, the
@@ -385,14 +388,14 @@ Cases:
 1. EnemyTransformTimer != 0 (transformed player): DestroyObjectWithDebris, and **continue** with the next
    child. All overlapping children die in one frame.
 2. LandingFlag set and PlayerVelY >= 0 (stomp from above):
-   - PlayerAirFlags != 0 (airborne attack):
+   - PlayerAirFlags != 0 (alt-mode flight, or the glide left over by the boss-hit quirk, player.md):
      - If VelY > 20h: popup frame 52h + 2*(stomps & 3), flash.
        - If stomps & 3 == 2 (third stomp): kill. State FFh, death script, owner flag 08h cleared,
          YVel := FF38h, XVel := 3*|PlayerVelY| pointing away from the player. Return with no
          player bounce.
        - Else stomps++.
      - Bounce: PlayerVelY := FFA0h.
-   - PlayerAirFlags == 0 (pogo):
+   - PlayerAirFlags == 0 (ordinary stomp; "pogo" bounces):
      - Sound 3.
      - If the pogo count (+10h >> 2) != 0Bh: +10h += 4. When the new count n is even, a popup from
        StompPopupFrames[n/2].
@@ -437,9 +440,11 @@ Cases:
 
 Chain dots:
 - Fields: +0 anchor X (FFFFh = free), +2 anchor Y, +4 angle byte (256 per turn), +5 distance in px.
-- Plot position: X + dist*sin(angle), Y + dist*cos(angle). SineTable (ds:6F90) is the sine;
-  CosineTable is the cosine.
-- One XOR pixel per dot.
+- Plot position (UpdateEffectParticles, exact integer form): X += ((s8 SineTable[a] sar 2) *
+  s8 dist) sar 4, Y += ((s8 CosineTable[a] sar 2) * s8 dist) sar 4 (8-bit sar, signed IMUL, 16-bit
+  sar). SineTable (ds:6F90) is the sine; CosineTable (ds:7090) is the cosine.
+- One white pixel per dot, written with GC function OR (1003h), not XOR, all four planes; plotted
+  only when Y - cbw(FineScroll) - CameraRow*16 < B0h and X - CameraCol*16 < 140h (unsigned).
 - SpawnDebrisLine emits 3 dots per rope per frame: anchor = owner (+9, +0Bh - 18h), steps s, 2s, 3s
   with s = length sar 2 (signed byte).
 - Six rope children fit.
@@ -484,7 +489,7 @@ SpawnPlayerBurst:
   - Moving down onto GroundTypeTable class != 0: VY := (-VY) sar 1, and VX moves 8 toward 0.
     - Quirk: VX becomes 0 when its high byte changes, which also happens when |VX| crosses a
       multiple of 100h.
-  - Else, a side class in the cell above negates VX and steps X.
+  - Else (not moving down onto ground), a side class in the cell above negates VX and steps X.
 - Frames 46h..49h cycle on even SpritePassCounter while VX != 0.
 
 **TickDebrisSlots** (score popups):
@@ -519,6 +524,10 @@ countdown.
   - Rises 8 px per frame back toward displacement 0. `sub ax,8 / jge` is a signed compare, so
     8000h..8007h clamp to 0.
   - When ridden: if +7 != 0 it falls at once; else it falls after +0Dh ridden frames.
+  - +7 is cleared (byte := 0) on every state-0 frame whose displacement - 8 is negative (the rise
+    completes, and every frame at rest) and when a fall starts. So +7 != 0 only while the platform
+    is still rising back after a fall (it keeps the last fall speed): riding it then drops it at
+    once, and a new fall always starts from speed 0.
 - State 1:
   - speed += 8 up to C0h; displacement += old speed sar 4 (written to PlatformDeltaY).
   - Stops on a tile of GroundTypeTable class not in {0, 6}, or 3 rows below the map. Then

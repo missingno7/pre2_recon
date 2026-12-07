@@ -2920,7 +2920,7 @@ loc_39DE:
 
 ; Mixing generator: W += A; A = A + 3 + high(W); B = 2*(B + C) + A; C ^= A ^ B (bytes wrap;
 ; each step uses the new values). State WindRandA/B/C, WindRandWord; image 05h, 22h, 86h,
-; E58Dh, restored to the same values at every level start (LevelRestart sequence), not at a
+; E58Dh, restored to the same values at every level start (LevelStart), not at a
 ; checkpoint respawn.
 ; Out: AX = 00:new WindRandB (AH is always 0). Preserves BX CX DX DS.
 ; Notes: shared by gameplay (particles, level 5, debris frames, contacts, spawns, wandering
@@ -3703,6 +3703,9 @@ loc_3FE9:
     cmp ah, 3
     jbe loc_3FE9
     call SetCpuWriteMode
+; quirk: wrong segment: DS = A000h at this push and the BACK segment at the pop below, so the
+;   push saves VRAM word A000:2875h, the pop stores it at BACK:2875h, and NextFreeSegment keeps
+;   the BACK allocation (7D1h paragraphs): the pristine bank lands after the decoded backdrop.
     push word ptr ds:[2875h]
     mov dx, 2DA6h
     call LoadSqzFile
@@ -3949,7 +3952,9 @@ loc_41BD:
 ;   FFFFh.
 ; Each trigger's +6 word receives the bank offset of the last saved row.
 ; Notes: the +6 cursors are lost when ResetLevelState restores the template taken before this
-;   routine ran (quirk, see level-format 5.3).
+;   routine ran (quirk, see UpdateProximityTriggers).
+;   The bank is at LevelSegment + 16*MapRows + 7D1h: LoadLevel's wrong-segment pop keeps the
+;   BACK allocation, so the bank overwrites the start of BACK.SQZ's input buffer.
 SavePristineTriggerRows:
     mov es, word ptr NextFreeSegment
     xor di, di

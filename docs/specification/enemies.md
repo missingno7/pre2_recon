@@ -175,8 +175,8 @@ Velocities are in **1/8 px per frame**. Flags 05h.
     - The other velocity component is left unchanged.
   - Else E+10h--. When it goes negative, **re-plan**:
     - E+10h = 3 + (StepRandomSeed & 0Fh).
-    - WanderStepX [WanderStepX] = NextWindRandom & 0Fh, negated when PlayerX < C.X.
-    - WanderStepY [WanderStepY] = NextWindRandom & 0Fh, negated when PlayerY < C.Y + 32h (head up
+    - WanderStepX = NextWindRandom & 0Fh, negated when PlayerX < C.X.
+    - WanderStepY = NextWindRandom & 0Fh, negated when PlayerY < C.Y + 32h (head up
       unless the child is more than 50 px above the player).
     - E+0Eh = StepRandomSeed & 1Fh with the sign of WanderStepX.
     - E+0Fh = min(8*|StepY| / |StepX|, 20h) with the sign of StepY. When StepX == 0 it is 2 (then
@@ -257,7 +257,7 @@ All compares are signed.
   - If cbw(E+11h) - 3 >= -E+12h: E+11h -= 3.
   - When C.X <= left: state 0.
 - The speed ramps by 3 per frame, so the turn is a smooth deceleration and reacceleration.
-- Shipped max 20h..70h (2..7 px per frame).
+- Shipped max (E+12h) 10h..70h (1..7 px per frame).
 
 ## Kind 10 - charger (SpawnChildOnPlayerBox / UpdateChargerChild)
 

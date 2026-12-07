@@ -21,7 +21,7 @@ freed). No switch selects a device (`/A` is an unrelated option bit).
 |---|---|---|---|---|
 | SB (DSP 210h..260h, DMA 1, IRQ 2/3/5/7) | 4-channel MOD (12 TRK files) | 1 voice | SAMPLE.SQZ, 6-bit | software mix, U8 mono, 8403.36 Hz |
 | SB with `/B` or "not enough memory for SoundTracker Music" (OptionBits 40h) | none (tracker and channels frozen) | 1 voice | same | same |
-| AdLib (OPL2 + CPU >= 286, no SB) | none | 1 voice | SAMPLE.SQZ raw | OPL2 register 40h used as a level DAC, 8402.69 Hz |
+| AdLib (OPL2 + CpuClass >= 2, i.e. 80186/80286 or later, no SB) | none | 1 voice | SAMPLE.SQZ raw | OPL2 register 40h used as a level DAC, 8402.69 Hz |
 | PC speaker | none | 1 sweep | 13 records ds:1037 | PIT channel 2 square wave |
 | /M | none | speaker records stepped, gate closed | - | silent until F3 |
 

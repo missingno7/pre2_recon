@@ -156,7 +156,7 @@ state 2. RunFrontEnd then sees CurrentLevel >= 0 (signed) and runs its exit path
 ExpertFlag, the input-log reset); LevelRestart continues with that stage. Beginner stages 8 and 9
 show the CASTLE picture and return to the front end (LevelRestart's beginner gate). Cancel
 leaves CurrentLevel = FFh (negative) and RunFrontEnd restarts from its beginning (menu picture).
-Lives are 2 (LevelRestart with AX = 1 before RunFrontEnd).
+Lives are 2 (set by LevelRestart's AX != 0 branch before it calls RunFrontEnd).
 
 Quirks:
 - `CodeValue` is not cleared between codes; after 4 digits the old bits are shifted out, so

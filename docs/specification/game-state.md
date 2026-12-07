@@ -146,15 +146,15 @@ StateFrameCounter, HScrollDir, VScrollActive, VScrollTargetRow, AirborneFlag, Sn
 ShakeRows, PlatformDeltaX/Y, PlayerOnPlatform, BonusCompleteFlag, BonusFlashTimer, FadeOutActive,
 FadeInActive, PaletteFadeStep, LightsOffFlag, BossCounter, BossVelX/Y, BossAnimLatch (plus unlabelled
 bytes in between). Player fields: player.md; camera fields: the camera owner; boss fields:
-bosses.md. The existing ASM comment above ResetLevelState ("ShakeRows is not reset") is wrong:
-ShakeRows (6BF8h) lies inside the block (correction in build/proposals/SC-LOOP.txt).
+bosses.md. ShakeRows (6BF8h) lies inside the block and is cleared (the current ResetLevelState
+comment says so; an earlier comment claimed it was not reset).
 
 Lifecycle signals inside the block:
 
 | Variable | Values | Written by | Consumed by |
 |---|---|---|---|
 | RespawnState (6BE4h) | 0 alive; 2 just died; 1 act now; FFh only through the F1 quirk | TriggerPlayerRespawnCore (2), UpdatePlayer tail (saturating -1), UpdatePlayer F1 path (`dec`, quirk) | UpdateLevelState (= 1), UpdateHud (!= 0 skips), TriggerPlayerRespawnCore (!= 0 ignores) |
-| EndSignal (6BE5h) | 0; 1 game over / demo end; FFh ending | TriggerPlayerRespawnCore (no lives), UpdatePlayer (F2), PollInputState (demo key or log end), ProcessPlayerContacts (leaving level 0Eh: FFh), ShowWorldMapScrollIn (0) | UpdateLevelState |
+| EndSignal (6BE5h) | 0; 1 game over / demo end; FFh ending | TriggerPlayerRespawnCore (no lives), UpdatePlayer (F2), PollInputState (demo key or log end), UpdatePlayerCollision inside UpdatePlayer (player out of range in level 0Eh: FFh), ShowWorldMapScrollIn (0) | UpdateLevelState |
 | LevelEndMode (6BE6h) | 0; 1 exit; FFh warp (>= 2 tested) | ProcessPlayerContacts | UpdateLevelState |
 | SpritePassCounter (6BD5h, word) | frame counter | DrawSpriteObjects (+1) | game-loop.md 4.2 |
 | EnemyTransformTimer | transform timer in ticks, 294h at start | ApplyCollectionRewards (set), UpdatePlayer tail (-1 saturating) | UpdateObjects (frame remap, script flags, shake 9 at 7), ProcessPlayerContacts (contact destroys) |

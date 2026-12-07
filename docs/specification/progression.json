@@ -3,7 +3,7 @@
   "warp_level_table": {"address": "ds:2CF6", "entries": ["FFh", "0Ch", "0Bh", "0Ah", "FFh", "FFh", "00h", "FFh", "FFh", "0Eh"],
     "consumers": ["UpdateLevelState (LevelEndMode >= 2: forward lookup for CurrentLevel < 0Ah, unbounded reverse scan for CurrentLevel >= 0Ah)",
                   "LoadLevel (CurrentLevel < 0Ah and entry != FFh: SecretCellTotal and LevelItemTotal doubled)"],
-    "entry_6_note": "00h is never used as a warp destination with shipped data (LEVEL7 has no type-102h object and no code emits frame 137h outside CurrentLevel 9); it is consumed by LoadLevel as 'stage 6 has a second part' (doubling, undone by halving in level 0Fh)."},
+    "entry_6_note": "00h is never used as a warp destination with shipped data (LEVEL7 has no type-102h object and no code emits frame 137h outside CurrentLevel 9); it is consumed by LoadLevel as 'level 6 (stage 7) has a second part' (doubling, undone by halving in level 0Fh)."},
   "nodes": [
     {"id": 0,  "file": "LEVEL1", "role": "stage", "stage": 1,  "world_map": true,  "exit_objects": {"dormant_E1h": 1, "open_E2h": 0}, "key_2Eh_source": "placed", "warp_102h": 0, "checkpoints_E4h": 2},
     {"id": 1,  "file": "LEVEL2", "role": "stage", "stage": 2,  "world_map": true,  "exit_objects": {"dormant_E1h": 1, "open_E2h": 0}, "key_2Eh_source": "placed", "warp_102h": 1, "checkpoints_E4h": 2},

@@ -7,8 +7,8 @@ ProcessPlayerContacts (exit and warp contacts). C renderings: c/level.c (same na
 tally rules: [items-and-scoring.md](items-and-scoring.md). Triggers: [triggers.md](triggers.md).
 
 Names used here that are proposed by this pass (build/proposals/SC-PROG.txt): LightsOffFlag
-(LightsOffFlag), CellChangeMarks (CellChangeMarks), RenderSlot2X.. RenderSlot4Frame (RenderSlot2X..RenderSlot4Frame),
-SecretCellsRevealed (SecretCellsRevealed), LevelItemsCollected (LevelItemsCollected), StompPopupFrames (StompPopupFrames).
+(LightsOffFlag), CellChangeMarks, RenderSlot2X.. RenderSlot4Frame (RenderSlot2X..RenderSlot4Frame),
+SecretCellsRevealed, LevelItemsCollected, StompPopupFrames.
 
 ## 1. State
 
@@ -97,7 +97,7 @@ creates frame 137h is EmitLevel9Sparkles (frame 2137h; RunLevel9Script runs only
 CurrentLevel = 9), and no routine rewrites a source frame to 137h (source frame writers: the
 116h->117h key increment, the 118h/119h checkpoint swap, BuildDecorList 11Bh..12Ah, the respawn
 snapshot restore). Its effect is the doubling, undone by level 0Fh's halving (items spec).
-If it were ever used, stage 6 would warp to level 0 with the world map.
+If it were ever used, level 6 (LEVEL7, stage 7) would warp to level 0 with the world map.
 
 Beginner gate (LevelRestart, before the world map): CurrentLevel 8 or 9 with ExpertMode = 0 shows
 CASTLE.SQZ, waits for a button press and release, then LevelRestart AX = 1 (new game; the score

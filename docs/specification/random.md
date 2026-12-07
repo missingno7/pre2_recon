@@ -18,11 +18,11 @@ hardware-artifacts.md and the SC-INPUT/SC-HW specs).
 | Generator | State | Reset | Output |
 |---|---|---|---|
 | `StepRandomSeed` ("seed") | `RandomSeed` word, ds:28C1, image 1234h | **never** (only writer is the routine itself) | AX = new RandomSeed |
-| `NextWindRandom` ("mixer") | `WindRandA`, `WindRandB`, `WindRandC` bytes, `WindRandWord` word (ds:2CEC..2CF0), image 05h, 22h, 86h, E58Dh | at every level (re)start to the same values (LevelRestart sequence in MODULE1, after `PresentFrame`, just before the main loop) | AL = new WindRandB, **AH = 0** |
+| `NextWindRandom` ("mixer") | `WindRandA`, `WindRandB`, `WindRandC` bytes, `WindRandWord` word (ds:2CEC..2CF0), image 05h, 22h, 86h, E58Dh | at every level (re)start to the same values (`LevelStart` in MODULE1, after its `PresentFrame`, just before the first `MainFrameLoop` tick) | AL = new WindRandB, **AH = 0** |
 
 Consequences for a reimplementation:
 
-- The mixer is re-seeded at each level (re)start by the `LevelRestart` sequence. The re-seed
+- The mixer is re-seeded at each level (re)start by `LevelStart`. The re-seed
   comes **after** `ResetLevelState` has drawn its 512 flake values, so the flake table of a
   fresh level depends on the mixer state left by the previous level, while the in-level
   gameplay stream starts identically every time.
@@ -70,8 +70,8 @@ return AX = 00:B
 
 ## 4. Consumer table
 
-Per-frame position: the MainFrameLoop step that runs the consumer (timing.md numbering; see
-rendering.md 2). "Gameplay" means the drawn value changes state that collision, contacts, AI,
+Per-frame position: the MainFrameLoop step that runs the consumer (game-loop.md 4.1 numbering,
+identical to rendering.md 2). "Gameplay" means the drawn value changes state that collision, contacts, AI,
 scoring or the camera read; "visual" means only pixels and decorative state depend on it.
 
 | Consumer (label) | Generator | Draws per call | Condition | Use | Gameplay/visual |
@@ -89,7 +89,7 @@ scoring or the camera read; "visual" means only pixels and decorative state depe
 | `TickCellChangeTimer` loc_8B40 | `RandomDebrisFrame` | 1 call (>= 1 mixer) | debris spawn | debris frame | gameplay (debris are contact objects) |
 | `SpawnFourDebrisParticles` loc_94FF | `RandomDebrisFrame` | 4 calls | per call | debris frames | gameplay |
 | `UpdateWindAndFlakes` loc_39C4 | mixer | 3 | `SnowWind != 0` after the script step | replace one flake: index m1, word m2:m3 | visual |
-| `RunGameOverScreen` loc_9BAC, loc_9BD4 | mixer | 8 (one per letter) | once at screen start | letter speeds (m&7, 0 mapped to 1 in the first word) | visual |
+| `RunGameOverScreen` loc_9BAC, loc_9BD4 | mixer | 8 (one per letter) | once at screen start | letter speeds (m&7; a 0 becomes 1 for the first four letters GAME and stays 0 for OVER) | visual |
 
 Notes:
 

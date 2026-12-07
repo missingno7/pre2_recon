@@ -36,25 +36,25 @@ LoadSpriteSheet); they differ only in the level parameters below.
 
 | Name (old) | ds | Type | Meaning | Init / reset |
 |---|---|---|---|---|
-| BossMinX (BossMinX), BossMaxX (BossMaxX) | 91F7, 91F9 | s16 px | allowed range of BossX | level data |
-| BossLevelFactor (BossLevelFactor) | 91FB | u8 | per-level factor: aimed-jump reach = 50h * factor px; contact penalty = 4 - factor | level data |
+| BossMinX, BossMaxX | 91F7, 91F9 | s16 px | allowed range of BossX | level data |
+| BossLevelFactor | 91FB | u8 | per-level factor: aimed-jump reach = 50h * factor px; contact penalty = 4 - factor | level data |
 | BossEnergy | 91FC | s16 | hit points; defeat when it becomes negative | level data |
 | BossState | 91FE | u8 | FFh inactive, 0..7 (section 2.4) | level data |
 | BossX, BossY | 91FF, 9201 | s16 px | anchor: part P0 position, Y = feet (bottom) | level data |
 | BossCounter | 6C05 | u8 | aggression counter, saturating at FFh (IncrementBossCounter) | 0 at ResetLevelState |
 | BossVelX, BossVelY | 6C06, 6C08 | s16 1/16 px | velocity | 0 at ResetLevelState |
-| BossAnimLatch (BossAnimLatch) | 6C0A | ptr | last BossAnimPtr the cursor was restarted from | 0 at ResetLevelState |
+| BossAnimLatch | 6C0A | ptr | last BossAnimPtr the cursor was restarted from | 0 at ResetLevelState |
 | BossStateTimer | A3F7 | u16 frames | per-state timer | never reset by level setup (stale) |
-| BossOpByte (BossOpByte) | A3F9 | u8 | current animation op byte (bit 6 = 'lowered' variant) | stale |
-| BossMirrored (BossMirrored) | A3FA | u8 0/1 | 1 when BossX < PlayerX (unsigned): parts mirrored | stale |
+| BossOpByte | A3F9 | u8 | current animation op byte (bit 6 = 'lowered' variant) | stale |
+| BossMirrored | A3FA | u8 0/1 | 1 when BossX < PlayerX (unsigned): parts mirrored | stale |
 | BossDistX | A3FB | u16 px | abs(PlayerX - BossX) (16-bit) | stale |
-| BossHitTick (BossHitTick) | A3FD | u16 | SpritePassCounter of the last damaging hit | stale; SpritePassCounter itself is zeroed by ResetLevelState |
-| BossAnimCursor (BossAnimCursor) | A3FF | ptr | cursor in the animation scripts (image value A427h) | stale |
+| BossHitTick | A3FD | u16 | SpritePassCounter of the last damaging hit | stale; SpritePassCounter itself is zeroed by ResetLevelState |
+| BossAnimCursor | A3FF | ptr | cursor in the animation scripts (image value A427h) | stale |
 | BossAnimPtr | A401 | ptr | animation script requested by the state machine | stale |
 | BossPart0..4 X/Y/Frame (BossPart0X..BossPart4Frame) | A403..A420 | 5 x {s16 X, s16 Y, u16 frame} | pose computed this frame (section 2.6) | workspace |
-| BossStrikePartSlot (BossStrikePartSlot) | A421 | ptr | render slot holding P4 | set by PlaceBossParts |
-| BossGuardPartSlot (BossGuardPartSlot) | A423 | ptr | render slot holding P3 | set by PlaceBossParts |
-| BossWeakPartSlot (BossWeakPartSlot) | A425 | ptr | render slot holding P2 | set by PlaceBossParts |
+| BossStrikePartSlot | A421 | ptr | render slot holding P4 | set by PlaceBossParts |
+| BossGuardPartSlot | A423 | ptr | render slot holding P3 | set by PlaceBossParts |
+| BossWeakPartSlot | A425 | ptr | render slot holding P2 | set by PlaceBossParts |
 | BossSlot103..107 X/Y/Frame/Flags (BossSlot103X..BossSlot107Flags) | 5648..5695 | render slots 103..107 | the drawn parts | ResetRenderSlots: FFFFh |
 
 The level block BossMinX..BossY (ds:91F7..9202) lies inside the template copied by ResetLevelState
@@ -303,13 +303,13 @@ next to the trigger destination) spawn only while ShakeMagnitude == 0 and Level5
 | Name (old) | ds | Meaning |
 |---|---|---|
 | Level5Phase | A326 (word) | 0, 1, 2 = fight phase; 3 = defeated |
-| Level5HitsLeft (Level5HitsLeft) | A325 | hits left in the phase: 5 in phase 0, 7 after each phase change (5 + 7 + 7 = 19 hits) |
-| Level5HitRecoil (Level5HitRecoil) | A324 | frames of hit recoil left (6 on a hit); pose stepping pauses while nonzero |
-| Level5PartAPose (Level5PartAPose) | A32A | pose of part A (slots 106/107): 0..2 cycle, 3 = hit pose |
-| Level5PartBPose (Level5PartBPose) | A329 | pose of part B (slots 104/105): 0..2 cycle, 3 = hit pose |
-| Level5PartCFrame (Level5PartCFrame) | A328 | frame of part C (slot 103): 0..2, +1 every frame with SpritePassCounter & 3 == 0 |
-| Level5StepTimer (Level5StepTimer) | A32B | frames until the next pose step; saturating -1 every frame |
-| Level5StepsLeft (Level5StepsLeft) | A32C | steps until the next rest |
+| Level5HitsLeft | A325 | hits left in the phase: 5 in phase 0, 7 after each phase change (5 + 7 + 7 = 19 hits) |
+| Level5HitRecoil | A324 | frames of hit recoil left (6 on a hit); pose stepping pauses while nonzero |
+| Level5PartAPose | A32A | pose of part A (slots 106/107): 0..2 cycle, 3 = hit pose |
+| Level5PartBPose | A329 | pose of part B (slots 104/105): 0..2 cycle, 3 = hit pose |
+| Level5PartCFrame | A328 | frame of part C (slot 103): 0..2, +1 every frame with SpritePassCounter & 3 == 0 |
+| Level5StepTimer | A32B | frames until the next pose step; saturating -1 every frame |
+| Level5StepsLeft | A32C | steps until the next rest |
 | L5Projectile | 7DAF | 5 leaf records (RECORDS.INC L5P_*), frame FFFFh = free; ResetLevelState fills FFh |
 
 Pose tables (X, Y, frame per slot; hex):
@@ -394,10 +394,10 @@ no longer called. The key opens level 5's exit as in 2.9.
 | Name (old) | ds | Meaning |
 |---|---|---|
 | Level9ScriptPtr | A517 | script cursor; FFFFh = not started (ResetLevelState writes FFFFh on every level setup) |
-| Level9ScheduleCursor (Level9ScheduleCursor) | A4F7 | next entry of Level9Schedule |
-| Level9RepeatsLeft (Level9RepeatsLeft) | A515 | loop jumps left before the next schedule entry |
-| Level9HitCycle (Level9HitCycle) | A516 | hit counter mod 4 (start 3) |
-| Level9BossEnergy (Level9BossEnergy) | A519 | hits left, start 18h (24); decremented as a byte, saturating at 0 |
+| Level9ScheduleCursor | A4F7 | next entry of Level9Schedule |
+| Level9RepeatsLeft | A515 | loop jumps left before the next schedule entry |
+| Level9HitCycle | A516 | hit counter mod 4 (start 3) |
+| Level9BossEnergy | A519 | hits left, start 18h (24); decremented as a byte, saturating at 0 |
 
 Schedule (Level9Schedule, ds:A4F9): entries {u16 script, u16 count}: (A51B, 5), (A55A, 1),
 (A51B, 3), (A55A, 2), (A51B, 2), (A540, 1), then {FFFFh, FFE8h} = relative wrap to the first entry.

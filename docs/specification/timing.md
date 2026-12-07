@@ -31,8 +31,10 @@ A native engine reproduces the original with these clocks (exact rationals, nomi
 PIT input clock: 1193182 Hz is the conventional value; the exact crystal value is
 13125000/11 Hz = 1193181.818 Hz (0.15 ppm, negligible). The SB rate is the DSP's nominal
 1 MHz / (256 - TC) with TC = 89h; real cards deviate slightly. R comes from the VGA 25.175 MHz
-dot clock, 800 dots per line and 449 lines; every mode the game sets (0Dh-derived 320x200 planar
-and 13h) has this geometry (native/machine.c crt_geom documents the derivation).
+dot clock, 800 dots per line and 449 lines; the modes of every retrace-paced loop (0Dh-derived
+320x200 planar and 13h) have this geometry (native/machine.c crt_geom documents the derivation).
+The one other mode, 12h (640x480, 525 lines, 59.94 Hz) for the LEVELH/LEVELI intro picture, runs
+no retrace-paced loop (its only wait is WaitForButtonPressRelease).
 
 These are the values of the **Sound Blaster, PC-speaker and no-sound (/M)** configurations. The
 **AdLib** configuration has different T and therefore different F and S (section 3).
@@ -58,7 +60,7 @@ These are the values of the **Sound Blaster, PC-speaker and no-sound (/M)** conf
 - `TimerTickCount` has exactly one reader: `WaitSoundTicks`. Nothing else in the program reads
   the PIT (no `in al, 40h`), the BIOS clock, or any audio counter for gameplay. The pseudo-random
   generator (`StepRandomSeed`, seed 1234h at load) and the wind generator (reseeded with constants
-  at each LevelRestart) are not time-seeded.
+  at each LevelStart) are not time-seeded.
 
 ## 3. Original configurations (alternatives, not to be merged)
 
@@ -231,7 +233,8 @@ The retrace counts above are minima (work longer than 14.27 ms per iteration add
   own; they end on keys or on `SlowTickCount`.
 - `PollInputState` appends to the input log (ds:003F, cursor InputLogCursor) **once per call** in live
   mode while the cursor is below 7FCh. It is called once per gameplay frame, once per R in
-  ShowWorldMapScrollIn and RunGameOverScreen, and once per busy-loop turn in
+  ShowWorldMapScrollIn, once per game-over frame (PresentFrame then WaitNextVerticalRetrace) in
+  RunGameOverScreen, and once per busy-loop turn in
   WaitForButtonPressRelease and ShowCreditsTimed. The run lengths it records in the busy loops
   therefore depend on CPU speed (owner of input/demo: see the ledger).
 - Interrupt latency: handlers run with IF = 0 and do not nest; the SB mixer runs with interrupts

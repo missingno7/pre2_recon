@@ -44,15 +44,15 @@ Consequences a reimplementation must keep:
 8. UpdatePlayerCollision (sections 5-9).
 9. UpdatePlayerRenderSlot (alt-mode overlay; player.md section 6).
 10. Saturating decrements (sub 1 / adc 0, never below 0), in this order: ChargeLevel,
-    AttackRecoveryTimer, ShakeMagnitude, UnusedCountdown (UnusedCountdown), RespawnState,
-    LandingBlockTimer, BonusFlashTimer, EnemyTransformTimer (EnemyTransformTimer, 16-bit).
+    AttackRecoveryTimer, ShakeMagnitude, UnusedCountdown, RespawnState,
+    LandingBlockTimer, BonusFlashTimer, EnemyTransformTimer (16-bit).
 
 Frame-level order around it (MainFrameLoop): UpdateFollowerSlots (weapon hits from the previous
 frame's overlay and projectiles) -> UpdateObjects -> UpdatePlayerProjectiles -> ... ->
 UpdateTerrainEntities (platform riding, PlayerOnPlatform) -> **UpdatePlayer** ->
 ProcessPlayerContacts -> ... -> DrawSpriteObjects (decrements the blink bytes) -> ... ->
 UpdateLevelState (respawn/game over) -> UpdateHud -> PresentFrame -> StepPaletteFade ->
-ApplyCollectionRewards (ApplyCollectionRewards) -> UpdateCameraShake (can lift PlayerY by 3, section 12).
+ApplyCollectionRewards -> UpdateCameraShake (can lift PlayerY by 3, section 12).
 
 ## 3. Horizontal motion
 
@@ -188,7 +188,7 @@ AirborneFlag values: 0 none, bit 0 set by SetPlayerAirborne (|= 1), 2 = landed
 | 6 | TriggerPlayerRespawn | deadly ground (a life is lost) |
 | 7.. | (CeilingTileHandlers aliases) | not in shipped data |
 
-Types found in the shipped maps (cells): 0, 1, 2 (levels 0, 1, 2, 4, 6, 0Fh), 3 (6, 7, 8, 0Ah,
+Types found in the shipped maps (cells): 0, 1, 2 (levels 0, 1, 2, 4, 6, 7, 0Fh), 3 (6, 7, 8, 0Ah,
 0Bh, 0Ch, 0Fh), 4 (6, 0Fh), 5 (level 1 only, 14 cells), 6 (0, 1, 2, 3, 5, 6, 7, 8, 0Fh).
 
 Landing (LandPlayerOnGround, DI = cell landed on):
@@ -241,7 +241,7 @@ column `(PlayerX + edge) sar 4`.
 | 1 | CeilingTileHeadBump | PlayerVelY != 0: PlayerVelY = 0, PlayerY = (PlayerY & FFF0h) + 16 (feet one row below the head cell's row; i.e. pushed down). PlayerVelY == 0 and frame not 0Ah/15h: push branch below |
 | 2 | TriggerPlayerRespawn | deadly ceiling (levels 5, 8) |
 
-Push branch quirk: it treats CeilingPushPtr (CeilingPushPtr) as a pointer to an X/Y record. That word
+Push branch quirk: it treats CeilingPushPtr as a pointer to an X/Y record. That word
 is never written (0), so it reads ds:0000 ('KE' = 454Bh as X, 'YB' = 4259h as Y -> cell 2554h)
 and, when that cell has side class bit 0, moves the word at ds:0000 by +-16 (the 'KEYB.SQZ' name
 text) and leaves DH = 00h/FFh. With the shipped data cell 2554h has side class 0 in every level

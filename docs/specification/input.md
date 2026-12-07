@@ -352,7 +352,7 @@ path, loc_8EFD exit fill), ShowWorldMapScrollIn (MODULE4: polls, loc_96C1 clears
 (LastScanCode clear), UpdatePlayer (MODULE3 loc_587C/loc_5888/loc_5892/loc_58FC),
 UpdatePlayerStateIdle (loc_5D49, loc_5D73, loc_5D83), WaitWhilePaused, TryShowCredits,
 TryShowIntroKeyed (MODULE2), GameOverPath/RespawnPath/LifeLostPath (MODULE3), InputAnimTable
-(ds:6856 region). Scratch evidence (decoded KEYB log statistics):
+(ds:7B7F, 32 bytes; read in UpdatePlayer). Scratch evidence (decoded KEYB log statistics):
 work/INPUT/keyb.py. (throwaway, not kept)
 Differential coverage: system suite (KeyboardIsr 14, PollInputState 18), tests/demo.py (shipped
 demo, late-year overwrite, host recordings). Joystick paths: translated, never executed.

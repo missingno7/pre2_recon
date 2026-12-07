@@ -842,12 +842,6 @@ loc_02C8:
 loc_02C9:
     jmp near ptr loc_0482
 
-; Makes resource slot AX the active slot. Returns at once when SbDetected is 0 (no Sound
-; Blaster), when the slot already has bit 01h, when DemoPlayback is 1, or when OptionBits 40h is
-; set (that path only performs the sound update at the end). Otherwise: sets bit 01h of
-; ResourceFlags[AX], clears it on every other slot that lacks bit 08h (pinned), clears SoundState
-; bit 1, calls PageInResource(AX), then rebuilds the bank descriptor tables (DATA:0BD2h..0BDCh,
-; DATA:0DC2h..0DC7h) from the resource header in ModuleSegment and rescales the bank bytes in
 ; Makes music resource slot AX the playing song (Sound Blaster only). NextFreeSegment += 80h
 ; paragraphs for the duration of the call. Returns without effect when SbDetected = 0, when the
 ; slot already has ResourceFlags bit 01h (song already playing), or in demo playback
@@ -5603,7 +5597,9 @@ SbSavedIrqSegment label word
 ; DATA: SbSavedIrqSegment: workspace: set by DetectSoundBlaster at run time; zero initially; read by KeyboardIsr
     db 00h, 00h
 PeriodTable label word
-; DATA: PeriodTable: 35 x word MOD period values (0358h..0078h); written at run time by loc_0425
+; DATA: PeriodTable: 35 x word MOD period values (0358h..0078h); constant: read by the pattern
+; rewrite at loc_0425 (repne scasw over 36 words, so it reads past into StepTable[0] = 0071h;
+; a match there gives index 36, the same as 'absent'), never written
     db 58h, 03h, 28h, 03h, 0FAh, 02h, 0D0h, 02h, 0A6h, 02h
     db 80h, 02h, 5Ch, 02h, 3Ah, 02h, 1Ah, 02h, 0FCh, 01h, 0E0h, 01h
     db 0C5h, 01h, 0ACh, 01h, 94h, 01h, 7Dh, 01h, 68h, 01h, 53h, 01h
@@ -6750,7 +6746,7 @@ UnusedCountdown label byte
 ; DATA: workspace: set by UpdatePlayer at run time; zero initially
     db 00h, 00h
 ShakeMagnitude label byte
-; Screen-shake amount written by the object code (values 4, 7 and 9 in this region).
+; Screen-shake amount written by the object code (values 4, 7, 8 and 9).
 ; DATA: ShakeMagnitude: workspace: set by GroundTileReleaseLand, LandPlayerOnGround +6 at run time; zero initially; read by SpawnChildOnPlayerBox, UpdateChargerChild
     db 00h
 StateFrameCounter label word

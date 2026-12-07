@@ -180,8 +180,9 @@ if FineScroll as signed byte < 0:
 ### 4.3 Fine scroll range
 
 With table steps <= 16 `FineScroll` stays in 0..15 (one row per step at most). Larger steps
-from the read-past quirk can leave it in 16..127 (down) or as a positive byte after an
-over-large subtraction (up); consumers treat it as an unsigned byte (`DrawSpriteObjects`,
+from the read-past quirk can leave it at any byte value >= 16 (down: the 8-bit sum minus 16,
+e.g. a BFh step from 0..15 leaves AFh..BEh; a step that wraps the byte, e.g. FFh, leaves it
+below 16 with no row change) or as a positive byte after an over-large subtraction (up); consumers treat it as an unsigned byte (`DrawSpriteObjects`,
 `UpdateVerticalCamera`) or a signed byte (`UpdateEffectParticles`, `CopyRingWindowToPage`).
 
 ### 4.4 Horizontal
@@ -234,7 +235,7 @@ Gameplay (window tests use the camera of the previous frame unless noted):
 | `IsInCameraWindow` (object activation) | tile column - CameraCol in [-2, 22], tile row - CameraRow in [-2, 13] (signed) |
 | `BuildEffectDrawList` | source tile - camera in [0, 22] x [0, 43] (unsigned lower bound) |
 | `DrawSpriteObjects` (drawn flag, this frame's camera) | rendering.md 3.3 |
-| `UpdatePlayerCollision` | |player tile row - CameraRow| > 11 or |column - CameraCol| > 20 -> out of range (respawn) |
+| `UpdatePlayerCollision` | |player tile row - CameraRow| > 11 or |column - CameraCol| > 20, or (LevelFlags bit 2, forced down-scroll) PlayerY < CameraRow*16 (signed) -> out of range (respawn; in level 0Eh EndSignal = FFh instead). Camera-independent: PlayerY > (MapRows + 1)*16 is also out of range, PlayerY < 0 is not |
 | `UpdateTerrainEntities` | platform culling |
 | `ApplyCellChangeRecord` (loc_8B77) | ring refresh only if the cell is in the 20 x 12 view; sets `GridDirtyFlag` |
 | `UpdatePlayerStateIdle` look-around, `PlayDeathBounce`, `LevelTransitionStart` (rebases the player by the camera origin without `FineScroll`), `RunIrisClose` (iris centre) | as described |
