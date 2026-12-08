@@ -399,6 +399,24 @@ def trigger_cases():
                    'c_UpdateProximityTriggers', level=5, setup=prox(56, 0x0800, 0x0600, 4, (fired, near, idle))))
     cs.append(case('UpdateProximityTriggers: fired triggers, tick 2 (no reveal step)', 'UpdateProximityTriggers',
                    'c_UpdateProximityTriggers', level=5, setup=prox(54, 0x0800, 0x0600, 2, (fired, idle))))
+    # The shipped traps (levels 8 and 0Dh) on the state LoadLevel leaves, with the cursor that
+    # ResetLevelState restores (FFFFh) moved back k-1 rows: the fill reads the bank segment's
+    # residue (docs/specification/proximity-trap-residue.md). Step k of every live trap at once.
+    def trap(level, k):
+        def f(m):
+            ds(m, 'SpritePassCounter', 0, 2)
+            for s in range(15):
+                rec = 0x83F3 + 0x0A * s
+                if (m.rb(rec + 4), m.rb(rec + 5)) != (0xFF, 0xFF) and m.rb(rec + 2) and m.rb(rec + 3):
+                    w = m.rb(rec + 2)          # an armed trap (+4 = trigger cell)
+                    m.ww(rec + 4, 0xFFFE)
+                    m.ww(rec + 6, (0xFFFF - (k - 1) * w) & 0xFFFF)
+                    m.wb(rec + 8, 1)
+        return f
+    for lv, k in ((8, 1), (8, 7), (13, 1), (13, 6)):
+        cs.append(case(f'UpdateProximityTriggers: level {lv:X}h traps, fill step {k} from the residue',
+                       'UpdateProximityTriggers', 'c_UpdateProximityTriggers', level=lv, setup=trap(lv, k),
+                       ranges=[(R.FREE, 0, 0x8000)]))
     for px, py in ((0x0000, 0x0000), (0x7FF0, 0x0FF0), (0xFFF0, 0x00F0), (0x0130, 0x0240)):
         cs.append(case(f'GetPlayerTile: X {px:04X} Y {py:04X}', 'GetPlayerTile', 'c_GetPlayerTile', level=4,
                        setup=(lambda x, y: lambda m: (ds(m, 'PlayerX', x, 2), ds(m, 'PlayerY', y, 2)))(px, py)))

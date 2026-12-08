@@ -1,7 +1,6 @@
 # Input: keyboard, joystick, logical inputs, the demo log and hotkeys
 
-Owner: SC-INPUT. Names are the ones proposed in build/proposals/SC-INPUT.txt (old placeholder in
-brackets on first use). ASM is the source of truth (src/MODULE1.ASM unless noted); the C
+Owner: SC-INPUT. Names are the current source labels. ASM is the source of truth (src/MODULE1.ASM unless noted); the C
 renderings are c/system.c (`KeyboardIsr`, `PollInputState`, `CalibrateJoystick`,
 `ReadJoystickTimes`, `WaitForButtonPressRelease`), c/player.c (`WaitWhilePaused`, the F1/F2
 branch of `UpdatePlayer`), c/credits.c (`TryShowCredits`, `TryShowIntroKeyed`). Level codes and the
@@ -159,7 +158,7 @@ equivalent everywhere (checked: all readers listed below).
 - `UpdatePlayer` (MODULE3), once per gameplay frame, after `TryShowCredits` and the pause
   (`WaitWhilePaused`), before the state selection; not on frames where the F1 or F2 branch is
   taken (they return before it). MainFrameLoop calls `UpdatePlayer` after the followers, objects,
-  projectiles, particles, debris and terrain entities of the frame (timing.md section 5).
+  projectiles, particles, score pop-ups and terrain entities of the frame (timing.md section 5).
 - `ShowWorldMapScrollIn` (MODULE4), once per map frame (retrace-paced, 70 Hz) in the scroll and
   the 70-frame hold.
 - `RunGameOverScreen` (MODULE4), once per frame.

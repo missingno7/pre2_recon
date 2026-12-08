@@ -136,3 +136,14 @@ The following match the source:
 - **S3, MODULE1 ShakeMagnitude data comment.** Replace `(values 4, 7 and 9 in this region)` with `(values 4, 7, 8 and 9)`. LandPlayerOnGround writes 8.
 - **S4, MODULE1 PeriodTable comment.** Replace `written at run time by loc_0425` with `constant: read (repne scasw) by the pattern rewrite at loc_0425, never written`.
 - **S5, MODULE2 NextWindRandom comment.** Replace `(LevelRestart sequence)` with `(LevelStart)`.
+
+## Closure (finalization pass)
+
+The six NIT items marked "not edited" above are now resolved:
+- The tautological "`X` = X" headers and the stale proposal references are removed.
+- Render slots 75..90 are "score pop-ups" everywhere. The glossary records the three meanings of the
+  label word "debris".
+- The reset-matrix tally cell now separates continuation and warp in (kept) from warp out (reset).
+- UpdateHud's `jns` was already stated in game-loop.md section 8 item 7 and items-and-scoring.md 8 (no edit needed).
+- game-loop.md 4.5 now ends the death bounce with ClearStaggeredBlocks.
+- animation.md 2 now cites routine labels instead of line numbers.

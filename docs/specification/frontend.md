@@ -6,8 +6,7 @@ CODE, attract scene and demo, world map, CASTLE, game over, THEEND, intro pictur
 Code entry hashing, input decoding, the demo log and the level-exit tally belong to other specs
 (INPUT, PROG); they are referenced where the lifecycle depends on them.
 
-Names are the proposed names of build/proposals/SC-FRONT.txt (the supervisor applies the renames;
-`MapNodeTable`, `MapMarkerFrame*`, `GameOverAnimFrame`, `CosineTable` are new). C functions are in
+Names are the current source labels. C functions are in
 c/screens.c, c/credits.c, c/startup.c, c/game.c, c/level.c.
 
 ## 0. Conventions

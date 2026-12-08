@@ -20,10 +20,11 @@ The completion status of the port is docs/completeness.md.
 
 ## Open items, by risk
 
-1. **Proximity-trap rows after a level start** (levels 8 and 0Dh): ResetLevelState puts
-   the trigger bank cursors back to FFFFh, so a fired trap copies memory below the saved bank.
-   It is the only BLOCKER in docs/specification/unresolved.md. A native port must choose
-   between the evident intent and the shipped bytes; see proximity-trap-residue.md.
+1. **Proximity-trap rows after a level start** (levels 8 and 0Dh): decided. ResetLevelState
+   puts the trigger bank cursors back to FFFFh, so a fired trap fills from memory residue. The
+   native rule reproduces the C reference with explicit fill tables, and the intended fix is an
+   optional labelled mode (docs/specification/proximity-trap-residue.md section 7,
+   unresolved.md D1). No BLOCKER remains.
 2. **Level codes depend on the machine** (ComputePasswordCode: BIOS ROM fold, CPU class).
    The host's ROM area is zero and the CPU class 3: codes are those of such a machine.
    Decide whether to accept the codes of real machines as well (a deliberate extension).
@@ -36,6 +37,6 @@ The completion status of the port is docs/completeness.md.
 4. **Alternative hardware paths** are translated but not presented by the host: AdLib
    sample output and the PC speaker (effects only, no unique content), EMS/XMS resource
    placement (fails loudly), joystick (the host reports none).
-5. **Reachability questions** (docs/specification/unresolved.md R1..R13): bounded oracle
+5. **Reachability questions** (docs/specification/unresolved.md R1..R13, R12 resolved): bounded oracle
    runs or static level scans would settle them. The behaviour is specified either way.
 6. Relocation order (5 header bytes): no behavioural effect.

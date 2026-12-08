@@ -133,7 +133,7 @@ include/RECORDS.INC, DATA comments and c/pools.c).
 |---|---|---|---|---|
 | Render slots (draw list) | 116 x 18 B; slot 0 player display, 1 player, 12 child slots at 4FD0h, 32 burst at 50A8h, 20 projection at 52E8h, 16 at 5450h, terrain 7 at 5570h; walked from 5720h down | ds:4F0Ah | **yes**: when all slots in a class are in use a spawn is dropped or reuses a slot; draw order = slot order (lowest address drawn last, on top) | ENT/RENDER. The wide-screen port grows these pools (c/pools.c) which is a deliberate deviation |
 | Entity arena | 2048 B, variable stride, ends at stride >= 32h | ds:8489 | yes (per-level entities) | ENT |
-| Debris pool | 20 x 6 B | ds:7DE6 | yes (dropped when full) | ENT |
+| Chain-dot pool | 20 x 6 B | ds:7DE6 | yes (dropped when full) | ENT |
 | Level-5 projectiles | 5 x 11 B | ds:7DAF | yes | ENT |
 | Effect sources | 70 x 7 B | ds:8F1D | yes | LEVEL |
 | Terrain entities | 16 x 15 B | ds:9107 | yes | ENT |

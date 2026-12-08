@@ -60,7 +60,7 @@ Suffixes: `*` = exceptions noted in section 3 or 7; `L5` = level-5 sequence stat
 | PlayerAttackPower, PlayerWeaponType | image | x (14h, 0) | - | - | - | - | - | - | start: x |
 | CurrentLevel | image 0 | x (front end) | (input) | +1 | table / +1 | - | x (0) | - (front end overwrites) | log byte 083Eh |
 | ExpertMode | 0 | x | - | - | - | - | - | - | log byte 083Dh |
-| ItemTallyCounts, ItemTotal | 0 | - | - | x | **-** (tallies carry into and out of bonus rooms) | x | x | - | - |
+| ItemTallyCounts, ItemTotal | 0 | - | - | x | continuation and warp in: **-** (the tally carries into and through bonus rooms); warp out: x (it runs the stage exit sequence, which ends with ResetItemTally) | x | x | - | - |
 | SecretCellTotal/Decor, SecretCellsRevealed/2A7A | 0 | - | x (LoadLevel; halved above 0Ah) | x | x / halved | - | - | - | - |
 | CheckpointX/Y | 0 | - | x (LevelStartX/Y) | x | x | - (the respawn target) | - | - | - |
 | Level tables 7E5Eh..815Dh, tile cache, map | - | - | x | x | x | - (map patches only: RestoreSceneryMap) | - | - | - |
@@ -177,7 +177,7 @@ Lifecycle signals inside the block:
 |---|---|---|---|
 | RenderSlots 4F0Ah | 116 x 18 bytes; +4 = FFFFh free; +5 bit 20h drawn, bit 40h flash; +11h blink countdown | F | rendering, entities |
 | L5Projectile 7DAFh | 5 x 11 bytes, mirrored into slots 55EEh.. | F | bosses.md / entities |
-| DebrisRecord 7DE6h | 20 x 6 bytes (effect particles; X = FFFFh free) | F (freed when off view) | entities / rendering |
+| DebrisRecord 7DE6h | 20 x 6 bytes (chain dots / point particles; X = FFFFh free) | F (freed when off view) | entities / rendering |
 | FlakeTable 6CA9h | 256 words (snow flakes; presentation) | F | rendering |
 | Fireflies 6EA9h | 20 x 8 bytes (+0 = 55AAh free) | F | rendering |
 | Level tables 7E5Eh..815Dh | tile class/ground/flag tables, fg tile index table | L | level-format.md |
@@ -214,7 +214,7 @@ items-and-scoring.md).
 | Input log 003Fh..083Eh: KEYB.SQZ seed, recording of live play, demo source | a live game overwrites the attract demo with the player's own session (input.md) |
 | FontSheetSegment: KEYB.SQZ and ALLFONTS.SQZ loaded at the same segment | quirk recorded at FontSheetSegment |
 | Render slots reused by exit sequence, intro, game-over screen (section 5) | these screens run outside the tick; the next LevelStart resets the slots |
-| 7DE6h debris pool overflow into 7E5Eh SideTileClassTable | AllocDebrisRecord has no bound (game-loop.md 8.3) |
+| 7DE6h chain-dot pool overflow into 7E5Eh SideTileClassTable | AllocDebrisRecord has no bound (game-loop.md 8.3) |
 | Fireflies 6EA9h also hold wall-impact markers (SpawnFireflyAtPlayer) | one pool for both |
 | WanderStepX/6BC1: scratch shared by UpdateFireflies and UpdateWanderingChild | written before read in both (no coupling) |
 | VRAM: tile ring 3F40h, tile cache 5E80h, level stash 9DC0h, backdrop 7E80h | platform layout (rendering.md); the loc_01C4 fill lands in the ring on map paths (game-loop.md 6.4) |
@@ -242,7 +242,7 @@ workers (SC-INPUT, SC-FRONT, SC-TIME, SC-HW), shown for orientation only. Bold =
 | ds | Label | Class | Generated cross-reference (abridged) |
 |---|---|---|---|
 | 0037 | ClockYear | S | initialized state: year word, set by ReadClockYear; image 07BCh (1980) |
-| 0039 | **SceneHeapBase** (was SceneHeapBase) | S | workspace: set by ProgramEntry at run time; zero initially; read by ShowIntroPicture, TryShowIn... |
+| 0039 | **SceneHeapBase** | S | workspace: set by ProgramEntry at run time; zero initially; read by ShowIntroPicture, TryShowIn... |
 | 003B | ForegroundTileSegment | S | workspace: set by ProgramEntry at run time; zero initially; read by DrawForegroundTile |
 | 003D | FontSheetSegment (FontSheetSegment?) | S | quirk: ProgramEntry stores the KEYB.SQZ segment here, then resets NextFreeSegment to that segment, ... |
 
@@ -276,7 +276,7 @@ workers (SC-INPUT, SC-FRONT, SC-TIME, SC-HW), shown for orientation only. Bold =
 | 0B27 | XmsSourceOffsetLow | P | workspace: set by LoadResourceToXms, LzssNextBitWord +2 at run time; zero initially |
 | 0B29 | XmsSourceOffsetHigh | P | workspace: set by LoadResourceToXms, LzssNextBitWord +2 at run time; zero initially |
 | 0B2B..0B2F | XmsDestHandle .. XmsDestOffsetHigh (3 labels) | P | workspace: set by LoadResourceToXms, PageInResource at run time; zero initially |
-| 0B3F | LzssHeaderSizeHigh | P | purpose unknown: read by PageInResource; no direct writer found; zero initially |
+| 0B3F | LzssHeaderSizeHigh | P | byte 0Eh of the SQZ header at 0B31h, written by the XMS move or DOS read that fills it; read by PageInResource; zero initially |
 | 0B40 | LzssHeaderSizeLow | P | string field: EMS device name EMMXXXX0 at 0B49h, compared by the EMS check (loc_08F7) |
 | 0B51 | EmsFrameSegment | P | workspace: set by InitResourceMemory at run time; zero initially; read by LoadResourceToEms, Pa... |
 | 0B53 | EmsFreeKb | P | workspace: set by InitResourceMemory at run time; zero initially |
@@ -350,7 +350,7 @@ workers (SC-INPUT, SC-FRONT, SC-TIME, SC-HW), shown for orientation only. Bold =
 | 2385 | TextRowOffset | P/U | workspace: set by ShowCreditsScreen, ShowLateYearCredits at run time; zero initially; read by D... |
 | 23CB..23CC | ProtectionHead .. ProtectionCylinder (2 labels) | P/U | workspace: set by UnusedProtectionDiskProbe at run time; zero initially |
 | 23CD | ProtectionDrive | P/U | workspace: set by UnusedProtectionCheck at run time; zero initially; read by UnusedProtectionDi... |
-| 23CE..23D0 | ProtectionSigWord0 .. ProtectionSigWord1 (2 labels) | P/U | purpose unknown: read by UnusedProtectionDiskProbe; no direct writer found; zero initially |
+| 23CE..23D0 | ProtectionSigWord0 .. ProtectionSigWord1 (2 labels) | P/U | sector-buffer word of the unreachable UnusedProtectionDiskProbe; read by UnusedProtectionDiskProbe; zero initially |
 | 27CE..27CF | ProtectionProbeStage .. ProtectionProbeDetail (2 labels) | P/U | workspace: set by UnusedProtectionDiskProbe at run time; zero initially |
 | 27D1..27D2 | ProtectionBestStage .. ProtectionBestDetail (2 labels) | P/U | workspace: set by UnusedProtectionDiskProbe at run time; zero initially; read by UnusedProtecti... |
 | 27D4 | ProtectionMediaFlag | P/U | workspace: set by UnusedProtectionCheck, UnusedProtectionDiskProbe at run time; zero initially |
@@ -397,20 +397,20 @@ workers (SC-INPUT, SC-FRONT, SC-TIME, SC-HW), shown for orientation only. Bold =
 | ds | Label | Class | Generated cross-reference (abridged) |
 |---|---|---|---|
 | 27F4 | KeyDownTable | T | workspace: set by KeyboardIsr at run time; zero initially; read by TryShowCredits, TryShowIntro... |
-| 27F6..27F7 | KeyDown1 .. KeyDown2 (2 labels) | T | purpose unknown: read by RunFrontEnd; no direct writer found; zero initially |
-| 2804 | KeyDownQ | T | purpose unknown: read by PollInputState; no direct writer found; zero initially |
-| 2805 | KeyDownW | T | purpose unknown: read by TryShowCredits; no direct writer found; zero initially |
-| 2806 | KeyDownE | T | purpose unknown: read by TryShowIntroKeyed; no direct writer found; zero initially |
+| 27F6..27F7 | KeyDown1 .. KeyDown2 (2 labels) | T | key flag (FFh while down), written by KeyboardIsr through KeyDownTable[scan & 7Fh]; read by RunFrontEnd; zero initially |
+| 2804 | KeyDownQ | T | key flag (FFh while down), written by KeyboardIsr through KeyDownTable[scan & 7Fh]; read by PollInputState; zero initially |
+| 2805 | KeyDownW | T | key flag (FFh while down), written by KeyboardIsr through KeyDownTable[scan & 7Fh]; read by TryShowCredits; zero initially |
+| 2806 | KeyDownE | T | key flag (FFh while down), written by KeyboardIsr through KeyDownTable[scan & 7Fh]; read by TryShowIntroKeyed; zero initially |
 | 280D | KeyDownP | T | KeyDownTable[19h], the P key (KeyboardIsr): the pause in WaitWhilePaused |
-| 2810 | KeyDownEnter | T | purpose unknown: read by PollInputState, RunFrontEnd; no direct writer found; zero initially |
-| 2811 | KeyDownCtrl | T | purpose unknown: read by TryShowCredits, TryShowIntroKeyed; no direct writer found; zero initia... |
-| 2812..281F | KeyDownA .. KeyDownSc2B (5 labels) | T | purpose unknown: read by PollInputState; no direct writer found; zero initially |
-| 282C | KeyDownAlt | T | purpose unknown: read by TryShowCredits, TryShowIntroKeyed; no direct writer found; zero initia... |
-| 282D | KeyDownSpace | T | purpose unknown: read by PollInputState, RunFrontEnd; no direct writer found; zero initially |
-| 282F | KeyDownF1 | T | purpose unknown: read by UpdatePlayer; no direct writer found; zero initially |
-| 2830 | KeyDownF2 (KeyDownF2?) | T | purpose unknown: read by UpdatePlayer; no direct writer found; zero initially |
-| 2832 | KeyDownF4 | T | purpose unknown: read by WaitForButtonPressRelease; no direct writer found; zero initially |
-| 283C..2870 | KeyDownUp .. KeyDownSc7C (13 labels) | T | purpose unknown: read by PollInputState; no direct writer found; zero initially |
+| 2810 | KeyDownEnter | T | key flag (FFh while down), written by KeyboardIsr through KeyDownTable[scan & 7Fh]; read by PollInputState, RunFrontEnd; zero initially |
+| 2811 | KeyDownCtrl | T | key flag (FFh while down), written by KeyboardIsr through KeyDownTable[scan & 7Fh]; read by TryShowCredits, TryShowIntroKeyed; zero initia... |
+| 2812..281F | KeyDownA .. KeyDownSc2B (5 labels) | T | key flag (FFh while down), written by KeyboardIsr through KeyDownTable[scan & 7Fh]; read by PollInputState; zero initially |
+| 282C | KeyDownAlt | T | key flag (FFh while down), written by KeyboardIsr through KeyDownTable[scan & 7Fh]; read by TryShowCredits, TryShowIntroKeyed; zero initia... |
+| 282D | KeyDownSpace | T | key flag (FFh while down), written by KeyboardIsr through KeyDownTable[scan & 7Fh]; read by PollInputState, RunFrontEnd; zero initially |
+| 282F | KeyDownF1 | T | key flag (FFh while down), written by KeyboardIsr through KeyDownTable[scan & 7Fh]; read by UpdatePlayer; zero initially |
+| 2830 | KeyDownF2 (KeyDownF2?) | T | key flag (FFh while down), written by KeyboardIsr through KeyDownTable[scan & 7Fh]; read by UpdatePlayer; zero initially |
+| 2832 | KeyDownF4 | T | key flag (FFh while down), written by KeyboardIsr through KeyDownTable[scan & 7Fh]; read by WaitForButtonPressRelease; zero initially |
+| 283C..2870 | KeyDownUp .. KeyDownSc7C (13 labels) | T | key flag (FFh while down), written by KeyboardIsr through KeyDownTable[scan & 7Fh]; read by PollInputState; zero initially |
 
 #### Keyboard, heap, loader and demo control (ds:2874..287D; default class S)
 
@@ -515,15 +515,15 @@ workers (SC-INPUT, SC-FRONT, SC-TIME, SC-HW), shown for orientation only. Bold =
 | 4F1C | PlayerX | F | PlayerX (render slot 1 +0): workspace: set by BlockPlayerHorizontal, PlayDeathBounce +8 at run ... |
 | 4F1E | PlayerY | F | PlayerY (render slot 1 +2): workspace: set by CeilingTileHeadBump, GroundTileReleaseLand +11 at... |
 | 4F20 | PlayerFrameWord | F | PlayerFrameWord (render slot 1 +4): workspace: set by AdvancePlayerAnim, ApplyAirMotionAnim +8 ... |
-| 4F21 | PlayerFrameHigh | F | PlayerFrameHigh (render slot 1 +5): purpose unknown: read by RunLevelIntroScene, UpdatePlayerSt... |
+| 4F21 | PlayerFrameHigh | F | high byte of PlayerFrameWord (render slot 1 +5), written through it; read by RunLevelIntroScene, UpdatePlayerStateCharge |
 | 4F22 | PlayerVelX | F | PlayerVelX (render slot 1 +6): workspace: set by ApplyBossPartContact, ApplyPlayerAcceleration ... |
-| 4F23 | PlayerVelXHigh | F | PlayerVelXHigh (render slot 1 +7): purpose unknown: read by UpdateHorizontalCamera, UpdatePlaye... |
+| 4F23 | PlayerVelXHigh | F | high byte of PlayerVelX (render slot 1 +7), written through it; read by UpdateHorizontalCamera, UpdatePlayerStateCharge |
 | 4F24 | MotionShift | F | MotionShift (render slot 1 +8): workspace: set by ApplyBossPartContact, GroundTileLandTraction1 +7... |
 | 4F25 | PlayerFacing | F | PlayerFacing (render slot 1 +9): workspace: set by RunLevelIntroScene, UpdateLevelState +1 at r... |
 | 4F27 | CurrentAnimId | F | CurrentAnimId (render slot 1 +11): workspace: set by ProcessPlayerContacts, SetPlayerAnim +3 at... |
 | 4F28 | PlayerAnimPtr | F | PlayerAnimPtr (render slot 1 +12): workspace: set by AdvancePlayerAnim, RunLevelIntroScene +6 a... |
 | 4F2A | PlayerVelY | F | PlayerVelY (render slot 1 +14): workspace: set by ApplyBossPartContact, ApplyPlayerGravity +17 ... |
-| 4F2B | PlayerVelYHigh | F | render slot 1 +15: purpose unknown: read by ProcessPlayerContacts; no direct writer found; zero... |
+| 4F2B | PlayerVelYHigh | F | render slot 1 +15: written through word stores to the field it belongs to; read by ProcessPlayerContacts; zero... |
 | 4F2C | SubAnimKey | F | SubAnimKey (render slot 1 +16): workspace: set by ProcessPlayerContacts, ResetLevelState +5 at ... |
 | 4F2D | PlayerHurtTimer | F | PlayerHurtTimer (render slot 1 +17): workspace: set by ApplyBossPartContact, PlayDeathBounce +2... |
 | 4F2E | RenderSlot2X | F | render slot 2 +0: workspace: set by RunLevelIntroScene, UpdateLevelState at run time; zero init... |
@@ -566,9 +566,9 @@ workers (SC-INPUT, SC-FRONT, SC-TIME, SC-HW), shown for orientation only. Bold =
 | ds | Label | Class | Generated cross-reference (abridged) |
 |---|---|---|---|
 | 5F48 | FrameDataOffsets | S | workspace: set by LoadSpriteSheet at run time; zero initially; read by BlitHudSpriteGlyph, Draw... |
-| 62DA | MapMarkerFrameOffset | C | purpose unknown: read by ShowWorldMapScrollIn; no direct writer found; zero initially |
+| 62DA | MapMarkerFrameOffset | C | written by LoadSpriteSheet (BuildFrameOffsets, indexed); read by ShowWorldMapScrollIn; zero initially |
 | 62E8 | FrameDataSegments | S | workspace: set by LoadSpriteSheet at run time; zero initially; read by BlitHudSpriteGlyph, Draw... |
-| 667A | MapMarkerFrameSegment | C | purpose unknown: read by ShowWorldMapScrollIn; no direct writer found; zero initially |
+| 667A | MapMarkerFrameSegment | C | written by LoadSpriteSheet (BuildFrameOffsets, indexed); read by ShowWorldMapScrollIn; zero initially |
 | 6688..688A | AnimPhase0Table .. AnimPhase2At2 (9 labels) | S/L/X | workspace: set by BuildAnimatedTileTables at run time; zero initially |
 | 6988 | AnimTileFlags | L | workspace: set by BuildAnimatedTileTables at run time; zero initially; read by AnimateTiles |
 | 6989 | AnimTileFlagsTail | S/L/X | workspace: set by BuildAnimatedTileTables at run time; zero initially |
@@ -581,7 +581,7 @@ workers (SC-INPUT, SC-FRONT, SC-TIME, SC-HW), shown for orientation only. Bold =
 | 6BAB | BridgeDipTile | S (never reset) | workspace: set by UpdatePlayerTileContact at run time; initial bytes AA 55 |
 | 6BAD | CheckpointX | L | workspace: set by LoadLevel, ProcessPlayerContacts at run time; zero initially; read by UpdateL... |
 | 6BAF | CheckpointY | L | workspace: set by LoadLevel, ProcessPlayerContacts at run time; zero initially; read by UpdateL... |
-| 6BB1 | CeilingPushPtr | U | purpose unknown: read by CeilingTileHeadBump; no direct writer found; zero initially |
+| 6BB1 | CeilingPushPtr | U | never written (always 0): CeilingTileHeadBump's push branch reads it as a record pointer, so it reads ds:0000; a no-op with shipped data (physics-and-collision.md, push branch quirk) |
 | 6BBD | AnimVisibleFlag | T | workspace: set by AnimateTiles, ApplyCellChangeRecord +2 at run time; zero initially |
 | 6BBE | PopupRingHead | F | workspace: set by EmitPlayerTrail, EmitPlayerTrailAt +2 at run time; zero initially; read by Up... |
 | 6BC0..6BC1 | WanderStepX .. WanderStepY (2 labels) | T | workspace: set by UpdateFireflies, UpdateWanderingChild at run time; zero initially |
@@ -702,7 +702,7 @@ workers (SC-INPUT, SC-FRONT, SC-TIME, SC-HW), shown for orientation only. Bold =
 | ds | Label | Class | Generated cross-reference (abridged) |
 |---|---|---|---|
 | 7DAF | L5Projectile | F | Level-5 projectile records at 7DAFh, 5 records of 11 bytes: +0 word X, +2 word Y, +4 word frame... |
-| 7DE6 | DebrisRecord | F | Debris pool at 7DE6h, 20 records of 6 bytes: +0 word X (FFFFh = free), +2 word Y, +4 byte kind ... |
+| 7DE6 | DebrisRecord | F | Chain-dot pool at 7DE6h, 20 records of 6 bytes: +0 word X (FFFFh = free), +2 word Y, +4 byte kind ... |
 
 #### Level tables (LoadLevel) and the per-life mutable block 815Eh..9202h (ds:7E5E..9202; default class L/F)
 
@@ -711,17 +711,17 @@ workers (SC-INPUT, SC-FRONT, SC-TIME, SC-HW), shown for orientation only. Bold =
 | 7E5E | SideTileClassTable | L | side tile class table (xlat index = tile id; filled by LoadLevel) |
 | 7F5E | GroundTypeTable | L | ground type table (xlat index = tile id; filled by LoadLevel) |
 | 805E | TileFlagsTable | L | table: tile flags, 256 x byte (&0Fh handler, 40h foreground, 10h side-solid); filled by LoadLev... |
-| 815E | CameraBandTopRow | L (template copy) | purpose unknown: read by UpdateVerticalCamera; no direct writer found; zero initially |
-| 8160 | LevelStartX | L (template copy) | purpose unknown: read by LoadLevel, ResetRenderSlots; no direct writer found; zero initially |
-| 8162 | LevelStartY | L (template copy) | purpose unknown: read by LoadLevel, ResetRenderSlots; no direct writer found; zero initially |
+| 815E | CameraBandTopRow | L (template copy) | level data: written by LoadLevel (block copy) and ResetLevelState (template); read by UpdateVerticalCamera; zero initially |
+| 8160 | LevelStartX | L (template copy) | level data: written by LoadLevel (block copy) and ResetLevelState (template); read by LoadLevel, ResetRenderSlots; zero initially |
+| 8162 | LevelStartY | L (template copy) | level data: written by LoadLevel (block copy) and ResetLevelState (template); read by LoadLevel, ResetRenderSlots; zero initially |
 | 8164 | CameraRightLimitCol | F (template) | workspace: set by TryCaveTrigger at run time; zero initially; read by ScrollViewRight, UpdatePl... |
 | 8166 | LevelFlags | F (template) | workspace: set by TryCaveTrigger at run time; zero initially; read by EnterLevelView, GroundTil... |
 | 8167 | TileForegroundGraphic | L (template copy) | table: word per tile (fg tile graphics index; 652 bytes here); filled by LoadLevel from the lev... |
 | 8C89 | SpriteBankA | F | workspace: set by RebaseEntitySpriteRefs at run time; initial bytes 35 00; read by ScrollEffect... |
 | 8C8B | SpriteBankB | F | workspace: set by RebaseEntitySpriteRefs at run time; initial bytes 38 01 |
 | 8E1D | TileSolidProps | L (template copy) | tile solid/slope property table (xlat index = tile id; filled by LoadLevel) |
-| 91F7..91F9 | BossMinX .. BossMaxX (2 labels) | F (template) | purpose unknown: read by UpdateBossFight; no direct writer found; zero initially |
-| 91FB | BossLevelFactor | F (template) | purpose unknown: read by ApplyBossPartContact, UpdateBossFight; no direct writer found; zero in... |
+| 91F7..91F9 | BossMinX .. BossMaxX (2 labels) | F (template) | level data: written by LoadLevel (block copy) and ResetLevelState (template); read by UpdateBossFight; zero initially |
+| 91FB | BossLevelFactor | F (template) | level data: written by LoadLevel (block copy) and ResetLevelState (template); read by ApplyBossPartContact, UpdateBossFight; zero in... |
 | 91FC | BossEnergy | F (template) | workspace: set by CheckBossHits at run time; zero initially; read by UpdateBossFight |
 | 91FE | BossState | F (template) | 0FFh = inactive; 0..5 and 7 are active states (not individually named); 6 = defeated (set when ... |
 | 91FF | BossX | F (template) | workspace: set by UpdateBossFight at run time; zero initially; read by ApplyBossPartContact, Ch... |
@@ -751,14 +751,14 @@ workers (SC-INPUT, SC-FRONT, SC-TIME, SC-HW), shown for orientation only. Bold =
 | A341 | PlayerBoxSpawnIndex | L | workspace: set by ProgramEntry, SpawnChildOnPlayerBox at run time; zero initially |
 | A343 | PlayerBoxSpawnOffsets | C | initialized state: read by SpawnChildOnPlayerBox; no direct writer found; initial non-zero byte... |
 
-#### Score and debris tables (ds:A353..A3F1; default class C)
+#### Score and pop-up tables (ds:A353..A3F1; default class C)
 
 | ds | Label | Class | Generated cross-reference (abridged) |
 |---|---|---|---|
-| A353 | BonusPointTable | C | word points per item class 0..10h (10 .. 10000) DATA: score table: word per debris code 4Ah..5A... |
+| A353 | BonusPointTable | C | word points per item class 0..10h (10 .. 10000) DATA: score table: word per pop-up code 4Ah..5A... |
 | A375 | BonusItemClass | C | byte class per tally item index 0..6Fh (StompPopupFrames follows) |
 | A3E5 | StompPopupFrames | C | initialized state: read by ProcessPlayerContacts; no direct writer found; initial non-zero byte... |
-| A3F1 | KillPopupCounts | C | debris count table: byte i = pieces for (object phase >> 3) & 7 (6 bytes + 2 zero) |
+| A3F1 | KillPopupCounts | C | score pop-up count table: byte i = pieces for (object phase >> 3) & 7 (6 bytes + 2 zero) |
 
 #### Boss fight workspace (ds:A3F7..A425; default class L*)
 
@@ -791,7 +791,7 @@ workers (SC-INPUT, SC-FRONT, SC-TIME, SC-HW), shown for orientation only. Bold =
 |---|---|---|---|
 | B148 | MapNodeTable | C | map stage node table: 10 word pairs (x in pixels, y) for stages 0..9 |
 | B14A | MapNodeTableY | C | map stage node table continued from B148h: word pairs (x in pixels, y), stages 0..9 |
-| B197 | ExpertFlag | X | purpose unknown: read by RunFrontEnd; no direct writer found; zero initially |
+| B197 | ExpertFlag | X | written by UpdateModeSelectFrame and UpdateCodeEntryFrame through ds:[0B197h]; read by RunFrontEnd; zero initially |
 | B198 | **ExpertMode** (was ExpertMode) | G | workspace: set by RunFrontEnd at run time; zero initially; read by BuildDecorList, ProgramEntry... |
 | B199 | PrevMapScrollX | C/S/X | workspace: set by RunCallbackMapScreen, ShowWorldMapScrollIn at run time; zero initially |
 | B19B | PrevMapScrollY | C/S/X | workspace: set by RunCallbackMapScreen, ShowWorldMapScrollIn at run time; zero initially |

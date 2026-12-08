@@ -3,7 +3,7 @@
 Owner: semantic-closure worker PRES. Source of truth: src/MODULE1..4.ASM (labels cited).
 C renderings: c/game.c (main loop), c/sprites.c (`DrawSpriteObjects`, `draw_object`),
 c/render.c (ring, tiles, scroll, foreground, flakes, flip), c/level.c (HUD, particles,
-shake, fireflies, camera). Names are the ones proposed in build/proposals/SC-PRES.txt.
+shake, fireflies, camera). Names are the current source labels.
 Related specs: [camera.md](camera.md), [effects.md](effects.md), [animation.md](animation.md),
 [random.md](random.md), [timing.md](timing.md), [hardware-artifacts.md](hardware-artifacts.md).
 
@@ -23,7 +23,7 @@ exactly once per original call:
    state, the wind script and `SnowWind`, which the player physics reads next frame.
 4. `AnimateTiles` and `RedrawOverlayTiles` state: animation phase and tick (visual only), and
    `GridDirtyFlag`, which can select the vertical camera step table (gameplay).
-5. `UpdateHud`'s extra-life award (`IncrementPlayerLives` and a debris popup).
+5. `UpdateHud`'s extra-life award (`IncrementPlayerLives` and a score pop-up).
 6. `UpdateCameraShake` (moves `PlayerY` and sets `ShakeRows`, which feeds the next visibility
    pass), `BuildEffectDrawList` (moves effect sources; builds the contact list),
    `ClearStaggeredBlocks`' `FineScroll = 0`, `RunIrisClose`'s slot clearing and its 48 extra
@@ -65,7 +65,7 @@ synchronisation; (7) historical framebuffer/VRAM management.
 | 20 | `UpdateFireflies` | 3, 5, 1 | firefly records, `RandomSeed`, mixer; flee countdown on `SpritePassCounter & 0Fh = 0` |
 | 21 | `UpdateWindAndFlakes` | 2, 3, 5, 1 | `ScriptFrameCounter += 1`, wind script, `SnowWind` (read by steps 8 and 14 next frame), 3 mixer draws while wind blows, flake table |
 | 22 | `UpdateLevelState` | 2, 4 | level end/respawn/game over; CF = 1 leaves the loop (`LevelRestart`); may run the iris, tally, death bounce |
-| 23 | `UpdateHud` (CF = 0 only) | 2, 1, 7 | extra life per 25000 points (`ExtraLifeBlocks`, `Lives`, debris popup E3h); HUD caches (presentation) |
+| 23 | `UpdateHud` (CF = 0 only) | 2, 1, 7 | extra life per 25000 points (`ExtraLifeBlocks`, `Lives`, score pop-up E3h); HUD caches (presentation) |
 | 24 | `PresentFrame` | 6, 7 | `FlipDisplayPage` (swap pages), `WaitSoundTicks` (frame pacing, input/audio service; timing.md) |
 | 25 | `StepPaletteFade` | 3, 1 | fade step counter and flags (effects.md 6); DAC written after the flip |
 | 26 | `ApplyCollectionRewards` | 2 | bonus completion (BONUS letters): effect burst, `BonusFlashTimer`, `EnemyTransformTimer` |
@@ -97,7 +97,7 @@ Slot map (index: address, user): 0: 4F0A alternate-mode display / club follower;
 player (`PlayerHurtTimer` = its +11h, so the player's hurt timer **is** its blink countdown);
 2..5: player projectiles (thrown weapons: `UpdatePlayerProjectiles` moves them,
 `UpdateFollowerSlots` hit-tests them); 6..10: popup/trail ring; 11..22: children (12); 23..54: bursts (32);
-55..74: effect draw list (20); 75..90: debris (16); 91..97: terrain entities (7); 98..102:
+55..74: effect draw list (20); 75..90: score pop-ups (16); 91..97: terrain entities (7); 98..102:
 level-5 projectile mirrors; 103..107: boss parts; 108..115: boss gauge (8).
 
 ### 3.2 Order

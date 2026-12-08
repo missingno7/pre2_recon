@@ -2,7 +2,8 @@
 
 Each entry says what is known, why the rest is open, what depends on it, and the policy a native
 reimplementation should follow. **BLOCKER** means a faithful implementation cannot be written
-without a decision that the program and its data do not settle. **MINOR** means the behaviour is
+without a decision that the program and its data do not settle (none remains). **Decided** records
+such a decision once taken, with the evidence behind it. **MINOR** means the behaviour is
 fully specified for every shipped case and the question concerns only reachability, naming, unused
 data or machine-dependent detail. Evidence: `evidence/*.md` (ledger ID in brackets).
 
@@ -26,40 +27,43 @@ the specification and are kept here so that nobody reopens them.
 | MAP.SQZ layout | A 640x200 EGA planar picture with palette ds:B0E8h. The scroll window formula is proven, and the last shown frame is X = 639. | assets.md "World map", frontend.md S9 [W2-MAP] |
 | 60 UNKNOWN DATA bytes | All classified. The largest was AdlibLevelTable, whose tail 0F85h..0FEEh is unreachable. | src/MODULE1.ASM |
 | Asset count | 53 data files, not 61. | assets.md 10 |
+| Stray graphic of tile ids without a tile word (was R12) | Deterministic: the 128 bytes at offset 27E20h of the expanded sprite sheet (`SceneHeapBase - 808h`). Only the trap fill (D1) puts such ids in a map. | proximity-trap-residue.md 7.4 |
 
 ## BLOCKER
 
-### B1. Proximity-trap rows after a level start (levels 8 and 0Dh, 7 traps) [SC-LEVEL 1, W2-TRAP]
+None. The one former blocker (B1) is decided below.
 
-**Known** (static reading plus oracle runs of the original routines; proximity-trap-residue.md):
-- `ResetLevelState` restores the trigger template at every level start and respawn, so a
-  trap always fires with its bank cursor (+6) at FFFFh. The saved rows are never used.
-- The vacated rows are filled from the bank segment at offsets FFFFh, 0, 1, ... and then
-  FFFFh - k*width onwards, wrapping 64 KiB above the bank. The bank sits at
-  `LevelSegment + 16*MapRows + 7D1h`, because a wrong-segment push/pop in `LoadLevel` keeps
-  the BACK allocation.
-- **Level 0Dh is deterministic.** It reads UNION.SQZ input-buffer residue that `LoadLevel`
-  leaves behind; the exact bytes are listed in that document. They are the same on every path
-  into the level, in the reference configuration (no EMS).
-- **Level 8 is not determined.** The bytes read lie above everything the program ever writes
-  on normal paths, so they are whatever DOS memory held before the game ran. Only the first
-  bank header bytes (5Bh 07h 12h) are fixed. The C translation and the native runtime read
-  zeros there (tile 0).
-- The effect is visible in both levels: the cells under a risen block lose their original
-  tiles and collision. A respawn restores the map and re-arms the trap.
+## Decided
 
-**Why open.** The original's output for level 8 depends on memory contents that no program
-or data file fixes. Project policy forbids capturing them from a real run.
+### D1 (was B1). Proximity-trap fill in levels 8 and 0Dh (7 traps) [SC-LEVEL 1, W2-TRAP]
 
-**Policy (recommended default: a).**
-- (a) Match the verified C and native runtime: level 0Dh gets the UNION residue bytes, level
-  8 gets zeros plus 5Bh 07h 12h. This keeps lockstep comparison with the oracle possible.
-- (b) Intended behaviour: each vacated cell keeps its original tile. This is a bug fix and
-  must be labelled as one.
-- (c) Zeros everywhere.
+**Decision: reproduce the C reference runtime with explicit fill tables** (policy (a),
+proximity-trap-residue.md section 7, normative).
 
-Whichever is chosen, keep the shake, the one-shot-per-life rule and the respawn restore.
-Nothing else in the game depends on the choice.
+- **Determined by the original program and data.** `ResetLevelState` restores the trigger template
+  at every level start and respawn, so a trap always fires with its bank cursor (+6) at FFFFh and
+  never uses the saved rows. Each step fills the vacated row from fixed bank offsets: FFFFh, then
+  0, 1, ... for step 1, and FFFFh - (k-1)*w onwards for step k. Offsets 0..2 are bank-header
+  bytes (level 8: 5Bh 07h 12h; level 0Dh: 3Ah 0Fh 0Ah). The tile ids written then collide and draw
+  like any cell. Ids without a tile word share one stray graphic, a fixed slice of the expanded
+  sprite sheet (section 7.4). The shake, one firing per life, and the respawn restore and re-arm
+  are fixed too.
+- **Determined in the reference configuration (no EMS).** Level 0Dh's other 21 bytes are UNION.SQZ
+  input-buffer residue that `LoadLevel` leaves behind. They are the same on every path into the
+  level.
+- **Dependent on the original machine's initial memory.** Level 8's other bytes hold whatever DOS
+  memory contained before the game ran, and so does level 0Dh's residue under EMS. These are not
+  reproduced.
+- **Selected reference behaviour.** Fill bytes are given per level, width and step (section 7.3).
+  Level 8 is zero except the header bytes; level 0Dh uses the 21 UNION bytes as constants. This is
+  what the verified C translation and the native runtime produce. A native engine models no DOS
+  memory, segments or load buffers.
+- **Optional enhanced mode (bug fix, off by default).** Leave the vacated cells unchanged, as
+  intended. It must be labelled, and it is excluded from lockstep comparison.
+
+Evidence: static reading and oracle runs of the original routines (W2-TRAP). The difftest cases
+`LoadLevel: level 8 / 13` compare C against the original over all conventional memory, and
+`UpdateProximityTriggers: level 8h/Dh traps, fill step k` compare the fill steps.
 
 ## MINOR: decisions with a recommended default
 
@@ -84,7 +88,7 @@ the question of whether a player can ever trigger it is open.
 |---|---|---|
 | R1 | A 7th simultaneous rope emitter: the overflow writes at 816Ah. Static estimate: at most 6. | entities.md [SC-ENT] |
 | R2 | 7 terrain entities visible at once. Static estimate: at most 5. | [SC-ENT] |
-| R3 | The debris pool is full when a tally item is touched, so the item is collected again the next frame. | items-and-scoring.md [SC-PROG] |
+| R3 | All 16 score pop-up slots (75..90) are busy when a tally item is touched, so the item is collected again the next frame. | items-and-scoring.md [SC-PROG] |
 | R4 | A thrown weapon stays in the level 9 hit window and counts once per frame. | bosses.md [SC-BOSS 1] |
 | R5 | Level 5 cave re-entry after the second fight. | bosses.md [SC-BOSS 3] |
 | R6 | The hurt-lock quirk: a hazard tile within reach of an attack wind-up. | player.md [SC-PLAYER 2] |
@@ -93,7 +97,6 @@ the question of whether a player can ever trigger it is open.
 | R9 | Tile classes absent from all shipped levels: side classes 3 and 5..8, ground types 7 and above, ceiling 3 and above. | physics-and-collision.md [SC-PLAYER 3] |
 | R10 | Projectile kinds 2 and 3, and item types 33h..38h on the big-bonus path. No data produces them. | [SC-PLAYER 4, SC-PROG] |
 | R11 | Warps from levels 0Dh..0Fh, which would read past `WarpLevelTable`. No warp object exists there. | level-progression.md |
-| R12 | `UploadSpriteTiles` builds a stray graphic for tile ids with no tile word. No shipped map cell uses one, but the trap residue (B1) writes such ids (64h, 66h, 6Fh, 70h, 74h, D3h in level 0Dh; 12h in level 8). The stray graphic is read from segment `(LevelSegment + F7F8h) mod 10000h`. | [SC-LEVEL 6, W2-TRAP] |
 | R13 | Level 6 cave-trigger records are byte-identical to level 0's. They act only if the player's cell matches. | triggers.md [SC-PROG] |
 
 ## MINOR: naming, unused data and presentation detail

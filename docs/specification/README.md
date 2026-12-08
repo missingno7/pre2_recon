@@ -2,7 +2,7 @@
 
 This directory is the behavioural specification of PRE2.EXE, derived from the byte-exact
 reconstruction in `src/` (the authority), the verified C translation in `c/` (differentially
-equal to the ASM in 5858 cases, `tools/difftest.py`) and the shipped data files. It describes
+equal to the ASM in 5864 cases, `tools/difftest.py`) and the shipped data files. It describes
 what a clean native implementation must do. It does not describe a new engine, and it does
 not replace the source: every section names the routines and data it was derived from, and
 those labels are the way back to the evidence.
@@ -74,7 +74,7 @@ original instructions and data. Inferences are marked as such. Every open questi
 | input.md | scan codes, joystick, logical inputs, demo log |
 | player.md | player record, states, attack, hurt, death |
 | physics-and-collision.md | velocities, gravity, tile classes, slopes |
-| entities.md | entity arena, children, particles, debris, terrain entities |
+| entities.md | entity arena, children, particles, pop-ups, terrain entities |
 | enemies.md, entity-kinds.json | kinds 0..12 |
 | bosses.md | boss fights and the scripted sequences of levels 5 and 9 |
 | items-and-scoring.md | item types, score, lives, tally, HUD |
@@ -104,5 +104,8 @@ original instructions and data. Inferences are marked as such. Every open questi
   other projects, and what it left open.
 - The proofs live in the reconstruction itself: the comments in `src/*.ASM` and
   `include/RECORDS.INC`, and the differential tests in `tests/`.
+- Some documents and ledgers cite `build/...` files: rename proposals, audits and listings.
+  These are local working files and are not committed. The proposals are already applied to
+  `src/`, and the documents restate every result they cite, so the citations are provenance only.
 - The other projects, `pre2_port` (Python) and cyxx/blues `p2` (C), were treated as sources
   of hypotheses only. Each document lists where they disagree with the original.

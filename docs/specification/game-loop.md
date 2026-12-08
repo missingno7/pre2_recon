@@ -1,25 +1,23 @@
 # Program lifecycle and the gameplay tick (specification)
 
 Owner: semantic-closure worker LOOP. Source of truth: src/MODULE1..4.ASM (labels cited). C
-renderings: c/game.c (ProgramEntry, LevelRestart, `LevelStart` = LevelStart, `MainFrameStep` = one
+renderings: c/game.c (ProgramEntry, LevelRestart, `LevelStart`, and `MainFrameStep` = one
 MainFrameLoop iteration), c/level.c (UpdateLevelState and its paths, ResetLevelState,
 ResetRenderSlots). State inventory and reset matrix: [game-state.md](game-state.md).
 
-Names proposed here (build/proposals/SC-LOOP.txt): `SceneHeapBase` = SceneHeapBase, `ExpertMode` =
-ExpertMode, `SpecialItemMask` = SpecialItemMask. Labels owned by other workers are cited as they are in
-the source; where a sibling proposal exists the proposed name is given once:
+Names are the current source labels. Labels used here that are defined in other documents:
 
-| Label | Proposed elsewhere | Meaning used here |
+| Label | Defined in | Meaning used here |
 |---|---|---|
-| DemoPlayback | DemoPlayback (SC-INPUT) | 1 while the attract demo replays the input log |
-| InputLogCursor | InputLogCursor (SC-INPUT) | byte cursor in the input log at ds:003F |
-| InputFire..27ED | InputFire, InputLook, InputUp, InputDown, InputRight, InputLeft (SC-INPUT) | per-tick input bits |
-| SlowTickCount | SlowTickCount (SC-TIME) | 18.2 Hz wall-clock counter |
-| LastFrameTick, FrameKeptPace | LastFrameTick, FrameKeptPace (SC-TIME) | frame pacing |
-| LevelMusicSlot | LevelMusicSlot (SC-INPUT/FRONT) | music resource slot per level |
-| SpritePassCounter (ds:6BD5, word) | - | the gameplay frame counter (section 4.2) |
-| EnemyTransformTimer | - | transform timer (660 ticks after the three special items) |
-| ApplyCollectionRewards | - (PLAYER) | end-of-tick bonus check (BONUS letters, special items) |
+| DemoPlayback | input.md | 1 while the attract demo replays the input log |
+| InputLogCursor | input.md | byte cursor in the input log at ds:003F |
+| InputFire, InputLook, InputUp, InputDown, InputRight, InputLeft | input.md | per-tick input bits |
+| SlowTickCount | timing.md | 18.2 Hz wall-clock counter |
+| LastFrameTick, FrameKeptPace | timing.md | frame pacing |
+| LevelMusicSlot | level-format.md, audio.md | music resource slot per level |
+| SpritePassCounter (ds:6BD5, word) | this document | the gameplay frame counter (section 4.2) |
+| EnemyTransformTimer | items-and-scoring.md, entities.md | transform timer (660 frames after the three special items) |
+| ApplyCollectionRewards | player.md | end-of-tick bonus check (BONUS letters, special items) |
 
 Related specifications: [timing.md](timing.md) (pacing, clocks, pause), [frontend.md](frontend.md)
 (all screens), [input.md](input.md) (PollInputState, demo log), [player.md](player.md),
@@ -267,7 +265,9 @@ routines (tools/graph.py bodies, transitively) plus the record-pointer accesses 
   DrawForegroundOverSprites, UpdateFireflies, UpdateWindAndFlakes, PresentFrame, then the player
   hop (PlayerX += PlayerVelX, PlayerVelY -1 down to -16, PlayerY -= PlayerVelY). No
   UpdateFollowerSlots, UpdatePlayer (no input), contacts, triggers, camera follow, HUD or level
-  state: the world keeps running around a dead, hidden player.
+  state: the world keeps running around a dead, hidden player. It ends with ClearStaggeredBlocks:
+  FineScroll = 0 (gameplay: camera and sprite positions), then two black bands close over 9 steps
+  of two retraces each.
 - **Exit sequence** (LevelTransitionStart, inside 22): its own frames (iris, walk, pot, tally);
   no simulation of the level (level-progression.md).
 - **Pause and in-game credits** (inside 8): modal waits in the middle of the tick, after steps
@@ -364,7 +364,7 @@ restore) belong to level-progression.md and player.md; this table gives the life
 | Checkpoint respawn | RespawnState = 1, not demo, EndSignal = 0 | PlayDeathBounce (60 frames); snapshot of the effect-source frames and revealed secret cells; ResetLevelState; player at CheckpointX/Y; EnterLevelView; restore the snapshot (except 7 item kinds, which return); ResetItemTally | CF = 0: the tick continues with UpdateHud .. UpdateCameraShake |
 | Level exit | LevelEndMode = 1, CurrentLevel < 0Ah after the exit remap | exit sequence (iris, walk, pot, tally adding score) on music slot 0Fh; demo: GameOverPath; else CurrentLevel += 1, ResetItemTally, ResetLevelState | AX = 0: world map (< 0Ah), LevelStart |
 | Continuation step | LevelEndMode = 1, CurrentLevel >= 0Ah | ClearStaggeredBlocks; CurrentLevel += 1; ResetLevelState (no tally, item tallies kept) | AX = 0: LevelStart without map |
-| Warp | LevelEndMode >= 2 (only FFh is written), CurrentLevel < 0Ah | CurrentLevel = WarpLevelTable[CurrentLevel]; ClearStaggeredBlocks; ResetLevelState (item tallies kept) | AX = 0: LevelStart (map only if the target is < 0Ah: level 6 -> 0) |
+| Warp | LevelEndMode >= 2 (only FFh is written), CurrentLevel < 0Ah | CurrentLevel = WarpLevelTable[CurrentLevel]; ClearStaggeredBlocks; ResetLevelState (item tallies kept) | AX = 0: LevelStart (map only if the target is < 0Ah; the one such entry, level 6 -> 0, is latent: no shipped warp source exists in level 6, level-progression.md) |
 | Warp return | LevelEndMode >= 2, CurrentLevel >= 0Ah | CurrentLevel = index of the id in WarpLevelTable (unbounded scan, quirk); then the full exit sequence of that level and CurrentLevel += 1 | AX = 0: map, LevelStart of the next level |
 | Game over (life lost) | EndSignal = 1 (no lives at death, F2, demo key or log end) | NextFreeSegment = LevelSegment; PlayDeathBounce; GameOverPath | AX = 1 |
 | Game over (other) | RespawnState = 1 with demo or EndSignal != 0; exit sequence finished in demo | [PlayDeathBounce]; GameOverPath | AX = 1 |

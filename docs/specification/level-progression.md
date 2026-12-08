@@ -6,9 +6,8 @@ ProcessPlayerContacts (exit and warp contacts). C renderings: c/level.c (same na
 (LevelRestart). Machine-readable graph: [progression.json](progression.json). Item, score and
 tally rules: [items-and-scoring.md](items-and-scoring.md). Triggers: [triggers.md](triggers.md).
 
-Names used here that are proposed by this pass (build/proposals/SC-PROG.txt): LightsOffFlag
-(LightsOffFlag), CellChangeMarks, RenderSlot2X.. RenderSlot4Frame (RenderSlot2X..RenderSlot4Frame),
-SecretCellsRevealed, LevelItemsCollected, StompPopupFrames.
+Names are the current source labels (for example LightsOffFlag, CellChangeMarks,
+RenderSlot2X..RenderSlot4Frame, SecretCellsRevealed, LevelItemsCollected, StompPopupFrames).
 
 ## 1. State
 
@@ -197,7 +196,7 @@ states, collected items (FFFFh restored), revealed secret cells, the level-5 set
 Level5HitRecoil..A32C. Reset: Energy 3, all enemies/entities, terrain entities, boss (state and
 energy from the template), cave and proximity triggers (re-armed, map areas restored),
 LevelFlags, alt (flying) mode, the power-up timer, lights (LightsOffFlag 0, level palette),
-particles, debris, dropped items in the effect pool (a boss key not yet picked up is lost; the
+particles, score pop-ups, dropped items in the effect pool (a boss key not yet picked up is lost; the
 boss is restored and can drop it again), item tally (lost: dying forfeits the end-of-level
 tally bonus of everything collected so far, including the first part of a two-part stage).
 

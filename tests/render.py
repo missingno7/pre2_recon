@@ -423,7 +423,7 @@ def ring_copy_cases():
 
 def level_cases():
     cs = []
-    for lv in LEVELS:
+    for lv in LEVELS + (8, 13):          # 8 and 0Dh: the trap residue regions
         cs.append(case(f'LoadLevel: level {lv} (SQZ, tile set, palette, decor)', 'LoadLevel', 'c_LoadLevel',
                        regs={'AX': lv}, files=True, budget=400_000_000, ranges=FULL_RANGES,
                        setup=lambda m: (base(m), m.ww(m.data('LevelItemTotal'), 0x0123),

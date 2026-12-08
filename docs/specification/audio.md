@@ -1,9 +1,6 @@
 # Audio: music tracker, sound effects, sample bank, alternative devices (specification)
 
-Owner: semantic-closure worker TIME. Source of truth: src/MODULE1.ASM (labels cited; proposed
-names: `InstrumentVolume`/`InstrumentLoopStart`/`InstrumentLoopLength`/
-`InstrumentSampleOffset`/`InstrumentSampleSegment` = InstrumentVolume..InstrumentSampleSegment, `SfxStart`/
-`SfxLength` = SfxStart/SfxLength, `SampleTickDivider` = SampleTickDivider). C renderings that already
+Owner: semantic-closure worker TIME. Source of truth: src/MODULE1.ASM (labels cited). C renderings that already
 express the algorithms exactly: c/sound.c (MixChannel, SbMixBlock, TrackerTick,
 ProcessChannelCell, Effect*), c/interrupts.c (SbIrqHandler, SampleTimerIsr, SpeakerTimerIsr),
 c/system.c (StartSoundEffect, ActivateResourceSlot body), c/startup.c (InitSoundDevices, SB

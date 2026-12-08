@@ -128,6 +128,7 @@ Level indices are 0-based (CurrentLevel 0..0Fh); stage numbers shown to the play
 | row | SongRow, SongSpeed | SongSpeed tracker ticks | audio.md |
 | schedule | Level9Schedule (A4F9), Level9ScheduleCursor, Level9RepeatsLeft | sequence of {script, loop count} | bosses.md |
 | score popup | slots 75..90, SpawnDebrisElement, TickDebrisSlots | rising score/bonus sprite; score added at spawn | items-and-scoring.md |
+| debris (label word only) | DebrisRecord, AllocDebrisRecord, SpawnDebrisLine; SpawnDebrisElement, TickDebrisSlots, LastDebrisSlot; SpawnFourDebrisParticles, RandomDebrisFrame | historical label word with three unrelated meanings: the chain-dot pool (ds:7DE6), the score pop-up slots (75..90), and burst particles with rock or item frames. The documents use those three terms, never "debris" alone. | this glossary |
 | script | ChildScriptTable (ds:A871) | per-kind, per-sprite frame/event word lists | entities.md |
 | ScriptFrameFlags | ScriptFrameFlags | event bits 13..15 of this frame's script command, OR the low byte of EnemyTransformTimer | entities.md |
 | secret cell | cell-change record (ds:8C8D, 80 x 5), CellChangeMarks | camouflaged map cell revealed by a shot or hit | triggers.md |

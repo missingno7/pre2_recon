@@ -9,8 +9,7 @@ RandomDebrisFrame, SpawnPlayerBurst, SpawnDebrisElement, DestroyObjectWithDebris
 ApplyFollowerHitToObjects, TestHitboxOverlap, UpdateFollowerSlots, ProcessPlayerContacts) and
 c/level.c (UpdateTerrainEntities, TryLandOnTerrainEntity, UpdatePopupRing, TickDebrisSlots,
 UpdateBurstParticles, ResetLevelState). The per-kind enemy behaviour is in enemies.md; the data
-is also in entity-kinds.json. Names are those proposed in build/proposals/SC-ENT.txt (old
-placeholder in brackets on first use).
+is also in entity-kinds.json. Names are the current source labels.
 
 The C files carry `pre2_view.variant` / `pre2_pool_is_wide()` branches for the native wide-screen
 mode. They are not original semantics. This document gives the original constants only.

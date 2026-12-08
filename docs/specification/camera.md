@@ -4,9 +4,7 @@ Owner: semantic-closure worker PRES. Source of truth: src/MODULE3.ASM (`UpdateCa
 `UpdateCameraFollow`, `UpdateCameraScroll`, `UpdateVerticalCamera`, `UpdateHorizontalCamera`,
 `TryCaveTrigger`, `UpdateCameraShake`, `IsInCameraWindow`), src/MODULE2.ASM (`ScrollViewUp`,
 `ScrollViewDown`, `ScrollViewLeft`, `ScrollViewRight`, `EnterLevelView`). C: c/level.c
-(camera routines), c/render.c (scroll primitives). Names as proposed in SC-PRES
-(`VScrollTargetRow` = VScrollTargetRow, `VScrollStepTable` = VScrollStepTable, `VScrollCoarseStepTable` =
-ds:794A, `VScrollDirtyStepPtr` = VScrollDirtyStepPtr). An independent C-vs-ASM review found the C camera
+(camera routines), c/render.c (scroll primitives). `VScrollCoarseStepTable` is ds:794A. An independent C-vs-ASM review found the C camera
 equivalent (build/audit/review_camera_terrain.md).
 
 ## 1. State

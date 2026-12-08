@@ -4,8 +4,7 @@ Owner: SC-BOSS. Source of truth: src/MODULE3.ASM (labels cited); the C rendering
 (UpdateBossFight, CheckBossHits/BossHit, CheckHazardHitsBoss, CheckPlayerBossContact,
 ApplyBossPartContact, SetGaugeSprites, UpdateLevel5Sequence, RunLevel9Script, EmitLevel9Sparkles,
 DrawLevel9Panel, SpawnDriftParticle, SpawnFallingParticle) and c/effects.c (PlaceBossParts,
-ComputeBossPose, FindBossJointOffset = PlaceBossParts, ComputeBossPose, FindBossJointOffset). Names below are the names
-proposed in build/proposals/SC-BOSS.txt (old placeholder in brackets on first use).
+ComputeBossPose, FindBossJointOffset). Names are the current source labels.
 
 Conventions: "frame" = one gameplay frame (one MainFrameLoop pass, 3 timer ticks, 24.28 frames/s
 with the Sound Blaster, docs/timing.md). Positions are world pixels; velocities are 1/16 px per
@@ -358,8 +357,9 @@ Pose tables (X, Y, frame per slot; hex):
 6. Player contact (skipped, with 7 and 8, while RespawnState != 0):
    - 6a (step frames): if the player overlaps slot 107 or slot 106: PlayerVelY = FF60h, and when
      PlayerY > 7BBh (signed) also PlayerHurtTimer = 2Ch, AttackAnimLock = 0, MotionShift = 3,
-     PlayerVelX = FF80h and three DrainPlayerEnergy steps.
-   - 6b (other frames): if the player overlaps slot 107 and LandingFlag: PlayerVelY = FFC0h, or
+     PlayerVelX = FF80h and three DrainPlayerEnergy steps. With no overlap of either slot, the 6b
+     test below runs on the same frame (the code falls through to it).
+   - 6b (other frames, and step frames without a 6a overlap): if the player overlaps slot 107 and LandingFlag: PlayerVelY = FFC0h, or
      FF80h when InputUp is set (a bounce).
 7. Weapon hits: target = slot 103 + 2*Level5Phase (phase 0: 103 = part C, 1: 105 = part B, 2:
    107 = part A). Attackers slot 0 then slots 2..5, live ones only, with FollowerOverlapMode = 1

@@ -79,8 +79,8 @@ collectible again from the next frame on.
 | B5h | lights off: if not LightsOffFlag: palette fade out, flag 1 | 1 | freed |
 | other (E1h dormant exit, E3h used checkpoint, E5h..F5h password digits, ...) | nothing | - | kept |
 
-"Ends the pass": the routine returns, later records are not tested this frame. Popups are debris
-records (SpawnDebrisElement, 16 records at ds:5450, lifetime 2Ch) showing a sprite; only codes
+"Ends the pass": the routine returns, later records are not tested this frame. Popups are the score
+pop-up slots 75..90 (SpawnDebrisElement, 16 records at ds:5450, lifetime 2Ch) showing a sprite; only codes
 4Ah..5Ah add score. Types 33h..38h (frames 68h..6Dh, the tally pot flame sprites) would index
 ItemTallyCounts at -6..-1 (ExtraLifeBlocks and the score) and BonusItemClass inside
 BonusPointTable: no level or code produces those frames, so this is unreachable.
@@ -90,11 +90,11 @@ BonusPointTable: no level or code produces those frames, so this is unreachable.
 Tally path (loc_85B6), tally index i = type - 39h (0..7 big bonuses, 12h..6Dh items):
 ItemTallyCounts[i] + 1; ItemTotal + 1; SpawnDebrisElement(4Ah + BonusItemClass[i]) at the item,
 which adds BonusPointTable[BonusItemClass[i]] to the score immediately (before looking for a free
-debris record) and shows the matching points popup; if the record has a source (+9 != FFFFh),
+pop-up slot) and shows the matching points popup; if the record has a source (+9 != FFFFh),
 LevelItemsCollected + 1, and the source is freed by SpawnDebrisElement only when it found a free
-debris record.
+pop-up slot.
 
-Quirk (debris pool full): with all 16 debris records busy (popups live 44 frames) a placed tally
+Quirk (pop-up slots full): with all 16 pop-up slots busy (popups live 44 frames) a placed tally
 item is scored, counted and tallied but its source is not freed, so it is collected again on the
 next frame while the player still overlaps it, until a popup expires. LevelItemsCollected can then
 exceed LevelItemTotal. Reachability in the shipped levels is unproven (needs 16 popups in 44
@@ -206,5 +206,5 @@ changed; DrawStatusBarBackground (at level start and some redraws) resets the ca
 
 - The visual identity of frames (which picture is "food", "key", etc.) is not established here;
   the semantics above do not depend on it.
-- The debris-pool-full duplicate pickup is proven from the code; whether a player can reach it
+- The pop-up-slots-full duplicate pickup is proven from the code; whether a player can reach it
   in the shipped levels is not.

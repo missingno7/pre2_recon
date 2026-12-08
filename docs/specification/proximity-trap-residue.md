@@ -18,6 +18,7 @@ native one (no EMS/XMS, 640 KiB, Sound Blaster); see section 6 for others.
   above everything the game ever writes on the normal paths. It holds whatever was in DOS memory before
   PRE2 ran. The C translation and the native runtime read zeros there (tile 0). Only the first-bank-header
   bytes (5Bh 07h 12h) are deterministic.
+- **Reimplementation:** section 7 is the decided, normative rule: explicit fill tables, no memory model.
 - The effect is visible in both levels: the cells under the risen block show garbage or tile 0 instead of
   their own original tiles, and their collision changes. A respawn restores the map correctly and
   re-arms the trap, which then produces the same residue again.
@@ -180,40 +181,132 @@ In the native runtime, M = 0, which is tile 00h: opaque UNION graphic 1, ground 
   is above about 814Fh, level 8's read crosses A0000h into the VGA window. In the native runtime it does
   not.
 
-## 7. Recommendation for a reimplementation
+## 7. Normative rule for a reimplementation (decided)
 
-The trap fill is a per-step w-byte row source. Do not pick a source silently; offer these options:
+**Decision:** policy (a). A reimplementation reproduces the C reference runtime's trap fill exactly,
+using the explicit rule and tables of this section. It does not model DOS memory, segments, the
+wrong-segment push/pop, the LZSS input buffers, EMS or the load address. Everything below is stated
+in map cells and tile ids only.
 
-(a) **Reference-faithful (matches c/ and native/).**
-- General rule for step k (1-based), byte j (0..w-1): read offset `o = (FFFFh - (k-1)*w + j) mod 10000h`.
-  - o = 0..2: the first live record's bank header: lo and hi of `top - steps*256`, then `rows + steps`.
-  - o in FFxxh: the reference memory 64 KiB above the bank.
-- Level 0Dh: the reference memory is UNION.SQZ[o - 6CEFh]. Hardcode the 21 bytes of section 4 or read
-  the asset.
-- Level 8: the reference memory is 0, so the fill is zeros except step 1 bytes 1..3 (5Bh 07h 12h).
-- The junk-slot graphic must then also be reproduced for tiles 12h (level 8) and 64h/66h/6Fh/70h/74h/D3h
-  (level 0Dh).
+### 7.1 Four kinds of behaviour
 
-(b) **Intended.** Restore the saved cursor (equivalently: leave the vacated cells unchanged). The
-pillars then extend upward, keeping their solid body and hazards. This differs observably from every
-configuration of the shipped game.
+| Kind | What belongs to it | Status for a reimplementation |
+|---|---|---|
+| **A. Determined by the original program and its data** (any machine) | the arming test; the shake; the step timing; the block shift and its cell order; which cells are filled and in which order; the cursor being FFFFh at every firing; the bank offsets each step reads; the three bank-header bytes at offsets 0..2; one firing per life; the restore and re-arm on respawn; how a filled tile id collides and draws, including the stray graphic of tile ids without a tile word (7.4) | reproduce exactly |
+| **B. Determined only in the reference configuration** (no EMS/XMS, conventional memory, Sound Blaster) | level 0Dh's 21 residue bytes at offsets FFxxh, which are UNION.SQZ compressed bytes that `LoadLevel` leaves in memory | reproduce exactly, as constants (7.3) |
+| **C. Dependent on the original machine's initial memory** | level 8's residue bytes at offsets FFxxh (whatever DOS left there); level 0Dh's residue when EMS is present (section 6); level 8 after the rare BOULA.TRK path (section 3); a load address high enough for the read to cross A0000h | not reproducible and not reproduced; the reference value (zero) replaces them |
+| **D. Optional enhanced-mode bug fix** | the intended behaviour: vacated cells keep their own tiles (7.5) | off by default; a labelled option only |
 
-(c) **Zero fill for both levels** (what a fresh-memory DOS/EMS run of level 8 most plausibly shows).
-Matches the native runtime for level 8 only.
+The selected reference behaviour is A + B + zero for C. It is what the verified C translation and
+the native runtime produce, because their memory starts zeroed and they place the UNION.SQZ input
+buffer as the original does.
 
-The verified C translation implements (a) implicitly. Choose (a) when lockstep comparison with c/ or the
-native runtime matters; (b) is a deliberate bug fix and should be labelled as one. Keep the shake, the
-one-shot-per-life behaviour and the respawn restore in every option.
+### 7.2 The fill rule
 
-## 8. Remaining uncertainty
+A trap record gives the block's top-left cell (row R0, column C0) at the moment it fires, the width
+`w` (+2), the height `h` (+3) and the step count `n` (+8). Step k (k = 1..n) happens on the k-th
+frame with `SpritePassCounter & 3 == 0` after the firing (triggers.md section 3 has the timing). In
+order, step k does this:
 
-- What real DOS machines had at level 8's region (and at level 0Dh's under EMS) is unknowable statically:
-  COMMAND.COM transient code, a launcher's buffers, an earlier program, or zeros. No capture of the real
-  game has been made.
-- Whether the junk-slot graphic region (SceneHeapBase*16 - 8080h) is fully written by `LoadSpriteSheet`
-  has not been checked here (SC-LEVEL open item 6 owner).
-- The native SceneHeapBase (7BF4h) is derived, not measured. All conclusions above are relative to
-  LevelSegment and do not depend on it.
+1. It moves the block up one row: for each block row from top to bottom, and each column from left
+   to right, the cell takes the value of the cell below it, and the cell is redrawn if visible.
+2. It writes `Fill(level, w, k)[j]` into cell (R0 + h - k, C0 + j) for j = 0..w-1, left to right,
+   and redraws each cell if visible.
+
+The filled row is the row the block just vacated. After n steps the block stands n rows higher and
+the n rows below it hold the fill.
+
+### 7.3 Fill tables (all shipped traps)
+
+Only levels 8 (LEVEL9) and 0Dh (LEVELE) have proximity traps, and these tables cover every trap
+shape and step they contain.
+
+**Level 8** (slots 11, 13 and 14: w = 2; slot 12: w = 4; at most 9 steps):
+
+| Step k | w = 2 | w = 4 |
+|---|---|---|
+| 1 | 00 5B | 00 5B 07 12 |
+| 2 and later | 00 00 | 00 00 00 00 |
+
+5Bh 07h 12h are the bank header (kind A). Every 00h stands for a byte of kind C, given its reference
+value.
+
+**Level 0Dh** (slots 12, 13 and 14: w = 4; slots 12 and 13 use steps 1..4, slot 14 uses 1..6):
+
+| Step k | Fill |
+|---|---|
+| 1 | B8 3A 0F 0A |
+| 2 | D3 92 6F 70 |
+| 3 | 66 34 36 64 |
+| 4 | DC BC 33 74 |
+| 5 | D3 1F A6 9C |
+| 6 | DF E3 0D 9E |
+
+3Ah 0Fh 0Ah are the bank header (kind A). The other 21 bytes are kind B (UNION.SQZ file bytes 92FCh..9310h, section 4).
+
+**Data outside the shipped levels** (for example modified level files) is not part of the
+specification. The tables follow from this general reading. Byte j of step k comes from bank offset
+`o = (FFFFh - (k-1)*w + j) mod 10000h`, where:
+- o = 0..2 gives the first live record's bank header: the low and high byte of its final top-left
+  cell (`+0 - n*100h`), then `h + n`;
+- the offsets the shipped traps read past that give level 0Dh's UNION.SQZ file byte `o - 6CEFh`
+  (o = FFEBh..FFFFh) and level 8's 0 (o = FFE7h..FFFFh).
+
+At any other offset the reference memory holds other loaded data, and which data depends on the
+path: the bank, the BACK and UNION input buffers, the restored map, or level 8's boss music. A
+modified level whose trap reads there needs its own decision.
+
+### 7.4 What the filled tiles do
+
+A filled tile id is an ordinary map cell from then on:
+- its collision, flags and overlay class come from the level's SideTileClassTable,
+  GroundTypeTable, TileFlagsTable and tile cache, like any other cell;
+- section 4 lists the consequences, for example the lost hazard cells in level 8.
+
+**Ids without a tile graphic.** Some ids have TileIndexTable word FFFFh: 12h in level 8, and 64h,
+66h, 6Fh, 70h, 74h and D3h in level 0Dh. `UploadSpriteTiles` gives all of them one stray
+graphic. It treats FFFFh like any word of 100h or more, so it reads sheet graphic FEFFh at paragraph
+`(FEFFh * 8) mod 10000h = F7F8h` past `TileSheetSegment`. The sum wraps to
+`SceneHeapBase - 808h`.
+
+That address lies inside the expanded sprite sheet:
+- `LoadSpriteSheet` allocates `SceneHeapBase - SpriteDataSegment = 2654h + 996h = 2FEAh` paragraphs:
+  SPRITES.SQZ decodes to 156984 bytes = 2654h paragraphs, plus a quarter plus one.
+- The graphic is therefore the 128 bytes at **byte offset 27E20h (163360) of the expanded sheet**.
+- The expanded sheet is the frames in table order, each frame a mask block followed by its four
+  plane blocks (assets.md).
+- This slice starts at byte 43 of frame 19Fh's plane-1 block, so the picture is a misaligned piece
+  of sprite data.
+- Bytes 32p..32p+31 of the slice are plane p, two bytes per row over 16 rows, with bit 7 the
+  leftmost pixel. `ClassifyTileCache` classifies the result like any other cached tile.
+
+The slice depends only on SPRITES.SQZ and the frame table, not on the load address, so it belongs to kind A. It was derived statically: the expansion arithmetic was recomputed from SPRITES.SQZ
+with a throwaway script. Expansion never overtakes its input, because the input starts 996h
+paragraphs above the output and the output grows by only a quarter. The C translation reads the
+same address through its translated `LoadSpriteSheet` and `UploadSpriteTiles`.
+
+### 7.5 Optional enhanced mode (bug fix, off by default)
+
+The intended behaviour skips step 2 of 7.2: each vacated cell keeps its own tile, so the pillars
+extend upward with their solid body and hazards intact. This equals running the original with the
+bank cursor that `SavePristineTriggerRows` computed (section 2, item 5). It differs observably from
+every configuration of the shipped game. A reimplementation may offer it only as a labelled,
+non-default option, and lockstep comparison with the C reference must run without it.
+
+In every mode, keep the arming test, the shake, the step timing, the block shift, the one firing
+per life, and the restore and re-arm on respawn.
+
+**Rejected alternative:** zero fill for both levels. It matches no reference for level 0Dh.
+
+## 8. Remaining uncertainty (historical only)
+
+None of the following affects the rule of section 7.
+- **Level 8 on real machines.** What its region held is unknowable statically: COMMAND.COM
+  transient code, a launcher's buffers, an earlier program, or zeros. The same holds for level
+  0Dh's region under EMS. No capture of the real game has been made, and project policy rules
+  one out.
+- **The native SceneHeapBase (7BF4h).** It is derived, not measured. All conclusions above are
+  relative to LevelSegment or SceneHeapBase and do not depend on it.
 
 Evidence: `LoadLevel`, `LoadLevelTileSet`, `SavePristineTriggerRows`, `ResetLevelState`,
 `RestoreSceneryMap`, `UpdateProximityTriggers`, `ActivateResourceSlot`, `PageInResource`,

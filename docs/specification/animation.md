@@ -35,8 +35,10 @@ PlayerAnimPtr = p + 2
 
 - The write clears bits 13 (drawn) and 14 (flash) of the player's frame word: the player's
   drawn flag is only valid between the sprite pass and the next animation step.
-- Callers: the player state handlers (MODULE3 lines 3278..3649, inside `UpdatePlayer`, step 8),
-  the tally walk loops (1394..1570), the intro scene (9581, 9618). Several handlers write
+- Callers: the player state handlers `UpdatePlayerStateHurt`, `...Idle`, `...Charge`, `...Crouch`,
+  `...Run`, `...Jump` and `...Attack` (inside `UpdatePlayer`, step 8); the exit walk and tally
+  loops (`LevelTransitionStart`, `ItemTallyPath`, `LevelExitNoTally`); the intro scene
+  (`RunLevelIntroScene`, twice). Several handlers write
   `PlayerFrameWord` directly instead (fixed frames, e.g. 0Ch/0Dh in `ApplyAirMotionAnim`).
 - The idle animation choice uses the 18.2 Hz slow tick (`SlowTickCount` & 1FFh against the
   table at ds:79E0; timing.md): the only wall-clock-dependent animation.
@@ -97,7 +99,7 @@ projectile's drawn flag is rebuilt by each sprite pass.
 | Animation | Routine (step) | Rule |
 |---|---|---|
 | Burst particles (slots 23..54) | `UpdateBurstParticles` (5) | frames 46h..49h cycle by one on even `SpritePassCounter` while VelX != 0; at lifetime 0 the blink countdown is set to 0Fh, the sprite pass then shows it 1 frame in 4 (black silhouette otherwise) and the slot is freed once the countdown is 0 (SC-ENT spec) |
-| Debris (slots 75..90) | `TickDebrisSlots` (6) | Y -= 1 and lifetime -= 1 per frame; freed when lifetime reaches exactly 0 |
+| Score pop-ups (slots 75..90) | `TickDebrisSlots` (6) | Y -= 1 and lifetime -= 1 per frame; freed when lifetime reaches exactly 0 |
 | Popup/trail ring (slots 6..10) | `UpdatePopupRing` (1), `MaybeEmitPlayerTrail` | frame (low 13 bits, high byte masked with 1Fh) +1 and Y -1 per frame; freed at frame >= 3Ah. Trail records start at frame 35h, emitted every 4th `SpritePassCounter` |
 | Effect sources (slots 55..74) | `BuildEffectDrawList` (10) | no frame change; Y sway (effects.md 4) |
 | Tally pot flame (slot 4 +4, `RenderSlot4Frame`) | `AnimateTallyPotFlame` (tally loops) | 68h..6Dh, +1 every 4th `SpritePassCounter` |
@@ -125,7 +127,7 @@ projectile's drawn flag is rebuilt by each sprite pass.
 
 | Phase | Advances |
 |---|---|
-| Steps 1..10 (simulation) | popup ring, children, projectiles, bursts, debris, player, effect-source sway |
+| Steps 1..10 (simulation) | popup ring, children, projectiles, bursts, score pop-ups, player, effect-source sway |
 | Step 14 | tile animation phase |
 | Step 18 (sprite pass) | blink countdowns (all slots), drawn/flash bits, `SpritePassCounter` |
 | Steps 20, 21 | firefly motion, flake motion (effects.md) |

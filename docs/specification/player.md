@@ -4,8 +4,7 @@ Scope: the player's state, input-driven state machine, animation tables, attacks
 projectiles, damage/energy/lives, death trigger, alt mode (the flying vehicle), the dust trail,
 and the collection rewards checked after each frame. Motion arithmetic and tile collision are in
 physics-and-collision.md. Labels are src/ labels (c/player.c, c/effects.c, c/objects.c have the
-same function names); placeholders renamed by build/proposals/SC-PLAYER.txt appear with their
-new names (old name in parentheses on first use).
+same function names).
 
 Units: frame = one MainFrameLoop iteration; px = pixel; velocities in 1/16 px per frame.
 

@@ -138,3 +138,11 @@ Verified OK: SQZ size formulas (BACK0/SPRITES/UNION/THEEND/SAMPLE/TITUS headers)
 - MODULE1 DemoRepeatCount DATA row: ds:287E..28AD is the unlabelled 16-entry startup DAC table read by
   SetStartupPalette (`mov dx, 287Eh`); a label (e.g. StartupDacTable via tools/define.py) would remove the literal.
 - Optional: ChildFrameRemapTable comment could note the 13Dh gap.
+
+## Closure (finalization pass)
+
+- Item 38 is fixed in bosses.md 3.3: 6a falls through to the 6b test on step frames without an
+  overlap (UpdateLevel5Sequence, `jae loc_6F8F`).
+- Item 43 was fixed in the glossary earlier.
+- Item 16 is covered by level-format 5.8.
+- All 43 items are resolved.

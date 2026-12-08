@@ -98,7 +98,8 @@ the bank segment that is not pristine map data. The intended design (each vacate
 its own original tile from the saved rows) is not what runs. What is read: level 0Dh gets
 deterministic UNION.SQZ input-buffer residue; level 8 gets memory the program never writes (the C
 and the native runtime see zeros, apart from the first bank header bytes). Exact bytes, the
-memory map that proves it, and the policy choice: proximity-trap-residue.md (unresolved.md B1).
+memory map that proves it: proximity-trap-residue.md. A reimplementation follows its section 7, the
+decided normative rule (explicit fill tables per level, width and step; unresolved.md D1).
 
 Pristine bank (SavePristineTriggerRows, at level load, after ApplySecretTilePatches): for each used
 record the rectangle of width +2 and height (+3 + +8) starting +8 rows above +0 is saved as a

@@ -1,9 +1,6 @@
 # Timing and asynchronous behaviour (specification)
 
-Owner: semantic-closure worker TIME. Source of truth: src/MODULE1..4.ASM (labels cited; names
-are the ones proposed in build/proposals/SC-TIME.txt: `LastFrameTick` = LastFrameTick,
-`FrameKeptPace` = FrameKeptPace, `SlowTickCount`/`SlowTickCountHigh` = SlowTickCount/SlowTickCountHigh,
-`SampleTickDivider` = SampleTickDivider, `SlowTickDivider` = SlowTickDivider). C renderings: c/interrupts.c,
+Owner: semantic-closure worker TIME. Source of truth: src/MODULE1..4.ASM (labels cited). C renderings: c/interrupts.c,
 c/sound.c (WaitSoundTicks), c/render.c (PresentFrame), c/player.c (WaitWhilePaused, idle
 table search). Audio-specific timing is in [audio.md](audio.md).
 
@@ -130,7 +127,7 @@ wall time (all through clocks that keep running while a frame is late):
 MainFrameLoop: `sti`, the update/draw chain (UpdatePopupRing ... UpdateLevelState), UpdateHud,
 **PresentFrame (flip + wait)**, StepPaletteFade, ApplyCollectionRewards, UpdateCameraShake, loop. Input is
 sampled once per frame by `PollInputState` inside UpdatePlayer (after `WaitWhilePaused`), i.e.
-after the followers, objects, projectiles, particles, debris and terrain entities of the same
+after the followers, objects, projectiles, particles, score pop-ups and terrain entities of the same
 frame were updated. Keys arrive asynchronously via KeyboardIsr into `KeyDownTable`
 (level state, FFh down / 00h up) and `LastScanCode`; there is no event queue, so a press and
 release that both fall between two samples is invisible to gameplay (screens that read

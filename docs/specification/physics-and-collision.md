@@ -2,8 +2,7 @@
 
 Scope: how the player moves and touches the level map. Player state, the state machine,
 weapons, energy and alt mode are in player.md. Names are the reconstruction's labels
-(src/MODULE3.ASM, C translation c/player.c, same function names); placeholders renamed by
-build/proposals/SC-PLAYER.txt are given with their new name.
+(src/MODULE3.ASM, C translation c/player.c, same function names).
 
 Time unit: one gameplay frame (MainFrameLoop iteration; 24.28 frames/s nominal, docs/timing.md).
 Distance unit: pixel. Map cell: 16 x 16 px; a map is 256 columns wide, MapRows rows; cell index

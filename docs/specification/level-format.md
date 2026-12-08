@@ -6,10 +6,7 @@ element format and destination, the load pipeline (`LoadLevel`) with its orderin
 tile tables and the per-level tables embedded in `PRE2.EXE`. Field *semantics* of entities, triggers
 and pick-ups belong to the entity / program specifications; this file defines the byte formats and
 cites the consumers. All numbers are little endian. `ds:XXXX` is a DATA offset; `(Label)` is the
-label of the destination array in the oracle (`src/MODULE1.ASM`). Names are the ones proposed in
-`build/proposals/SC-LEVEL.txt` (placeholders: `TileForegroundGraphic` = `TileForegroundGraphic`,
-`LevelMusicSlot` = `LevelMusicSlot`, `BackFileCharTable` = `BackFileCharTable`, `AnimPhase0Table..` =
-`AnimPhase*`).
+label of the destination array in the oracle (`src/MODULE1.ASM`). Names are the current source labels.
 
 Evidence level: the layout was derived from `LoadLevel`, `LoadLevelTileSet` (`src/MODULE2.ASM`,
 `c/render.c`) and then verified against the oracle itself: `tools/content.py` reproduces, for all 16

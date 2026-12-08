@@ -5434,7 +5434,7 @@ XmsHeaderBuffer label byte
 ; DATA: workspace: set by LoadResourceToXms, PageInResource at run time; zero initially
     db 14 dup(0)
 LzssHeaderSizeHigh label byte
-; DATA: purpose unknown: read by PageInResource; no direct writer found; zero initially
+; DATA: workspace: byte 0Eh of the 17-byte SQZ header at 0B31h, written by the XMS move or DOS read that fills the header; read by PageInResource; zero initially
     db 00h
 LzssHeaderSizeLow label word
 ; DATA: string field: EMS device name EMMXXXX0 at 0B49h, compared by the EMS check (loc_08F7)
@@ -5725,7 +5725,7 @@ VolumeTable label byte
     db 2Dh, 2Dh, 2Dh, 2Dh, 2Dh, 2Dh, 2Dh, 2Dh, 2Dh, 2Dh, 2Dh, 2Dh
     db 2Dh, 2Dh, 2Dh, 2Dh, 2Dh, 2Dh, 2Dh, 2Dh
 ; SavedInt03Segment (word): segment of the INT 03h vector, copied by SwapInt08Int09Vectors on
-; each call. No reader found (purpose unknown).
+; each call. It has no reader: the INT 03h vector is never restored from it.
 SavedInt03Segment label word
 ; Written by SwapInt08Int09Vectors (INT 03h segment) and never read.
 ; DATA: workspace: written by SwapInt08Int09Vectors (INT 03h segment), never read; zero
@@ -5748,10 +5748,10 @@ ProtectionDrive label byte
 ; DATA: workspace: set by UnusedProtectionCheck at run time; zero initially; read by UnusedProtectionDiskProbe
     db 00h
 ProtectionSigWord0 label word
-; DATA: purpose unknown: read by UnusedProtectionDiskProbe; no direct writer found; zero initially
+; DATA: workspace: part of the sector buffer filled by the disk read of UnusedProtectionDiskProbe (unreachable); read by UnusedProtectionDiskProbe; zero initially
     db 00h, 00h
 ProtectionSigWord1 label word
-; DATA: purpose unknown: read by UnusedProtectionDiskProbe; no direct writer found; zero initially
+; DATA: workspace: part of the sector buffer filled by the disk read of UnusedProtectionDiskProbe (unreachable); read by UnusedProtectionDiskProbe; zero initially
     db 1022 dup(0)
 ProtectionProbeStage label byte
 ; DATA: workspace: set by UnusedProtectionDiskProbe at run time; zero initially
@@ -5869,24 +5869,24 @@ KeyDownTable label byte
     db 00h, 00h
 KeyDown1 label byte
 ; Scan code 02h ('1'): front end MODE request.
-; DATA: purpose unknown: read by RunFrontEnd; no direct writer found; zero initially
+; DATA: state: key flag (FFh while down), written by KeyboardIsr through KeyDownTable[scan & 7Fh]; read by RunFrontEnd; zero initially
     db 00h
 KeyDown2 label byte
 ; Scan code 03h ('2'): front end ENTER CODE request.
-; DATA: purpose unknown: read by RunFrontEnd; no direct writer found; zero initially
+; DATA: state: key flag (FFh while down), written by KeyboardIsr through KeyDownTable[scan & 7Fh]; read by RunFrontEnd; zero initially
     db 00h, 00h, 00h, 00h, 00h, 00h, 00h, 00h, 00h, 00h, 00h, 00h
     db 00h
 KeyDownQ label byte
 ; Scan code 10h (Q; A on AZERTY): up.
-; DATA: purpose unknown: read by PollInputState; no direct writer found; zero initially
+; DATA: state: key flag (FFh while down), written by KeyboardIsr through KeyDownTable[scan & 7Fh]; read by PollInputState; zero initially
     db 00h
 KeyDownW label byte
 ; Scan code 11h (W; Z on AZERTY): Ctrl+Alt+W credits gate (TryShowCredits).
-; DATA: purpose unknown: read by TryShowCredits; no direct writer found; zero initially
+; DATA: state: key flag (FFh while down), written by KeyboardIsr through KeyDownTable[scan & 7Fh]; read by TryShowCredits; zero initially
     db 00h
 KeyDownE label byte
 ; Scan code 12h (E): Ctrl+Alt+E intro-picture gate (TryShowIntroKeyed).
-; DATA: purpose unknown: read by TryShowIntroKeyed; no direct writer found; zero initially
+; DATA: state: key flag (FFh while down), written by KeyboardIsr through KeyDownTable[scan & 7Fh]; read by TryShowIntroKeyed; zero initially
     db 00h, 00h, 00h, 00h, 00h, 00h, 00h
 KeyDownP label byte
 ; Scan code 19h (P): the pause (WaitWhilePaused).
@@ -5894,103 +5894,103 @@ KeyDownP label byte
     db 00h, 00h, 00h
 KeyDownEnter label byte
 ; Scan code 1Ch (Enter, also keypad Enter): fire; MODE confirm, ENTER CODE cancel.
-; DATA: purpose unknown: read by PollInputState, RunFrontEnd; no direct writer found; zero initially
+; DATA: state: key flag (FFh while down), written by KeyboardIsr through KeyDownTable[scan & 7Fh]; read by PollInputState, RunFrontEnd; zero initially
     db 00h
 KeyDownCtrl label byte
 ; Scan code 1Dh (left or right Ctrl): credits and intro-picture gates.
-; DATA: purpose unknown: read by TryShowCredits, TryShowIntroKeyed; no direct writer found; zero initially
+; DATA: state: key flag (FFh while down), written by KeyboardIsr through KeyDownTable[scan & 7Fh]; read by TryShowCredits, TryShowIntroKeyed; zero initially
     db 00h
 KeyDownA label byte
 ; Scan code 1Eh (A; Q on AZERTY): down.
-; DATA: purpose unknown: read by PollInputState; no direct writer found; zero initially
+; DATA: state: key flag (FFh while down), written by KeyboardIsr through KeyDownTable[scan & 7Fh]; read by PollInputState; zero initially
     db 00h, 00h, 00h, 00h, 00h, 00h, 00h, 00h
 KeyDownL label byte
 ; Scan code 26h (L): left.
-; DATA: purpose unknown: read by PollInputState; no direct writer found; zero initially
+; DATA: state: key flag (FFh while down), written by KeyboardIsr through KeyDownTable[scan & 7Fh]; read by PollInputState; zero initially
     db 00h
 KeyDownSemicolon label byte
 ; Scan code 27h (';'; M on AZERTY): right.
-; DATA: purpose unknown: read by PollInputState; no direct writer found; zero initially
+; DATA: state: key flag (FFh while down), written by KeyboardIsr through KeyDownTable[scan & 7Fh]; read by PollInputState; zero initially
     db 00h, 00h
 KeyDownSc29 label byte
 ; Scan code 29h (` on US, the key left of 1): up.
-; DATA: purpose unknown: read by PollInputState; no direct writer found; zero initially
+; DATA: state: key flag (FFh while down), written by KeyboardIsr through KeyDownTable[scan & 7Fh]; read by PollInputState; zero initially
     db 00h, 00h
 KeyDownSc2B label byte
 ; Scan code 2Bh (\ on US): left.
-; DATA: purpose unknown: read by PollInputState; no direct writer found; zero initially
+; DATA: state: key flag (FFh while down), written by KeyboardIsr through KeyDownTable[scan & 7Fh]; read by PollInputState; zero initially
     db 00h, 00h, 00h, 00h, 00h, 00h, 00h, 00h, 00h, 00h, 00h, 00h
     db 00h
 KeyDownAlt label byte
 ; Scan code 38h (left or right Alt): credits and intro-picture gates.
-; DATA: purpose unknown: read by TryShowCredits, TryShowIntroKeyed; no direct writer found; zero initially
+; DATA: state: key flag (FFh while down), written by KeyboardIsr through KeyDownTable[scan & 7Fh]; read by TryShowCredits, TryShowIntroKeyed; zero initially
     db 00h
 KeyDownSpace label byte
 ; Scan code 39h (Space): fire; front end MODE request; MODE confirm, ENTER CODE cancel.
-; DATA: purpose unknown: read by PollInputState, RunFrontEnd; no direct writer found; zero initially
+; DATA: state: key flag (FFh while down), written by KeyboardIsr through KeyDownTable[scan & 7Fh]; read by PollInputState, RunFrontEnd; zero initially
     db 00h, 00h
 KeyDownF1 label byte
-; DATA: KeyDownF1: purpose unknown: read by UpdatePlayer; no direct writer found; zero initially
+; DATA: state: key flag (FFh while down), written by KeyboardIsr through KeyDownTable[scan & 7Fh]; read by UpdatePlayer; zero initially
     db 00h
 KeyDownF2 label byte
 ; Scan code 3Ch (F2): give up (UpdatePlayer sets EndSignal = 1: game over).
-; DATA: purpose unknown: read by UpdatePlayer; no direct writer found; zero initially
+; DATA: state: key flag (FFh while down), written by KeyboardIsr through KeyDownTable[scan & 7Fh]; read by UpdatePlayer; zero initially
     db 00h, 00h
 KeyDownF4 label byte
 ; Scan code 3Eh (F4): ends WaitForButtonPressRelease like fire (read live, not logged).
-; DATA: purpose unknown: read by WaitForButtonPressRelease; no direct writer found; zero initially
+; DATA: state: key flag (FFh while down), written by KeyboardIsr through KeyDownTable[scan & 7Fh]; read by WaitForButtonPressRelease; zero initially
     db 00h, 00h, 00h, 00h, 00h, 00h, 00h, 00h, 00h, 00h
 KeyDownUp label byte
 ; Scan code 48h (Up, keypad 8): up.
-; DATA: purpose unknown: read by PollInputState; no direct writer found; zero initially
+; DATA: state: key flag (FFh while down), written by KeyboardIsr through KeyDownTable[scan & 7Fh]; read by PollInputState; zero initially
     db 00h, 00h
 KeyDownPadMinus label byte
 ; Scan code 4Ah (keypad -): down.
-; DATA: purpose unknown: read by PollInputState; no direct writer found; zero initially
+; DATA: state: key flag (FFh while down), written by KeyboardIsr through KeyDownTable[scan & 7Fh]; read by PollInputState; zero initially
     db 00h
 KeyDownLeft label byte
 ; Scan code 4Bh (Left, keypad 4): left.
-; DATA: purpose unknown: read by PollInputState; no direct writer found; zero initially
+; DATA: state: key flag (FFh while down), written by KeyboardIsr through KeyDownTable[scan & 7Fh]; read by PollInputState; zero initially
     db 00h
 KeyDownPad5 label byte
 ; Scan code 4Ch (keypad 5): look (InputLook).
-; DATA: purpose unknown: read by PollInputState; no direct writer found; zero initially
+; DATA: state: key flag (FFh while down), written by KeyboardIsr through KeyDownTable[scan & 7Fh]; read by PollInputState; zero initially
     db 00h
 KeyDownRight label byte
 ; Scan code 4Dh (Right, keypad 6): right.
-; DATA: purpose unknown: read by PollInputState; no direct writer found; zero initially
+; DATA: state: key flag (FFh while down), written by KeyboardIsr through KeyDownTable[scan & 7Fh]; read by PollInputState; zero initially
     db 00h
 KeyDownPadPlus label byte
 ; Scan code 4Eh (keypad +): right.
-; DATA: purpose unknown: read by PollInputState; no direct writer found; zero initially
+; DATA: state: key flag (FFh while down), written by KeyboardIsr through KeyDownTable[scan & 7Fh]; read by PollInputState; zero initially
     db 00h, 00h
 KeyDownDown label byte
 ; Scan code 50h (Down, keypad 2): down.
-; DATA: purpose unknown: read by PollInputState; no direct writer found; zero initially
+; DATA: state: key flag (FFh while down), written by KeyboardIsr through KeyDownTable[scan & 7Fh]; read by PollInputState; zero initially
     db 00h, 00h, 00h, 00h, 00h, 00h, 00h
 KeyDownF11 label byte
 ; Scan code 57h (F11): fire.
-; DATA: purpose unknown: read by PollInputState; no direct writer found; zero initially
+; DATA: state: key flag (FFh while down), written by KeyboardIsr through KeyDownTable[scan & 7Fh]; read by PollInputState; zero initially
     db 29 dup(0)
 KeyDownSc74 label byte
 ; Scan code 74h (no key on a standard AT keyboard): fire.
-; DATA: purpose unknown: read by PollInputState; no direct writer found; zero initially
+; DATA: state: key flag (FFh while down), written by KeyboardIsr through KeyDownTable[scan & 7Fh]; read by PollInputState; zero initially
     db 00h, 00h, 00h, 00h, 00h
 KeyDownSc79 label byte
 ; Scan code 79h (no key on a standard AT keyboard): right.
-; DATA: purpose unknown: read by PollInputState; no direct writer found; zero initially
+; DATA: state: key flag (FFh while down), written by KeyboardIsr through KeyDownTable[scan & 7Fh]; read by PollInputState; zero initially
     db 00h
 KeyDownSc7A label byte
 ; Scan code 7Ah (no key on a standard AT keyboard; FAh ACK bytes clear it): left.
-; DATA: purpose unknown: read by PollInputState; no direct writer found; zero initially
+; DATA: state: key flag (FFh while down), written by KeyboardIsr through KeyDownTable[scan & 7Fh]; read by PollInputState; zero initially
     db 00h
 KeyDownSc7B label byte
 ; Scan code 7Bh (no key on a standard AT keyboard): down.
-; DATA: purpose unknown: read by PollInputState; no direct writer found; zero initially
+; DATA: state: key flag (FFh while down), written by KeyboardIsr through KeyDownTable[scan & 7Fh]; read by PollInputState; zero initially
     db 00h
 KeyDownSc7C label byte
 ; Scan code 7Ch (no key on a standard AT keyboard): up.
-; DATA: purpose unknown: read by PollInputState; no direct writer found; zero initially
+; DATA: state: key flag (FFh while down), written by KeyboardIsr through KeyDownTable[scan & 7Fh]; read by PollInputState; zero initially
     db 00h, 00h, 00h, 00h
 LastScanCode label byte
 ; DATA: LastScanCode: workspace: set by KeyboardIsr, ProgramEntry +2 at run time; zero initially; read by PollInputState
@@ -6040,7 +6040,7 @@ RandomSeed label word
     db 'YEAAA > > >', 0
 ; DATA: text
     db 'MY GAME IS STILL WORKING IN', 0
-; DATA: purpose unknown: no reference found (searched routine accessors); initial bytes 20 3C 3C 00; hex refs ULE2:232
+; DATA: text: credits line " <<" (string of the credits screen text above)
     db 20h, 3Ch, 3Ch, 00h
 ; DATA: text
     db 'PROGRAMMED IN 1992 ON AT >286 12MHZ>', 0
@@ -6076,7 +6076,10 @@ RandomSeed label word
     db 'SPRITES.SQZ', 0
 ; DATA: text
     db 'FATAL! : Video not 100% compatible VGA !$'
-; DATA: purpose unknown: no reference found (searched routine accessors); initial non-zero bytes; hex refs ULE2:4251
+AttributePaletteRegs label byte
+; EGA attribute-controller palette registers 0..15 (identity) and the overscan colour (0), set
+; with INT 10h AX=1002h by SetLevelVideoMode.
+; DATA: table: 16 palette registers + overscan, constant
     db 00h, 01h, 02h, 03h, 04h, 05h, 06h, 07h, 08h, 09h, 0Ah, 0Bh
     db 0Ch, 0Dh, 0Eh, 0Fh, 00h
 SecretCellTotal label word
@@ -6097,103 +6100,80 @@ LevelItemTotal label word
 LevelItemsCollected label word
 ; Percent numerator part: tally items collected that came from an effect source (pool record
 ; +9 != FFFFh). Zeroed by LoadLevel for levels 0..0Ah, kept above 0Ah and across respawns.
-; quirk: with the debris pool full the source is not freed, so this can exceed LevelItemTotal.
-; DATA: workspace: set by LoadLevel, ProcessPlayerContacts at run time; initial non-zero bytes; read by RenderTallyPercent
-    db 00h, 00h, 00h, 00h, 00h, 38h, 28h, 20h, 28h, 18h, 10h, 20h
-    db 10h, 08h, 10h, 28h, 38h, 28h, 00h, 08h, 05h, 05h, 05h, 38h
-    db 30h, 08h, 00h, 18h, 10h, 08h, 20h, 0Ch, 08h, 30h, 18h, 10h
-    db 10h, 10h, 18h, 18h, 18h
-; DATA: text
-    db '   (((888', 0
-; DATA: purpose unknown: no reference found (searched routine accessors); initial non-zero bytes
-    db 00h, 00h, 38h, 28h, 20h, 28h, 18h, 10h, 20h, 10h, 08h, 18h
-    db 18h, 24h, 28h, 00h, 08h, 00h, 00h, 00h, 38h, 30h, 08h, 18h
-    db 1Ch, 2Ch, 18h, 24h, 2Ch, 28h, 30h, 38h, 34h, 20h, 14h, 00h
-    db 18h, 14h, 00h, 24h, 1Ch, 14h
-; DATA: text
-    db '4,<<8', 0
-; DATA: purpose unknown: no reference found (searched routine accessors); initial non-zero bytes
-    db 00h, 00h, 38h, 28h, 20h, 28h, 18h, 10h, 20h, 10h, 08h, 0Ch
-    db 08h, 14h, 28h, 00h, 08h, 00h, 00h, 00h, 38h, 30h, 08h, 00h
-    db 0Eh, 00h, 00h, 14h, 00h, 00h, 1Ah, 00h, 0Ch, 0Ah, 02h, 14h
-    db 18h, 14h, 1Ch
-; DATA: text
-    db '  ,(,<<8', 0
-; DATA: purpose unknown: no reference found (searched routine accessors); initial non-zero bytes
-    db 00h, 00h, 38h, 28h, 20h, 28h, 18h, 10h, 20h, 10h, 08h, 10h
-    db 28h, 38h, 28h, 00h, 08h, 04h, 04h, 00h, 38h, 30h, 08h, 18h
-    db 00h, 00h, 28h, 04h, 00h, 3Ch, 14h, 00h, 34h, 20h, 14h, 20h
-    db 14h, 24h, 28h, 1Ch
-; DATA: text
-    db '<,,<48<', 0
-; DATA: purpose unknown: no reference found (searched routine accessors); initial non-zero bytes
-    db 00h, 00h, 38h, 28h, 20h, 28h, 18h, 10h, 20h, 10h, 08h, 10h
-    db 28h, 38h, 28h, 00h, 08h, 04h, 04h, 04h, 38h, 30h, 08h, 00h
-    db 10h, 10h, 00h, 20h, 10h, 08h, 30h, 08h, 14h, 08h, 00h, 00h
-    db 18h, 14h, 00h, 24h, 1Ch, 14h
-; DATA: text
-    db '4,<<<', 0
-; DATA: purpose unknown: no reference found (searched routine accessors); initial non-zero bytes
-    db 00h, 00h, 3Ch, 24h, 14h, 2Ch, 0Ch, 00h, 1Ch, 08h, 04h
-; DATA: text
-    db '<0((', 0
-; DATA: purpose unknown: no reference found (searched routine accessors); initial non-zero bytes
-    db 08h, 04h, 04h, 04h, 3Ch, 2Ch, 08h, 08h, 18h, 00h, 18h, 20h
-    db 0Ch, 28h, 2Ch, 10h, 34h, 18h, 10h, 24h, 08h, 18h, 2Ch, 18h
-    db 24h
-; DATA: text
-    db '4$'
-; DATA: text
-    db '0<48', 0
-; DATA: purpose unknown: no reference found (searched routine accessors); initial non-zero bytes
-    db 00h, 00h, 38h, 28h, 20h, 28h, 18h, 10h, 20h, 10h, 08h, 10h
-    db 28h, 38h, 28h, 00h, 08h, 04h, 04h, 04h, 38h, 30h, 08h, 00h
-    db 14h, 14h, 00h, 20h, 14h, 08h, 30h, 1Ch, 34h, 20h, 14h, 04h
-    db 08h, 1Ch, 10h, 14h, 30h, 14h, 24h
-; DATA: text
-    db '8,4<', 0
-; DATA: purpose unknown: no reference found (searched routine accessors); initial non-zero bytes
-    db 00h, 00h, 38h, 28h, 20h, 28h, 18h, 10h, 20h, 10h, 08h
-; DATA: text
-    db '(4<(', 0
-; DATA: purpose unknown: no reference found (searched routine accessors); initial non-zero bytes
-    db 08h, 04h, 04h, 04h, 38h, 30h, 08h, 00h, 14h, 18h, 00h, 20h
-    db 1Ch, 00h, 30h, 28h, 08h, 14h, 0Ch, 14h, 1Ch, 14h
-; DATA: text
-    db ' ( (0(8<8', 0
-; DATA: purpose unknown: no reference found (searched routine accessors); initial non-zero bytes
-    db 00h, 00h, 38h, 28h, 20h, 28h, 18h, 10h, 20h, 10h, 08h, 24h
-    db 28h, 3Ch, 28h, 00h, 08h, 04h, 04h, 04h, 38h, 30h, 08h, 00h
-    db 18h, 10h, 08h, 20h, 0Ch, 08h, 30h, 18h, 14h, 10h, 0Ch, 1Ch
-    db 18h, 14h, 24h, 20h, 1Ch, 2Ch, 28h, 24h, 3Ch, 38h, 34h, 00h
-    db 00h, 00h, 38h, 28h, 20h, 28h, 18h, 10h, 20h, 10h, 08h
-; DATA: text
-    db ',(<(', 0
-; DATA: purpose unknown: no reference found (searched routine accessors); initial non-zero bytes
-    db 08h, 04h, 04h, 04h, 38h, 30h, 08h, 1Ch, 00h, 14h, 2Ch, 14h
-    db 1Ch, 3Ch, 1Ch, 1Ch, 0Ch, 10h, 18h, 10h, 14h, 20h, 14h, 1Ch
-    db 2Ch, 1Ch
-; DATA: text
-    db '(4,8<', 0
-; DATA: purpose unknown: no reference found (searched routine accessors); initial non-zero bytes
-    db 00h, 00h, 38h, 28h, 20h, 28h, 18h, 10h, 20h, 10h, 08h, 10h
-    db 28h, 38h, 28h, 00h, 08h, 00h, 00h, 00h, 38h, 30h, 08h, 00h
-    db 18h, 10h, 08h, 20h, 0Ch, 08h, 30h, 18h, 10h, 10h, 10h, 18h
-    db 18h, 18h
-; DATA: text
-    db '   (((888', 0
-; DATA: purpose unknown: no reference found (searched routine accessors); initial non-zero bytes
-    db 00h, 00h, 38h, 28h, 20h, 28h, 18h, 10h, 20h, 10h, 08h, 10h
-    db 28h, 38h, 28h, 00h, 08h, 00h, 00h, 00h, 38h, 30h, 08h, 00h
-    db 14h, 00h, 00h, 20h, 00h, 08h, 30h, 08h, 34h, 20h, 14h, 1Ch
-    db 08h, 08h, 28h, 14h, 14h
-; DATA: text
-    db '<((888', 0
-; DATA: purpose unknown: no reference found (searched routine accessors); initial non-zero bytes
-    db 00h, 00h, 38h, 28h, 20h, 28h, 18h, 10h, 20h, 10h, 08h, 10h
-    db 28h, 38h, 28h, 00h, 08h, 00h, 00h, 00h, 38h, 30h, 08h, 00h
-    db 14h, 00h, 00h, 20h, 00h, 08h, 30h, 08h, 34h, 20h, 14h, 14h
-    db 18h, 1Ch, 1Ch, 20h, 24h, 28h, 28h, 2Ch, 38h, 38h, 38h
+; quirk: with the score pop-up slots full the source is not freed, so this can exceed LevelItemTotal.
+; DATA: workspace: set by LoadLevel, ProcessPlayerContacts at run time; zero initially; read by RenderTallyPercent
+    db 00h, 00h
+VgaProbePalette label byte
+; DAC block 16 x (R, G, B), 6-bit, same layout as the level palettes below. CheckVgaAdapter writes
+; its first 10 colours to DAC 40h..49h and reads them back (VGA probe); no other reader.
+; DATA: palette: 48 bytes
+    db 00h, 00h, 00h, 38h, 28h, 20h, 28h, 18h, 10h, 20h, 10h, 08h
+    db 10h, 28h, 38h, 28h, 00h, 08h, 05h, 05h, 05h, 38h, 30h, 08h
+    db 00h, 18h, 10h, 08h, 20h, 0Ch, 08h, 30h, 18h, 10h, 10h, 10h
+    db 18h, 18h, 18h, 20h, 20h, 20h, 28h, 28h, 28h, 38h, 38h, 38h
+LevelPaletteBank label byte
+; Level palettes: 16 x (R, G, B) 6-bit DAC values per 48-byte block, selected per level through
+; LevelPaletteTable (ds:2D00) and loaded into DAC 0..15. One block (2C2Ch) has no table entry.
+; DATA: palette: ds:2AACh, levels 6h, Fh
+    db 00h, 00h, 00h, 38h, 28h, 20h, 28h, 18h, 10h, 20h, 10h, 08h
+    db 18h, 18h, 24h, 28h, 00h, 08h, 00h, 00h, 00h, 38h, 30h, 08h
+    db 18h, 1Ch, 2Ch, 18h, 24h, 2Ch, 28h, 30h, 38h, 34h, 20h, 14h
+    db 00h, 18h, 14h, 00h, 24h, 1Ch, 14h, 34h, 2Ch, 3Ch, 3Ch, 38h
+; DATA: palette: ds:2ADCh, levels 8h, 9h, Eh
+    db 00h, 00h, 00h, 38h, 28h, 20h, 28h, 18h, 10h, 20h, 10h, 08h
+    db 0Ch, 08h, 14h, 28h, 00h, 08h, 00h, 00h, 00h, 38h, 30h, 08h
+    db 00h, 0Eh, 00h, 00h, 14h, 00h, 00h, 1Ah, 00h, 0Ch, 0Ah, 02h
+    db 14h, 18h, 14h, 1Ch, 20h, 20h, 2Ch, 28h, 2Ch, 3Ch, 3Ch, 38h
+; DATA: palette: ds:2B0Ch, levels 4h
+    db 00h, 00h, 00h, 38h, 28h, 20h, 28h, 18h, 10h, 20h, 10h, 08h
+    db 10h, 28h, 38h, 28h, 00h, 08h, 04h, 04h, 00h, 38h, 30h, 08h
+    db 18h, 00h, 00h, 28h, 04h, 00h, 3Ch, 14h, 00h, 34h, 20h, 14h
+    db 20h, 14h, 24h, 28h, 1Ch, 3Ch, 2Ch, 2Ch, 3Ch, 34h, 38h, 3Ch
+; DATA: palette: ds:2B3Ch, levels 7h
+    db 00h, 00h, 00h, 38h, 28h, 20h, 28h, 18h, 10h, 20h, 10h, 08h
+    db 10h, 28h, 38h, 28h, 00h, 08h, 04h, 04h, 04h, 38h, 30h, 08h
+    db 00h, 10h, 10h, 00h, 20h, 10h, 08h, 30h, 08h, 14h, 08h, 00h
+    db 00h, 18h, 14h, 00h, 24h, 1Ch, 14h, 34h, 2Ch, 3Ch, 3Ch, 3Ch
+; DATA: palette: ds:2B6Ch, levels 5h
+    db 00h, 00h, 00h, 3Ch, 24h, 14h, 2Ch, 0Ch, 00h, 1Ch, 08h, 04h
+    db 3Ch, 30h, 28h, 28h, 00h, 08h, 04h, 04h, 04h, 3Ch, 2Ch, 08h
+    db 08h, 18h, 00h, 18h, 20h, 0Ch, 28h, 2Ch, 10h, 34h, 18h, 10h
+    db 24h, 08h, 18h, 2Ch, 18h, 24h, 34h, 24h, 30h, 3Ch, 34h, 38h
+; DATA: palette: ds:2B9Ch, levels 3h
+    db 00h, 00h, 00h, 38h, 28h, 20h, 28h, 18h, 10h, 20h, 10h, 08h
+    db 10h, 28h, 38h, 28h, 00h, 08h, 04h, 04h, 04h, 38h, 30h, 08h
+    db 00h, 14h, 14h, 00h, 20h, 14h, 08h, 30h, 1Ch, 34h, 20h, 14h
+    db 04h, 08h, 1Ch, 10h, 14h, 30h, 14h, 24h, 38h, 2Ch, 34h, 3Ch
+; DATA: palette: ds:2BCCh, levels 2h
+    db 00h, 00h, 00h, 38h, 28h, 20h, 28h, 18h, 10h, 20h, 10h, 08h
+    db 28h, 34h, 3Ch, 28h, 00h, 08h, 04h, 04h, 04h, 38h, 30h, 08h
+    db 00h, 14h, 18h, 00h, 20h, 1Ch, 00h, 30h, 28h, 08h, 14h, 0Ch
+    db 14h, 1Ch, 14h, 20h, 28h, 20h, 28h, 30h, 28h, 38h, 3Ch, 38h
+; DATA: palette: ds:2BFCh, levels 0h
+    db 00h, 00h, 00h, 38h, 28h, 20h, 28h, 18h, 10h, 20h, 10h, 08h
+    db 24h, 28h, 3Ch, 28h, 00h, 08h, 04h, 04h, 04h, 38h, 30h, 08h
+    db 00h, 18h, 10h, 08h, 20h, 0Ch, 08h, 30h, 18h, 14h, 10h, 0Ch
+    db 1Ch, 18h, 14h, 24h, 20h, 1Ch, 2Ch, 28h, 24h, 3Ch, 38h, 34h
+; DATA: palette: ds:2C2Ch, no LevelPaletteTable entry and no other reader (unused)
+    db 00h, 00h, 00h, 38h, 28h, 20h, 28h, 18h, 10h, 20h, 10h, 08h
+    db 2Ch, 28h, 3Ch, 28h, 00h, 08h, 04h, 04h, 04h, 38h, 30h, 08h
+    db 1Ch, 00h, 14h, 2Ch, 14h, 1Ch, 3Ch, 1Ch, 1Ch, 0Ch, 10h, 18h
+    db 10h, 14h, 20h, 14h, 1Ch, 2Ch, 1Ch, 28h, 34h, 2Ch, 38h, 3Ch
+; DATA: palette: ds:2C5Ch, levels 1h
+    db 00h, 00h, 00h, 38h, 28h, 20h, 28h, 18h, 10h, 20h, 10h, 08h
+    db 10h, 28h, 38h, 28h, 00h, 08h, 00h, 00h, 00h, 38h, 30h, 08h
+    db 00h, 18h, 10h, 08h, 20h, 0Ch, 08h, 30h, 18h, 10h, 10h, 10h
+    db 18h, 18h, 18h, 20h, 20h, 20h, 28h, 28h, 28h, 38h, 38h, 38h
+; DATA: palette: ds:2C8Ch, levels Ah, Bh, Ch
+    db 00h, 00h, 00h, 38h, 28h, 20h, 28h, 18h, 10h, 20h, 10h, 08h
+    db 10h, 28h, 38h, 28h, 00h, 08h, 00h, 00h, 00h, 38h, 30h, 08h
+    db 00h, 14h, 00h, 00h, 20h, 00h, 08h, 30h, 08h, 34h, 20h, 14h
+    db 1Ch, 08h, 08h, 28h, 14h, 14h, 3Ch, 28h, 28h, 38h, 38h, 38h
+; DATA: palette: ds:2CBCh, levels Dh
+    db 00h, 00h, 00h, 38h, 28h, 20h, 28h, 18h, 10h, 20h, 10h, 08h
+    db 10h, 28h, 38h, 28h, 00h, 08h, 00h, 00h, 00h, 38h, 30h, 08h
+    db 00h, 14h, 00h, 00h, 20h, 00h, 08h, 30h, 08h, 34h, 20h, 14h
+    db 14h, 18h, 1Ch, 1Ch, 20h, 24h, 28h, 28h, 2Ch, 38h, 38h, 38h
 WindRandA label byte
 ; DATA: WindRandA: workspace: set by NextWindRandom, ProgramEntry at run time; initial bytes 05
     db 05h
@@ -6398,13 +6378,13 @@ PlayerFrameWord label word
 ; DATA: PlayerFrameWord (render slot 1 +4): workspace: set by AdvancePlayerAnim, ApplyAirMotionAnim +8 at run time; zero initially; read by CeilingTileHeadBump, UpdatePlayerCollision +3
     db 00h
 PlayerFrameHigh label byte
-; DATA: PlayerFrameHigh (render slot 1 +5): purpose unknown: read by RunLevelIntroScene, UpdatePlayerStateCharge +2; no direct writer found; zero initially
+; DATA: render slot 1 field, written through word stores to the field it belongs to; read by RunLevelIntroScene, UpdatePlayerStateCharge +2; zero initially
     db 00h
 PlayerVelX label word
 ; DATA: PlayerVelX (render slot 1 +6): workspace: set by ApplyBossPartContact, ApplyPlayerAcceleration +9 at run time; zero initially; read by UpdateHorizontalCamera, UpdatePlayer +9
     db 00h
 PlayerVelXHigh label byte
-; DATA: PlayerVelXHigh (render slot 1 +7): purpose unknown: read by UpdateHorizontalCamera, UpdatePlayerStateCharge +2; no direct writer found; zero initially
+; DATA: render slot 1 field, written through word stores to the field it belongs to; read by UpdateHorizontalCamera, UpdatePlayerStateCharge +2; zero initially
     db 00h
 MotionShift label byte
 ; DATA: MotionShift (render slot 1 +8): workspace: set by ApplyBossPartContact, GroundTileLandTraction1 +7 at run time; zero initially; read by ApplyPlayerAcceleration, ApplyPlayerFriction
@@ -6424,7 +6404,7 @@ PlayerVelY label word
 PlayerVelYHigh label byte
 ; High (sign) byte of PlayerVelY (player record +0Fh). ProcessPlayerContacts reads it as the
 ; "not rising" test of a stomp (>= 0 signed).
-; DATA: render slot 1 +15: purpose unknown: read by ProcessPlayerContacts; no direct writer found; zero initially
+; DATA: render slot 1 field, written through word stores to the field it belongs to; read by ProcessPlayerContacts; zero initially
     db 00h
 SubAnimKey label byte
 ; DATA: SubAnimKey (render slot 1 +16): workspace: set by ProcessPlayerContacts, ResetLevelState +5 at run time; zero initially
@@ -6557,7 +6537,7 @@ FrameDataOffsets label word
 MapMarkerFrameOffset label word
 ; Element 457 of FrameDataOffsets: offset of sprite frame 457, the world-map stage marker (40
 ;   x 34 px).
-; DATA: purpose unknown: read by ShowWorldMapScrollIn; no direct writer found; zero initially
+; DATA: workspace: written by LoadSpriteSheet (BuildFrameOffsets, indexed store); read by ShowWorldMapScrollIn; zero initially
     db 00h, 00h, 00h, 00h, 00h, 00h, 00h, 00h, 00h, 00h, 00h, 00h
     db 00h, 00h
 FrameDataSegments label word
@@ -6565,7 +6545,7 @@ FrameDataSegments label word
     db 914 dup(0)
 MapMarkerFrameSegment label word
 ; Element 457 of FrameDataSegments: segment of sprite frame 457 (the world-map stage marker).
-; DATA: purpose unknown: read by ShowWorldMapScrollIn; no direct writer found; zero initially
+; DATA: workspace: written by LoadSpriteSheet (BuildFrameOffsets, indexed store); read by ShowWorldMapScrollIn; zero initially
     db 00h, 00h, 00h, 00h, 00h, 00h, 00h, 00h, 00h, 00h, 00h, 00h
     db 00h, 00h
 AnimPhase0Table label byte
@@ -6629,7 +6609,7 @@ CheckpointY label word
 CeilingPushPtr label word
 ; Pointer to an X/Y record that CeilingTileHeadBump's push branch moves by +-16. Never written:
 ; it stays 0, so the branch uses ds:0000 (the 'KEYB.SQZ' text: X 454Bh, Y 4259h, cell 2554h).
-; DATA: purpose unknown: read by CeilingTileHeadBump; no direct writer found; zero initially
+; DATA: never written (stays 0); read by CeilingTileHeadBump (see the push branch quirk above)
     db 00h, 00h, 00h, 00h, 00h, 00h, 00h, 00h, 00h, 00h, 00h, 00h
 AnimVisibleFlag label byte
 ; DATA: AnimVisibleFlag: workspace: set by AnimateTiles, ApplyCellChangeRecord +2 at run time; zero initially
@@ -6877,24 +6857,44 @@ FlakeTable label word
 ; 256 flake words (6CA9h..6EA8h): byte address in the play field (40 bytes per row, < 1B58h);
 ; pixel mask 02h shl ((low byte rol 1) & 3). The 20 firefly records follow at 6EA9h.
 ; DATA: FlakeTable: workspace: set by UpdateWindAndFlakes at run time; zero initially
-    db 676 dup(0)
-; DATA: purpose unknown: no reference found (searched routine accessors); initial bytes 24
+    db 672 dup(0)
+; DATA: padding/unused: 4 bytes after the firefly records (their loops stop at 6F49h)
+    db 00h, 00h, 00h, 00h
+; DATA: padding/unused: no reader (initial 24h)
     db 24h
-; DATA: padding/unused: no reference found (searched routine accessors; hex refs ULE3:751)
-    db 18 dup(0)
-; DATA: purpose unknown: no reference found (searched routine accessors); initial non-zero bytes
-    db 01h, 00h, 00h, 00h, 0Ah, 00h, 00h, 00h, 64h, 00h, 00h, 00h
-    db 0E8h, 03h, 00h, 00h, 10h, 27h, 01h, 00h, 0A0h, 86h, 0Fh, 00h
-    db 40h, 42h, 98h, 00h, 80h, 96h, 0F5h, 05h, 00h, 0E1h, 9Ah, 3Bh
-    db 00h, 0CAh, 91h, 1Ch, 0F2h, 1Bh, 0E3h, 1Ch, 6Ch, 1Ch, 1Dh, 1Ch
+DecimalDigitBuffer label byte
+; FormatDecimal32 output: 10 ASCII digits (most significant first) at 6F4Eh..6F57h and a '$' at
+; 6F58h. The HUD score draws from 6F52h (the last 6 digits).
+; DATA: workspace: set by FormatDecimal32 at run time; zero initially
+    db 11 dup(0)
+; DATA: padding/unused: no reader
+    db 00h, 00h, 00h, 00h, 00h
+PowersOfTen label word
+; 10 entries of (high word, low word) = 1, 10, ..., 1000000000, ascending. FormatDecimal32 starts at
+; the last entry (6F82h) and walks down by 4.
+; DATA: table: 10 x (high, low) words, constant
+    db 00h, 00h, 01h, 00h, 00h, 00h, 0Ah, 00h, 00h, 00h, 64h, 00h
+    db 00h, 00h, 0E8h, 03h, 00h, 00h, 10h, 27h, 01h, 00h, 0A0h, 86h
+    db 0Fh, 00h, 40h, 42h, 98h, 00h, 80h, 96h, 0F5h, 05h, 00h, 0E1h
+    db 9Ah, 3Bh, 00h, 0CAh
+BonusLetterPositions label word
+; HUD positions (draw-page offsets) of the five BONUS letters, indexed by letter (UpdateHud).
+; DATA: table: 5 words, constant
+    db 91h, 1Ch, 0F2h, 1Bh, 0E3h, 1Ch, 6Ch, 1Ch, 1Dh, 1Ch
 SineTable label byte
 ; DATA: SineTable: initialized state: read by RunIrisClose, SetChildOrbitPosition; no direct writer found; initial non-zero bytes
     db 00h, 01h, 03h, 04h, 06h, 07h, 09h, 0Ah, 0Ch, 0Eh, 0Fh, 11h
     db 12h, 14h, 15h, 17h, 18h, 19h, 1Bh, 1Ch, 1Eh, 1Fh, 20h, 22h
     db 23h, 24h
-; DATA: text
-    db '&', 27h, '()*,-./012345667899:;;<<==>>>???????@???????>>>==<<;;:998766543210/.-,*)(', 27h, '&$'
-; DATA: purpose unknown: no reference found (searched routine accessors); initial non-zero bytes
+; DATA: continuation of SineTable (the classifier split the table by byte pattern)
+    db 26h, 27h, 28h, 29h, 2Ah, 2Ch, 2Dh, 2Eh, 2Fh, 30h, 31h, 32h
+    db 33h, 34h, 35h, 36h, 36h, 37h, 38h, 39h, 39h, 3Ah, 3Bh, 3Bh
+    db 3Ch, 3Ch, 3Dh, 3Dh, 3Eh, 3Eh, 3Eh, 3Fh, 3Fh, 3Fh, 3Fh, 3Fh
+    db 3Fh, 3Fh, 40h, 3Fh, 3Fh, 3Fh, 3Fh, 3Fh, 3Fh, 3Fh, 3Eh, 3Eh
+    db 3Eh, 3Dh, 3Dh, 3Ch, 3Ch, 3Bh, 3Bh, 3Ah, 39h, 39h, 38h, 37h
+    db 36h, 36h, 35h, 34h, 33h, 32h, 31h, 30h, 2Fh, 2Eh, 2Dh, 2Ch
+    db 2Ah, 29h, 28h, 27h, 26h, 24h
+; DATA: continuation of SineTable (the classifier split the table by byte pattern)
     db 23h, 22h, 20h, 1Fh, 1Eh, 1Ch, 1Bh, 19h, 18h, 17h, 15h, 14h
     db 12h, 11h, 0Fh, 0Eh, 0Ch, 0Ah, 09h, 07h, 06h, 04h, 03h, 01h
     db 0FFh, 0FEh, 0FCh, 0FBh, 0F9h, 0F8h, 0F6h, 0F5h, 0F3h, 0F1h, 0F0h, 0EEh
@@ -6913,9 +6913,12 @@ SineTable label byte
 ;   UpdateGameOverSprites
 ; (creature orbit Y), objects and render orbit code. Only the first 256 bytes are the table.
 CosineTable label byte
-; DATA: text
-    db '@???????>>>==<<;;:998766543210/.-,*)(', 27h, '&$'
-; DATA: purpose unknown: no reference found (searched routine accessors); initial non-zero bytes
+; DATA: table: cosine, 256 signed bytes (amplitude 40h), constant
+    db 40h, 3Fh, 3Fh, 3Fh, 3Fh, 3Fh, 3Fh, 3Fh, 3Eh, 3Eh, 3Eh, 3Dh
+    db 3Dh, 3Ch, 3Ch, 3Bh, 3Bh, 3Ah, 39h, 39h, 38h, 37h, 36h, 36h
+    db 35h, 34h, 33h, 32h, 31h, 30h, 2Fh, 2Eh, 2Dh, 2Ch, 2Ah, 29h
+    db 28h, 27h, 26h, 24h
+; DATA: continuation of CosineTable (the classifier split the table by byte pattern)
     db 23h, 22h, 20h, 1Fh, 1Eh, 1Ch, 1Bh, 19h, 18h, 17h, 15h, 14h
     db 12h, 11h, 0Fh, 0Eh, 0Ch, 0Ah, 09h, 07h, 06h, 04h, 03h, 01h
     db 00h, 0FEh, 0FCh, 0FBh, 0F9h, 0F8h, 0F6h, 0F5h, 0F3h, 0F1h, 0F0h, 0EEh
@@ -6943,9 +6946,9 @@ FrameWidths label byte
 FrameHeights label byte
 ; DATA: FrameHeights: initialized state: read by LoadSpriteSheet, TestHitboxOverlap +2; no direct writer found; initial non-zero bytes
     db 24h, 20h, 23h, 18h, 24h
-; DATA: text
-    db ' " % % $'
-; DATA: purpose unknown: no reference found (searched routine accessors); initial non-zero bytes
+; DATA: continuation of FrameHeights (the classifier split the table by byte pattern)
+    db 20h, 22h, 20h, 25h, 20h, 25h, 20h, 24h
+; DATA: continuation of FrameHeights (the classifier split the table by byte pattern)
     db 20h, 23h, 20h, 23h, 20h, 23h, 18h, 23h, 20h, 26h, 28h, 1Fh
     db 30h, 1Fh, 20h, 1Fh, 20h, 24h, 18h, 20h, 28h, 1Eh, 28h, 1Fh
     db 28h, 1Fh, 20h, 1Eh, 18h, 1Eh, 20h, 1Fh, 18h, 1Eh, 18h, 20h
@@ -7153,7 +7156,11 @@ JumpArcVelTable label word
 ProjectileKindHandlers label word
     dw offset ApplyProjectileHeavy
     dw offset ApplyProjectileLight
-; DATA: purpose unknown: no reference found (searched routine accessors); initial non-zero bytes
+WeaponOverlayRows label word
+; Weapon overlay tables 79F0h, 7A32h, 7A74h, 7ABCh (pointed to by WeaponOverlayTable below): 8-byte
+; rows of body frame key, overlay frame, dx, dy; 55AAh ends a table, and a throwing weapon
+; follows it with projectile VelX, VelY and its frame script (player.md).
+; DATA: table: weapon overlay rows, constant
     db 22h, 00h, 3Ah, 00h, 0Bh, 00h, 10h, 00h, 23h, 00h, 3Bh, 00h
     db 07h, 00h, 19h, 00h, 24h, 00h, 3Ch, 00h, 0E9h, 0FFh, 02h, 00h
     db 25h, 00h, 3Dh, 00h, 0Bh, 00h, 03h, 00h, 26h, 00h, 3Eh, 00h
@@ -7256,14 +7263,14 @@ InputAnimTable label byte
 AnimSeqPtrTable label word
 ; DATA: AnimSeqPtrTable: initialized state: read by SetPlayerAnim, SetPlayerAnimLocked +3; no direct writer found; initial non-zero bytes
     db 9Fh, 7Bh, 0A7h, 7Bh, 0DBh, 7Bh, 0E7h, 7Bh, 0F7h
-; DATA: text
-    db '{)|?|S|g|', 0
-; DATA: purpose unknown: no reference found (searched routine accessors); initial non-zero bytes
+; DATA: continuation of AnimSeqPtrTable (the classifier split the table by byte pattern)
+    db 7Bh, 29h, 7Ch, 3Fh, 7Ch, 53h, 7Ch, 67h, 7Ch, 00h
+; DATA: continuation of AnimSeqPtrTable (the classifier split the table by byte pattern)
     db 00h, 00h, 00h, 00h, 00h, 00h, 00h, 00h, 00h, 00h, 00h, 00h
     db 00h, 7Dh, 7Ch, 0AFh, 7Ch, 6Bh, 7Ch, 0D1h, 7Ch
 ; DATA: padding/unused: no reference found (searched routine accessors)
     db 24 dup(0)
-; DATA: purpose unknown: no reference found (searched routine accessors); initial non-zero bytes (LEN also covers StateHandlers)
+; DATA: continuation of AnimSeqPtrTable (the classifier split the table by byte pattern)
     db 0A3h, 7Bh, 0C1h, 7Bh, 00h, 00h, 0A3h, 7Bh, 0A3h, 7Bh, 0A3h, 7Bh
     db 0A3h, 7Bh, 0A3h, 7Bh
 StateHandlers label word
@@ -7334,13 +7341,13 @@ TileFlagsTable label byte
 ; DATA: table: tile flags, 256 x byte (&0Fh handler, 40h foreground, 10h side-solid); filled by LoadLevel from the level file (step 5 copy 7E5Eh..9202h)
     db 256 dup(0)
 CameraBandTopRow label word
-; DATA: CameraBandTopRow: purpose unknown: read by UpdateVerticalCamera; no direct writer found; zero initially
+; DATA: level data: written by LoadLevel (block copy from the level file) and ResetLevelState (template copy); read by UpdateVerticalCamera; zero initially
     db 00h, 00h
 LevelStartX label word
-; DATA: LevelStartX: purpose unknown: read by LoadLevel, ResetRenderSlots; no direct writer found; zero initially
+; DATA: level data: written by LoadLevel (block copy from the level file) and ResetLevelState (template copy); read by LoadLevel, ResetRenderSlots; zero initially
     db 00h, 00h
 LevelStartY label word
-; DATA: LevelStartY: purpose unknown: read by LoadLevel, ResetRenderSlots; no direct writer found; zero initially
+; DATA: level data: written by LoadLevel (block copy from the level file) and ResetLevelState (template copy); read by LoadLevel, ResetRenderSlots; zero initially
     db 00h, 00h
 CameraRightLimitCol label word
 ; DATA: CameraRightLimitCol: workspace: set by TryCaveTrigger at run time; zero initially; read by ScrollViewRight, UpdatePlayer
@@ -7379,15 +7386,15 @@ TileSolidProps label byte
 BossMinX label word
 ; Boss level data (template 9203h -> 815Eh): BossMinX..BossMaxX bound BossX (signed; a move
 ; outside is dropped, the velocity kept). Level 2: 0C70h..0FD0h, level 8: 0680h..08C0h.
-; DATA: purpose unknown: read by UpdateBossFight; no direct writer found; zero initially
+; DATA: level data: written by LoadLevel (block copy from the level file) and ResetLevelState (template copy); read by UpdateBossFight; zero initially
     db 00h, 00h
 BossMaxX label word
-; DATA: purpose unknown: read by UpdateBossFight; no direct writer found; zero initially
+; DATA: level data: written by LoadLevel (block copy from the level file) and ResetLevelState (template copy); read by UpdateBossFight; zero initially
     db 00h, 00h
 BossLevelFactor label byte
 ; Per-level boss factor (level 2: 2, level 8: 3): aimed-jump reach 50h * factor px, and
 ; BossCounter loses 4 - factor per player contact.
-; DATA: purpose unknown: read by ApplyBossPartContact, UpdateBossFight; no direct writer found; zero initially
+; DATA: level data: written by LoadLevel (block copy from the level file) and ResetLevelState (template copy); read by ApplyBossPartContact, UpdateBossFight; zero initially
     db 00h
 BossEnergy label word
 ; DATA: BossEnergy: workspace: set by CheckBossHits at run time; zero initially; read by UpdateBossFight
@@ -7406,7 +7413,11 @@ BossX label word
 BossY label word
 ; DATA: BossY: word; written by UpdateBossFight; zero initially
     db 2 dup(0)
-; DATA: purpose unknown: zero buffer after BossY; no direct reference found
+LevelTemplate label byte
+; Pristine copy of the mutable level block 815Eh..9202h (10A5h bytes): written by LoadLevel after
+; the level file is copied in, copied back over 815Eh by ResetLevelState at every level start
+; and respawn (game-state.md section 2).
+; DATA: workspace: set by LoadLevel at run time; zero initially; read by ResetLevelState
     db 4261 dup(0)
 CellChangeMarks label byte
 ; 80 bytes, one per cell-change record (8C8Dh). Flood fill of TriggerCellChangeGroup: 1 = revealed
@@ -7895,149 +7906,135 @@ ChildScriptTable label word
     db 2Dh, 00h, 0F4h, 0FFh, 00h, 7Dh, 2Eh, 00h, 0FEh, 0FFh, 3Eh, 00h
     db 3Eh, 00h, 3Fh, 00h, 3Fh, 00h, 0F8h, 0FFh, 00h, 7Dh, 3Eh, 00h
     db 0FEh, 0FFh, 57h, 00h, 57h, 00h, 58h, 00h, 58h, 00h, 0F8h, 0FFh
-    db 00h, 7Dh, 59h, 00h, 0FEh, 0FFh, 00h, 00h, 00h, 0Fh, 12h, 18h
-    db 0Ch, 0Fh, 15h, 09h, 0Ch, 12h, 00h, 0Fh, 12h, 0Ch, 0Ch, 12h
-    db 00h, 00h, 00h, 00h, 15h, 18h, 00h, 0Ch, 0Ch, 00h, 0Fh, 0Fh
-    db 06h, 12h, 12h, 00h, 09h, 0Ch, 00h, 0Ch, 12h, 00h, 0Fh, 18h
-    db 00h, 12h, 1Bh, 0Fh, 15h, 1Bh, 00h, 00h, 00h
-; DATA: text
-    db '8?.6:$'
-; DATA: purpose unknown: no reference found (searched routine accessors); initial non-zero bytes
-    db 35h, 35h, 1Bh, 30h, 2Ah, 14h, 2Bh, 1Fh, 0Dh, 26h, 14h, 08h
-    db 21h, 0Ah, 03h, 1Ch, 00h, 00h, 06h, 00h, 00h, 28h, 1Ch, 14h
-    db 0Eh, 0Ch, 0Eh, 06h, 0Ah, 0Ah, 3Ah, 12h, 20h, 3Ah, 12h, 20h
-    db 3Ah, 12h, 20h, 28h, 00h, 08h, 3Ch, 2Ch, 10h, 34h, 20h, 00h
-; DATA: text
-    db '80(<4 <8(<<0,$'
-; DATA: purpose unknown: no reference found (searched routine accessors); initial non-zero bytes
-    db 24h, 0Ch, 10h, 04h, 10h, 18h, 08h, 14h, 20h, 0Ch, 1Ch, 28h
-    db 1Ch, 20h, 2Ch, 20h, 24h
-; DATA: text
-    db '4$'
-; DATA: text
-    db ',<,0,(', 0
-; DATA: purpose unknown: no reference found (searched routine accessors); initial non-zero bytes
-    db 00h, 00h, 3Ch, 3Ch, 3Ch, 38h, 28h, 20h, 28h, 18h, 10h, 20h
-    db 10h, 08h, 14h, 10h, 14h, 18h, 00h, 00h, 18h, 14h, 18h, 18h
-    db 18h, 1Ch, 20h, 20h, 1Ch, 24h, 1Ch, 1Ch, 28h, 20h, 18h, 18h
-    db 24h, 18h, 14h, 0Ch, 14h, 38h, 38h, 38h, 28h, 28h, 28h, 14h
-    db 0Ch, 14h, 1Ch, 0Ch, 14h, 2Eh, 24h, 1Eh, 32h, 28h, 20h, 35h
-    db 2Eh, 25h, 35h, 2Eh, 25h, 38h, 34h, 2Ch, 14h, 0Ch, 14h, 14h
-    db 12h, 08h, 10h, 12h, 0Ah, 00h, 00h, 00h, 38h, 34h, 2Ch, 18h
-    db 0Ch, 10h, 14h, 10h, 14h, 14h, 10h, 14h, 14h, 0Ch, 14h, 14h
-    db 0Ch, 14h, 14h, 10h, 14h, 00h, 0Ah, 14h, 0Eh, 06h, 10h, 06h
-    db 00h, 00h, 06h, 00h, 00h, 06h, 00h, 00h, 06h, 00h, 00h, 06h
-    db 00h, 00h, 06h, 00h, 00h, 06h, 00h, 00h, 06h, 00h, 00h, 06h
-    db 00h, 00h, 06h, 00h, 00h, 06h, 00h, 00h, 06h, 00h, 00h, 06h
-    db 00h, 00h, 06h, 00h, 00h, 06h, 00h, 00h, 06h, 00h, 00h, 06h
-    db 00h, 00h, 06h, 00h, 00h, 06h, 00h, 00h, 06h, 00h, 00h, 1Ch
-    db 00h, 00h, 1Ch, 00h, 00h, 1Ch, 00h, 00h, 1Ch, 00h, 00h, 1Ch
-    db 00h, 00h, 1Ch, 00h, 00h, 1Ch, 00h, 00h, 1Ch, 00h, 00h, 1Ch
-    db 00h, 00h, 1Ch, 00h, 00h, 1Ch, 00h, 00h, 1Ch, 00h, 00h, 1Ch
-    db 00h, 00h, 1Ch, 00h, 00h, 1Ch, 00h, 00h, 1Ch, 00h, 00h, 1Ch
-    db 00h, 00h, 1Ch, 00h, 00h, 1Ch, 00h, 00h, 1Ch, 00h, 00h, 1Ch
-    db 00h, 00h, 21h, 0Ah, 03h, 21h, 09h, 03h, 21h, 09h, 03h, 21h
-    db 09h, 03h, 21h, 09h, 03h, 21h, 09h, 03h, 21h, 09h, 03h, 21h
-    db 09h, 03h, 21h, 09h, 03h, 21h, 09h, 03h, 21h, 09h, 03h, 21h
-    db 09h, 03h, 21h, 09h, 03h, 21h, 09h, 03h, 21h, 09h, 03h, 21h
-    db 09h, 03h, 21h, 09h, 03h, 21h, 09h, 03h, 21h, 09h, 03h, 26h
-    db 14h, 08h, 26h, 14h, 08h, 26h, 14h, 08h, 26h, 14h, 08h, 26h
-    db 14h, 08h, 26h, 14h, 08h, 26h, 14h, 08h, 26h, 14h, 08h, 26h
-    db 14h, 08h, 26h, 14h, 08h, 26h, 14h, 08h, 26h, 14h, 08h, 26h
-    db 14h, 08h, 26h, 14h, 08h, 26h, 14h, 08h, 26h, 14h, 08h, 26h
-    db 14h, 08h, 26h, 14h, 08h, 26h, 14h, 08h, 26h, 14h, 08h, 2Bh
-    db 1Fh, 0Dh, 2Bh, 1Eh, 0Dh, 2Bh, 1Eh, 0Dh, 2Bh, 1Eh, 0Dh, 2Bh
-    db 1Eh, 0Dh, 2Bh, 1Eh, 0Dh, 2Bh, 1Eh, 0Dh, 2Bh, 1Eh, 0Dh, 2Bh
-    db 1Eh, 0Dh, 2Bh, 1Eh, 0Dh, 2Bh, 1Eh, 0Dh, 2Bh, 1Eh, 0Dh, 2Bh
-    db 1Eh, 0Dh, 2Bh, 1Eh, 0Dh, 2Bh, 1Eh, 0Dh, 2Bh, 1Eh, 0Dh, 2Bh
-    db 1Eh, 0Dh, 2Bh, 1Eh, 0Dh, 2Bh, 1Eh, 0Dh, 2Bh, 1Eh, 0Dh, 30h
-    db 2Ah, 14h, 30h, 29h, 14h, 30h, 29h, 14h, 30h, 29h, 14h, 30h
-    db 29h, 14h, 30h, 29h, 14h, 30h, 29h, 14h, 30h, 29h, 14h, 30h
-    db 29h, 14h, 30h, 29h, 14h, 30h, 29h, 14h, 30h, 29h, 14h, 30h
-    db 29h, 14h, 30h, 29h, 14h, 30h, 29h, 14h, 30h, 29h, 14h, 30h
-    db 29h, 14h, 30h, 29h, 14h, 30h, 29h, 14h, 30h, 29h, 14h, 35h
-    db 35h, 1Bh, 35h, 34h, 1Bh, 35h, 34h, 1Bh, 35h, 34h, 1Bh, 35h
-    db 34h, 1Bh, 35h, 34h, 1Bh, 35h, 34h, 1Bh, 35h, 34h, 1Bh, 35h
-    db 34h, 1Bh, 35h, 34h, 1Bh, 35h, 34h, 1Bh, 35h, 34h, 1Bh, 35h
-    db 34h, 1Bh, 35h, 34h, 1Bh, 35h, 34h, 1Bh, 35h, 34h, 1Bh, 35h
-    db 34h, 1Bh, 35h, 34h, 1Bh, 35h, 34h, 1Bh, 35h, 34h, 1Bh, 36h
-    db 3Ah, 24h
-; DATA: text
-    db '6:$'
-; DATA: text
-    db '6:$'
-; DATA: text
-    db '6:$'
-; DATA: text
-    db '6:$'
-; DATA: text
-    db '6:$'
-; DATA: text
-    db '6:$'
-; DATA: text
-    db '6:$'
-; DATA: text
-    db '6:$'
-; DATA: text
-    db '6:$'
-; DATA: text
-    db '6:$'
-; DATA: text
-    db '6:$'
-; DATA: text
-    db '6:$'
-; DATA: text
-    db '6:$'
-; DATA: text
-    db '6:$'
-; DATA: text
-    db '6:$'
-; DATA: text
-    db '6:$'
-; DATA: text
-    db '6:$'
-; DATA: text
-    db '6:$'
-; DATA: text
-    db '6:$'
-; DATA: purpose unknown: no reference found (searched routine accessors); initial non-zero bytes
+    db 00h, 7Dh, 59h, 00h, 0FEh, 0FFh
+DarkPalette label byte
+; Dark palette: 16 x (R, G, B) 6-bit, the target of the dark-zone fade (StepPaletteFade: the level
+; palette moves toward it on fade-out and back on fade-in; effects.md).
+; DATA: palette: 48 bytes, constant
+    db 00h, 00h, 00h, 0Fh, 12h, 18h, 0Ch, 0Fh, 15h, 09h, 0Ch, 12h
+    db 00h, 0Fh, 12h, 0Ch, 0Ch, 12h, 00h, 00h, 00h, 00h, 15h, 18h
+    db 00h, 0Ch, 0Ch, 00h, 0Fh, 0Fh, 06h, 12h, 12h, 00h, 09h, 0Ch
+    db 00h, 0Ch, 12h, 00h, 0Fh, 18h, 00h, 12h, 1Bh, 0Fh, 15h, 1Bh
+PresentMorphPalette label byte
+; Target of the PRESENT title morph: 256 x (R, G, B) 6-bit; each pass moves every DAC component
+; 2 toward it and snaps when closer than 2 (ShowPresentTitle; frontend.md).
+; DATA: palette: 768 bytes, constant
+    db 00h, 00h, 00h, 38h, 3Fh, 2Eh, 36h, 3Ah, 24h, 35h, 35h, 1Bh
+    db 30h, 2Ah, 14h, 2Bh, 1Fh, 0Dh, 26h, 14h, 08h, 21h, 0Ah, 03h
+    db 1Ch, 00h, 00h, 06h, 00h, 00h, 28h, 1Ch, 14h, 0Eh, 0Ch, 0Eh
+    db 06h, 0Ah, 0Ah, 3Ah, 12h, 20h, 3Ah, 12h, 20h, 3Ah, 12h, 20h
+    db 28h, 00h, 08h, 3Ch, 2Ch, 10h, 34h, 20h, 00h, 38h, 30h, 28h
+    db 3Ch, 34h, 20h, 3Ch, 38h, 28h, 3Ch, 3Ch, 30h, 2Ch, 24h, 24h
+    db 0Ch, 10h, 04h, 10h, 18h, 08h, 14h, 20h, 0Ch, 1Ch, 28h, 1Ch
+    db 20h, 2Ch, 20h, 24h, 34h, 24h, 2Ch, 3Ch, 2Ch, 30h, 2Ch, 28h
+    db 00h, 00h, 00h, 3Ch, 3Ch, 3Ch, 38h, 28h, 20h, 28h, 18h, 10h
+    db 20h, 10h, 08h, 14h, 10h, 14h, 18h, 00h, 00h, 18h, 14h, 18h
+    db 18h, 18h, 1Ch, 20h, 20h, 1Ch, 24h, 1Ch, 1Ch, 28h, 20h, 18h
+    db 18h, 24h, 18h, 14h, 0Ch, 14h, 38h, 38h, 38h, 28h, 28h, 28h
+    db 14h, 0Ch, 14h, 1Ch, 0Ch, 14h, 2Eh, 24h, 1Eh, 32h, 28h, 20h
+    db 35h, 2Eh, 25h, 35h, 2Eh, 25h, 38h, 34h, 2Ch, 14h, 0Ch, 14h
+    db 14h, 12h, 08h, 10h, 12h, 0Ah, 00h, 00h, 00h, 38h, 34h, 2Ch
+    db 18h, 0Ch, 10h, 14h, 10h, 14h, 14h, 10h, 14h, 14h, 0Ch, 14h
+    db 14h, 0Ch, 14h, 14h, 10h, 14h, 00h, 0Ah, 14h, 0Eh, 06h, 10h
+    db 06h, 00h, 00h, 06h, 00h, 00h, 06h, 00h, 00h, 06h, 00h, 00h
+    db 06h, 00h, 00h, 06h, 00h, 00h, 06h, 00h, 00h, 06h, 00h, 00h
+    db 06h, 00h, 00h, 06h, 00h, 00h, 06h, 00h, 00h, 06h, 00h, 00h
+    db 06h, 00h, 00h, 06h, 00h, 00h, 06h, 00h, 00h, 06h, 00h, 00h
+    db 06h, 00h, 00h, 06h, 00h, 00h, 06h, 00h, 00h, 06h, 00h, 00h
+    db 1Ch, 00h, 00h, 1Ch, 00h, 00h, 1Ch, 00h, 00h, 1Ch, 00h, 00h
+    db 1Ch, 00h, 00h, 1Ch, 00h, 00h, 1Ch, 00h, 00h, 1Ch, 00h, 00h
+    db 1Ch, 00h, 00h, 1Ch, 00h, 00h, 1Ch, 00h, 00h, 1Ch, 00h, 00h
+    db 1Ch, 00h, 00h, 1Ch, 00h, 00h, 1Ch, 00h, 00h, 1Ch, 00h, 00h
+    db 1Ch, 00h, 00h, 1Ch, 00h, 00h, 1Ch, 00h, 00h, 1Ch, 00h, 00h
+    db 1Ch, 00h, 00h, 21h, 0Ah, 03h, 21h, 09h, 03h, 21h, 09h, 03h
+    db 21h, 09h, 03h, 21h, 09h, 03h, 21h, 09h, 03h, 21h, 09h, 03h
+    db 21h, 09h, 03h, 21h, 09h, 03h, 21h, 09h, 03h, 21h, 09h, 03h
+    db 21h, 09h, 03h, 21h, 09h, 03h, 21h, 09h, 03h, 21h, 09h, 03h
+    db 21h, 09h, 03h, 21h, 09h, 03h, 21h, 09h, 03h, 21h, 09h, 03h
+    db 26h, 14h, 08h, 26h, 14h, 08h, 26h, 14h, 08h, 26h, 14h, 08h
+    db 26h, 14h, 08h, 26h, 14h, 08h, 26h, 14h, 08h, 26h, 14h, 08h
+    db 26h, 14h, 08h, 26h, 14h, 08h, 26h, 14h, 08h, 26h, 14h, 08h
+    db 26h, 14h, 08h, 26h, 14h, 08h, 26h, 14h, 08h, 26h, 14h, 08h
+    db 26h, 14h, 08h, 26h, 14h, 08h, 26h, 14h, 08h, 26h, 14h, 08h
+    db 2Bh, 1Fh, 0Dh, 2Bh, 1Eh, 0Dh, 2Bh, 1Eh, 0Dh, 2Bh, 1Eh, 0Dh
+    db 2Bh, 1Eh, 0Dh, 2Bh, 1Eh, 0Dh, 2Bh, 1Eh, 0Dh, 2Bh, 1Eh, 0Dh
+    db 2Bh, 1Eh, 0Dh, 2Bh, 1Eh, 0Dh, 2Bh, 1Eh, 0Dh, 2Bh, 1Eh, 0Dh
+    db 2Bh, 1Eh, 0Dh, 2Bh, 1Eh, 0Dh, 2Bh, 1Eh, 0Dh, 2Bh, 1Eh, 0Dh
+    db 2Bh, 1Eh, 0Dh, 2Bh, 1Eh, 0Dh, 2Bh, 1Eh, 0Dh, 2Bh, 1Eh, 0Dh
+    db 30h, 2Ah, 14h, 30h, 29h, 14h, 30h, 29h, 14h, 30h, 29h, 14h
+    db 30h, 29h, 14h, 30h, 29h, 14h, 30h, 29h, 14h, 30h, 29h, 14h
+    db 30h, 29h, 14h, 30h, 29h, 14h, 30h, 29h, 14h, 30h, 29h, 14h
+    db 30h, 29h, 14h, 30h, 29h, 14h, 30h, 29h, 14h, 30h, 29h, 14h
+    db 30h, 29h, 14h, 30h, 29h, 14h, 30h, 29h, 14h, 30h, 29h, 14h
+    db 35h, 35h, 1Bh, 35h, 34h, 1Bh, 35h, 34h, 1Bh, 35h, 34h, 1Bh
+    db 35h, 34h, 1Bh, 35h, 34h, 1Bh, 35h, 34h, 1Bh, 35h, 34h, 1Bh
+    db 35h, 34h, 1Bh, 35h, 34h, 1Bh, 35h, 34h, 1Bh, 35h, 34h, 1Bh
+    db 35h, 34h, 1Bh, 35h, 34h, 1Bh, 35h, 34h, 1Bh, 35h, 34h, 1Bh
+    db 35h, 34h, 1Bh, 35h, 34h, 1Bh, 35h, 34h, 1Bh, 35h, 34h, 1Bh
+    db 36h, 3Ah, 24h, 36h, 3Ah, 24h, 36h, 3Ah, 24h, 36h, 3Ah, 24h
+    db 36h, 3Ah, 24h, 36h, 3Ah, 24h, 36h, 3Ah, 24h, 36h, 3Ah, 24h
+    db 36h, 3Ah, 24h, 36h, 3Ah, 24h, 36h, 3Ah, 24h, 36h, 3Ah, 24h
+    db 36h, 3Ah, 24h, 36h, 3Ah, 24h, 36h, 3Ah, 24h, 36h, 3Ah, 24h
+    db 36h, 3Ah, 24h, 36h, 3Ah, 24h, 36h, 3Ah, 24h, 36h, 3Ah, 24h
     db 38h, 3Fh, 2Eh, 38h, 3Fh, 2Eh, 38h, 3Fh, 2Eh, 38h, 3Fh, 2Eh
     db 38h, 3Fh, 2Eh, 38h, 3Fh, 2Eh, 38h, 3Fh, 2Eh, 38h, 3Fh, 2Eh
     db 38h, 3Fh, 2Eh, 38h, 3Fh, 2Eh, 38h, 3Fh, 2Eh, 38h, 3Fh, 2Eh
     db 38h, 3Fh, 2Eh, 38h, 3Fh, 2Eh, 38h, 3Fh, 2Eh, 38h, 3Fh, 2Eh
     db 38h, 3Fh, 2Eh, 38h, 3Fh, 2Eh, 38h, 3Fh, 2Eh, 38h, 3Fh, 2Eh
     db 3Ah, 12h, 22h, 3Ah, 12h, 22h, 3Ah, 12h, 22h, 3Ah, 12h, 22h
-    db 3Ah, 12h, 22h, 3Ah, 12h, 22h, 3Ah, 12h
-; DATA: text
-    db '"???', 0
-; DATA: VGA DAC palette: 16 RGB triples (6-bit) for RunGameOverScreen
+    db 3Ah, 12h, 22h, 3Ah, 12h, 22h, 3Ah, 12h, 22h, 3Fh, 3Fh, 3Fh
+; DATA: padding/unused: no reader
+    db 00h
+GameOverPalette label byte
+; DAC 0..15 of the game-over screen (RunGameOverScreen, INT 10h AX=1012h).
+; DATA: palette: 48 bytes, constant
     db 00h, 00h, 00h, 38h, 28h, 20h, 28h, 18h, 10h, 20h, 10h, 08h
     db 04h, 00h, 1Ch, 28h, 00h, 08h, 00h, 04h, 10h, 38h, 30h, 08h
     db 00h, 14h, 00h, 00h, 20h, 00h, 08h, 30h, 08h, 34h, 20h, 14h
     db 00h, 10h, 24h, 14h, 20h, 24h, 20h, 28h, 2Ch, 38h, 38h, 38h
-; DATA: purpose unknown: no reference found (searched routine accessors); initial non-zero bytes
-    db 47h, 41h, 4Dh, 45h, 4Fh, 56h, 45h, 52h, 01h, 00h, 01h, 00h
-    db 02h, 00h, 02h, 00h, 03h, 00h, 03h, 00h, 02h, 00h, 02h, 00h
-    db 0F0h, 0FFh, 26h, 00h, 26h, 00h, 26h, 00h, 26h, 00h, 25h, 00h
-    db 25h, 00h, 25h, 00h, 25h, 00h, 27h, 00h, 27h, 00h, 27h, 00h
-    db 27h, 00h, 25h, 00h, 25h, 00h, 25h, 00h, 25h, 00h, 0E0h, 0FFh
-    db 81h, 00h, 81h, 00h, 81h, 00h, 82h, 00h, 82h, 00h, 82h, 00h
-    db 83h, 00h, 83h, 00h, 83h, 00h, 0EEh, 0FFh
-; DATA: text
-    db '--1234567890----A-E-----------A-DF------------C-B-------------------------------------------------------------------------------'
-; DATA: VGA DAC palette: 16 RGB triples (6-bit) for the map screen (INT 10h 1012h)
-    db 0
-; DATA: VGA DAC palette continued from B0E8h: 16 RGB triples (6-bit) for the map screen
-    db 00h, 00h, 38h, 28h, 20h, 28h, 18h, 10h, 20h, 10h, 08h, 10h
-    db 28h, 38h, 28h, 00h, 08h, 00h, 00h, 00h, 38h, 30h, 08h, 00h
-    db 14h, 00h, 00h, 20h, 00h, 08h, 30h, 08h, 34h, 20h, 14h, 14h
-    db 18h, 1Ch, 1Ch, 20h, 24h, 28h, 28h, 2Ch, 38h, 38h, 38h
-; DATA: VGA DAC palette: 16 RGB triples (6-bit) for RunCallbackMapScreen
-    db 08h
-    db 10h, 1Ch, 00h, 04h, 04h, 0Ch, 14h, 20h, 10h, 18h, 20h, 38h
-    db 30h, 08h, 38h, 30h, 08h, 38h, 30h, 08h, 38h, 30h, 08h, 34h
-    db 20h, 14h, 34h, 20h, 14h, 34h, 20h, 14h, 34h, 20h, 14h, 00h
-    db 00h, 00h, 00h, 00h, 00h, 00h, 00h, 00h, 00h, 00h, 00h
+GameOverLetters label byte
+; The letters G A M E O V E R, one sprite each (RunGameOverScreen; frontend.md S14).
+; DATA: text: 8 letters, no terminator
+    db 47h, 41h, 4Dh, 45h, 4Fh, 56h, 45h, 52h
+GameOverOrbitPaths label word
+; Script word lists of the three orbiting game-over creatures (frame = word + 138h, a negative word
+; jumps back): paths at B020h, B032h and B054h (RunGameOverScreen; frontend.md S14).
+; DATA: table: 3 frame scripts, constant
+    db 01h, 00h, 01h, 00h, 02h, 00h, 02h, 00h, 03h, 00h, 03h, 00h
+    db 02h, 00h, 02h, 00h, 0F0h, 0FFh, 26h, 00h, 26h, 00h, 26h, 00h
+    db 26h, 00h, 25h, 00h, 25h, 00h, 25h, 00h, 25h, 00h, 27h, 00h
+    db 27h, 00h, 27h, 00h, 27h, 00h, 25h, 00h, 25h, 00h, 25h, 00h
+    db 25h, 00h, 0E0h, 0FFh, 81h, 00h, 81h, 00h, 81h, 00h, 82h, 00h
+    db 82h, 00h, 82h, 00h, 83h, 00h, 83h, 00h, 83h, 00h, 0EEh, 0FFh
+CodeScanCharTable label byte
+; ENTER CODE key map, indexed by scan code: '0'..'9' from keys 02h..0Bh, 'A'..'F' from both
+; layouts' letter keys, '-' otherwise (UpdateCodeEntryFrame; passwords.md).
+; DATA: table: 128 bytes, constant
+    db 2Dh, 2Dh, 31h, 32h, 33h, 34h, 35h, 36h, 37h, 38h, 39h, 30h
+    db 2Dh, 2Dh, 2Dh, 2Dh, 41h, 2Dh, 45h, 2Dh, 2Dh, 2Dh, 2Dh, 2Dh
+    db 2Dh, 2Dh, 2Dh, 2Dh, 2Dh, 2Dh, 41h, 2Dh, 44h, 46h, 2Dh, 2Dh
+    db 2Dh, 2Dh, 2Dh, 2Dh, 2Dh, 2Dh, 2Dh, 2Dh, 2Dh, 2Dh, 43h, 2Dh
+    db 42h, 2Dh, 2Dh, 2Dh, 2Dh, 2Dh, 2Dh, 2Dh, 2Dh, 2Dh, 2Dh, 2Dh
+    db 2Dh, 2Dh, 2Dh, 2Dh, 2Dh, 2Dh, 2Dh, 2Dh, 2Dh, 2Dh, 2Dh, 2Dh
+    db 2Dh, 2Dh, 2Dh, 2Dh, 2Dh, 2Dh, 2Dh, 2Dh, 2Dh, 2Dh, 2Dh, 2Dh
+    db 2Dh, 2Dh, 2Dh, 2Dh, 2Dh, 2Dh, 2Dh, 2Dh, 2Dh, 2Dh, 2Dh, 2Dh
+    db 2Dh, 2Dh, 2Dh, 2Dh, 2Dh, 2Dh, 2Dh, 2Dh, 2Dh, 2Dh, 2Dh, 2Dh
+    db 2Dh, 2Dh, 2Dh, 2Dh, 2Dh, 2Dh, 2Dh, 2Dh, 2Dh, 2Dh, 2Dh, 2Dh
+    db 2Dh, 2Dh, 2Dh, 2Dh, 2Dh, 2Dh, 2Dh, 2Dh
+WorldMapPalette label byte
+; DAC 0..15 of the world-map picture MAP.SQZ (ShowWorldMapScrollIn; assets.md "World map").
+; DATA: palette: 48 bytes, constant
+    db 00h, 00h, 00h, 38h, 28h, 20h, 28h, 18h, 10h, 20h, 10h, 08h
+    db 10h, 28h, 38h, 28h, 00h, 08h, 00h, 00h, 00h, 38h, 30h, 08h
+    db 00h, 14h, 00h, 00h, 20h, 00h, 08h, 30h, 08h, 34h, 20h, 14h
+    db 14h, 18h, 1Ch, 1Ch, 20h, 24h, 28h, 28h, 2Ch, 38h, 38h, 38h
+MapScreenPalette label byte
+; DAC 0..15 of the map screen (RunCallbackMapScreen).
+; DATA: palette: 48 bytes, constant
+    db 08h, 10h, 1Ch, 00h, 04h, 04h, 0Ch, 14h, 20h, 10h, 18h, 20h
+    db 38h, 30h, 08h, 38h, 30h, 08h, 38h, 30h, 08h, 38h, 30h, 08h
+    db 34h, 20h, 14h, 34h, 20h, 14h, 34h, 20h, 14h, 34h, 20h, 14h
+    db 00h, 00h, 00h, 00h, 00h, 00h, 00h, 00h, 00h, 00h, 00h, 00h
 MapNodeTable label word
 ; Map stage nodes: 10 x (x, y) words in pixels for CurrentLevel 0..9, e.g. (5,85) (81,95) ...
 ;   (606,80).
@@ -8066,7 +8063,7 @@ ExpertFlag label byte
 ; Beginner (0) / expert (1) choice, ds:B197h. Written by UpdateModeSelectFrame (arrow keys toggle) and by an
 ; accepted ENTER CODE (index >= 10); persists between visits; copied to ExpertMode and DATA[083Dh] by
 ; RunFrontEnd's exit tail. ExpertMode is the copy the game reads (CASTLE gate, expert-only entities).
-; DATA: ExpertFlag: purpose unknown: read by RunFrontEnd; no direct writer found; zero initially
+; DATA: state: written by UpdateModeSelectFrame and UpdateCodeEntryFrame through ds:[0B197h]; read by RunFrontEnd; zero initially
     db 00h
 ExpertMode label byte
 ; Difficulty of the game in progress: 0 = beginner, 1 = expert. Set only by RunFrontEnd (from
